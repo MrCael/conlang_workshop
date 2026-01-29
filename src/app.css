@@ -1,0 +1,61 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+    height: 100vh;
+    background-color: #fefefe;
+}
+
+.border-bottom {
+    border-bottom: 3px solid #e8ebf1;
+}
+
+.main-logo {
+    width: 100px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.header-item {
+    margin: 5px;
+}
+
+.header-link {
+    text-decoration: none;
+}
+
+.header-link:hover {
+    text-decoration: underline;
+}
+
+.btn-primary-custom {
+    border: 2px solid #2b7fff;
+    transition: none;
+}
+
+.btn-primary-custom:hover {
+    background-color: #6ba5ff;
+    border: 2px solid #6ba5ff;
+}
+
+.btn-light-custom {
+    border: 2px solid #e8ebf1;
+    transition: none;
+}
+
+.btn-light-custom:hover {
+    border: 2px solid #fefefe;
+}
+
+/*
+    border color: #e8ebf1
+    beige background: #fef8f0
+    main blue: #2b7fff
+    text color: #0e172b
+    tag color: #324158
+    login button text color: #5c6678
+    logo text color: #171f32
+*/
