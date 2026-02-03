@@ -10,7 +10,7 @@ html, body {
 }
 
 .border-bottom {
-    border-bottom: 3px solid #e8ebf1;
+    border-bottom: 5px solid #e8ebf1;
 }
 
 .main-logo {
@@ -48,6 +48,10 @@ html, body {
 
 .btn-light-custom:hover {
     border: 2px solid #fefefe;
+}
+
+.tag-line {
+    width: fit-content;
 }
 
 /*

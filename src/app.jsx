@@ -15,10 +15,11 @@ export default function App() {
                     <NavLink to="/">
                         <img className="main-logo header-item" src="logoipsum-242.png" alt="logo" />
                     </NavLink>
-                    <div className="d-flex position-absolute start-50 translate-middle-x gap-2">
-                        <NavLink className="text-muted header-link">Features</NavLink>
+                    <div className="d-flex position-absolute start-50 translate-middle-x gap-4">
+                        <NavLink className="text-muted header-link">Tools</NavLink>
                         <NavLink className="text-muted header-link">Examples</NavLink>
-                        <NavLink className="text-muted header-link">Documentation</NavLink>
+                        <NavLink className="text-muted header-link">Docs</NavLink>
+                        <NavLink className="text-muted header-link">About</NavLink>
                     </div>
                     {/** Logged In */}
                     <LoggedOutHeader />
