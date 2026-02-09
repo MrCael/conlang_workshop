@@ -4,8 +4,7 @@ import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { Homepage } from "./homepage/homepage";
 import { LoggedOutHeader } from "./headers/loggedOutHeader";
 
-import './custom.scss';
-import "./app.css";
+import "./styles/index.css";
 
 export default function App() {
     return (

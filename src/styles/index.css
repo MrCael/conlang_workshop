@@ -1,0 +1,5 @@
+@import "tailwindcss/preflight";
+@import 'tw-animate-css';
+@import "./theme.css";
+
+@tailwind utilities;
