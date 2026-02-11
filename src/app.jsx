@@ -1,17 +1,15 @@
 import React from "react";
 
-import { motion } from "framer-motion";
-import { Card, CardContent } from "./components/ui/card";
-import { Button } from "./components/ui/button";
-
 import { Header } from "./components/header";
+import { Hero } from "./components/homepage/hero";
 
 import "./app.css";
 
 export default function App() {
     return (
-        <div className="min-h-screen bg-linear-to-b from-slate-200 via-slate-100 to-slate-50 text-gray-800"> {/* bg-slate-50 */}
+        <div className="min-h-screen bg-linear-to-b from-slate-200 to-violet-100 text-slate-800">
             <Header />
+            <Hero />
         </div>
     );
 }

@@ -5,33 +5,32 @@ import { cva } from "class-variance-authority";
 import { cn } from "./utils";
 
 const buttonVariants = cva(
-    "inline-flex items-center justify-center whitespace-nowrap rounded-2xl text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b9a6ff] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+    "rounded-full",
     {
         variants: {
             variant: {
-                default: "bg-[#b9a6ff] text-white hover:bg-[#a894f5]",
-                outline: "border border-gray-300 bg-transparent hover:bg-gray-100",
-                ghost: "bg-transparent hover:bg-gray-100",
+                solid: "bg-violet-400 text-white hover:bg-violet-500",
+                outline: "border border-violet-400 text-violet-400 hover:border-transparent hover:bg-violet-400 hover:text-white",
+                transparent: "border border-transparent text-[#6f5c8a] hover:bg-violet-100 hover:border-violet-200 hover:text-slate-800"
             },
             size: {
-                default: "h-10 px-6",
-                sm: "h-9 px-4",
-                lg: "h-11 px-8",
-            },
+                sm: "px-4 py-2",
+                lg: "text-2xl px-8 pb-5 pt-4.5"
+            }
         },
         defaultVariants: {
-            variant: "default",
-            size: "default",
-        },
+            variant: "solid",
+            size: "sm"
+        }
     }
 );
 
 const Button = React.forwardRef(function Button({ className, variant, size, asChild = false, ...props }, ref) {
-  const Comp = asChild ? Slot : "button";
+    const Comp = asChild ? Slot : "button";
 
-  return (
-    <Comp ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />
-  );
+    return (
+        <Comp ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />
+    );
 });
 
 export { Button, buttonVariants };
