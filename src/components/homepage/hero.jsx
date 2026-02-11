@@ -8,9 +8,9 @@ export function Hero() {
     return (
         <div className="mx-auto py-16 text-center">
             <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 1 }}
             >
                 <span className="inline-block px-4 py-2 mb-6 text-sm font-semibold tracking-wide uppercase bg-violet-100 rounded-full border border-violet-200">
                     Your Language, Your Rules

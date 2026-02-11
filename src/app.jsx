@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Header } from "./components/header";
-import { Hero } from "./components/homepage/hero";
+import { Homepage } from "./components/homepage/homepage";
 
 import "./app.css";
 
@@ -9,7 +9,7 @@ export default function App() {
     return (
         <div className="min-h-screen bg-linear-to-b from-slate-200 to-violet-100 text-slate-800">
             <Header />
-            <Hero />
+            <Homepage />
         </div>
     );
 }
