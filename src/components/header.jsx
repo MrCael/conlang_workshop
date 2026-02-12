@@ -17,7 +17,7 @@ export function Header() {
             </a>
             <div className="flex gap-3">
                 {links.map((link) => (
-                    <Button key={link.name} variant="transparent" size="sm" asChild>
+                    <Button key={link.name} variant="hover" size="sm" asChild>
                         <a href={link.href}>
                             {link.name}
                         </a>

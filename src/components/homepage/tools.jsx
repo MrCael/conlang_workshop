@@ -1,38 +1,67 @@
 import React from "react";
 
+import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } from "lucide-react";
+import { Card } from "../ui/card";
+import { Section } from "./section";
+
 const toolCards = [
     {
         title: "Word Generator",
         description: "Create words using custom rules that filter directly into your lexicon!",
-        icon: ""
+        icon: Sparkles
     },
     {
         title: "Evolution Hub",
         description: "Apply sound changes, merge morphemes, branch languages, borrow vocabulary, and so much more!",
-        icon: ""
+        icon: Zap
     },
     {
         title: "Grammar Tables",
-        description: "Build tables for phonology, morphology, syntax, and usage notes — all neatly organized in tabs.",
-        icon: ""
+        description: "Build tables for phonology, morphology, syntax, and anything else you can think of!",
+        icon: PenTool
     },
     {
         title: "IPA Keyboard",
-        description: "A built-in IPA keyboard that works across the site, so you can easily add phonetic details to your language.",
-        icon: ""
+        description: "A customizable IPA keyboard that works across the site, so you can easily add phonetic details to your language!",
+        icon: Languages
     },
     {
         title: "Gloss Index",
-        description: "Keep track of your morphemes and their meanings with a built-in gloss index that links directly to your grammar tables.",
-        icon: ""
+        description: "Link meanings to your morphemes with a customizable gloss index that links directly to your grammar tables!",
+        icon: BookOpen
     },
     {
         title: "Export & Share",
-        description: "Share and collaborate with anyone on the platform, or export your language data in various formats for use in your own projects.",
-        icon: ""
+        description: "Share and collaborate with anyone on the platform, or export your language for use in external projects!",
+        icon: FileText
     }
 ];
 
 export function Tools() {
-    return (<>Tools Section</>);
+    return (
+        <Section>
+            <div className="py-8 text-left mx-auto">
+                <h1 className="text-4xl font-bold">
+                    Everything in One Place
+                </h1>
+                <div className="flex flex-row mx-auto justify-between items-center">
+                    <p className="text-xl mt-4 max-w-2xl">
+                        A unified toolkit built to simplify complexity and streamline your creative process
+                    </p>
+                    <a href="/tools" className="inline-flex text-violet-400 gap-2 h-fit hover:underline">
+                        Explore all tools <ArrowRight className="text-violet-400"/>
+                    </a>
+                </div>
+            </div>
+            <div className="grid grid-cols-3 gap-8 place-items-center">
+                {toolCards.map((card) => {
+                    const Icon = card.icon; // Extract the lucide-react icon component from the card object
+
+                    return (
+                        <Card key={card.title} title={card.title} description={card.description} icon={Icon} />
+                    );
+                })}
+            </div>
+        </Section>
+    );
 }

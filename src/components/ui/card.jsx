@@ -1,31 +1,11 @@
 import React from "react";
 
-import { cva } from "class-variance-authority";
-import { cn } from "./utils";
-
-const cardVariants = cva(
-    "rounded-3xl bg-white/70 backdrop-blur shadow-md",
-    {
-        variants: {
-            variant: {
-                default: "",
-                subtle: "bg-white/50 shadow-sm",
-            },
-        },
-        defaultVariants: {
-            variant: "default",
-        },
-    }
-);
-
-const Card = React.forwardRef(function Card({ className, variant, ...props }, ref) {
-  return (
-    <div ref={ref} className={cn(cardVariants({ variant }), className)} {...props} />
-  );
-});
-
-const CardContent = React.forwardRef(function CardContent({ className, ...props }, ref) {
-  return <div ref={ref} className={cn("p-6", className)} {...props} />;
-});
-
-export { Card, CardContent };
+export function Card({ title, description, icon: Icon }) {
+    return (
+        <div key={title} className="border border-violet-200 bg-violet-100 rounded-lg p-6 h-50 flex flex-col gap-3 transition-all duration-400 ease-in-out hover:shadow-lg hover:scale-105">
+            <Icon className="text-violet-600" />
+            <h2 className="text-lg font-bold">{title}</h2>
+            <p>{description}</p>
+        </div>
+    )
+}

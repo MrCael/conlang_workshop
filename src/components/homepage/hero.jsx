@@ -3,10 +3,11 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "../ui/button";
 import { ArrowRight } from "lucide-react";
+import { Section } from "./section";
 
 export function Hero() {
     return (
-        <div className="mx-auto py-16 text-center">
+        <Section className="text-center">
             <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -37,6 +38,6 @@ export function Hero() {
                     </Button>
                 </div>
             </motion.div>
-        </div>
+        </Section>
     );
 }
