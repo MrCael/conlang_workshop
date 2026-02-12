@@ -8,6 +8,12 @@ import { AboutCreator } from "./aboutCreator";
 
 export function Homepage() {
     return (
-        <Hero />
+        <>
+            <Hero />
+            <Tools />
+            <Showcase />
+            <CTA />
+            <AboutCreator />
+        </>
     );
 }
