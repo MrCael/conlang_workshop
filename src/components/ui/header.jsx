@@ -10,7 +10,7 @@ const headerVariants = cva(
         variants: {
             size: {
                 "2xl": "text-7xl",
-                xl: "text-4xl",
+                xl: "text-5xl",
                 lg: "text-2xl",
                 md: "text-lg",
                 sm: ""

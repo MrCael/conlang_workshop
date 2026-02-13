@@ -11,9 +11,9 @@ export function Homepage() {
         <>
             <Hero />
             <Tools />
-            <Showcase />
+            {/* <Showcase /> */}
             <CTA />
-            <AboutCreator />
+            {/* <AboutCreator /> */}
         </>
     );
 }
