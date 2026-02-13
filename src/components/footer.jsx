@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Link as InlineLink } from "./ui/link";
+import { Link as UILink } from "./ui/link";
 import { Header as UIHeader } from "./ui/header";
 
 const footerLists = [
@@ -65,15 +65,19 @@ export function Footer() {
                             </a>
                         </UIHeader>
                         {list.items.map((item) => (
-                            <InlineLink key={item} href="#">
+                            <UILink key={item} href="#">
                                 {item}
-                            </InlineLink>
+                            </UILink>
                         ))}
                     </div>
                 ))}
             </div>
-            <div className="flex ml-5 my-10 justify-center">
+            <div className="flex mx-5 my-10 justify-between">
                 <p>© 2026 Conlang Workshop. All rights reserved.</p>
+                <div className="flex flex-row gap-5">
+                    <p>Privacy Policy</p>
+                    <p>Terms of Service</p>
+                </div>
             </div>
         </div>
     );
