@@ -3,6 +3,7 @@ import React from "react";
 import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } from "lucide-react";
 import { Card } from "../ui/card";
 import { Section } from "./section";
+import { Link as InlineLink } from "../ui/link";
 
 const toolCards = [
     {
@@ -48,9 +49,9 @@ export function Tools() {
                     <p className="text-xl mt-4 max-w-2xl">
                         A unified toolkit built to simplify complexity and streamline your creative process
                     </p>
-                    <a href="/tools" className="inline-flex text-violet-400 gap-2 h-fit hover:underline">
+                    <InlineLink href="/tools" className="inline-flex text-violet-400 gap-2">
                         Explore all tools <ArrowRight className="text-violet-400"/>
-                    </a>
+                    </InlineLink>
                 </div>
             </div>
             <div className="grid grid-cols-3 gap-8 place-items-center">

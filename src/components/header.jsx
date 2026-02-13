@@ -12,7 +12,7 @@ const links = [
 export function Header() {
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
-            <a href="/" className="font-bold text-lg">
+            <a href="/" className="font-bold text-2xl">
                 Conlang Workshop
             </a>
             <div className="flex gap-3">
