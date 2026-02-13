@@ -1,10 +1,11 @@
 import React from "react";
 
 import { motion } from "framer-motion";
-import { Button } from "../ui/button";
 import { ArrowRight } from "lucide-react";
-import { Section } from "../ui/section";
-import { Header as UIHeader } from "../ui/header";
+
+import { Button } from "../../../ui/button";
+import { Section } from "../../../ui/section";
+import { Header as UIHeader } from "../../../ui/header";
 
 export function Hero() {
     return (

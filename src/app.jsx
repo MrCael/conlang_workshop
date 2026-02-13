@@ -1,18 +1,26 @@
 import React from "react";
 
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import { Header } from "./components/header";
-import { Homepage } from "./components/homepage/homepage";
+import { Homepage } from "./components/pages/homepage/homepage";
 import { Footer } from "./components/footer";
+import { Signup } from "./components/pages/signup";
 
 import "./app.css";
 
 export default function App() {
     return (
-        <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800">
-            <Header />
-            <Homepage />
-            <Footer />
-        </div>
+        <BrowserRouter>
+            <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800">
+                <Header />
+                <Routes>
+                    <Route path="/" element={<Homepage />} />
+                    <Route path="/signup" element={<Signup />} />
+                </Routes>
+                <Footer />
+            </div>
+        </BrowserRouter>
     );
 }
 

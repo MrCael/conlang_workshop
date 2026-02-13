@@ -1,8 +1,8 @@
 import React from "react";
 
-import { Section } from "../ui/section";
-import { Header as UIHeader } from "../ui/header";
-import { Button } from "../ui/button";
+import { Section } from "../../../ui/section";
+import { Header as UIHeader } from "../../../ui/header";
+import { Button } from "../../../ui/button";
 
 export function CTA() {
     return (

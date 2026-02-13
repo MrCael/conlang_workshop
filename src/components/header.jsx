@@ -1,5 +1,7 @@
 import React from "react";
 
+import { Link } from "react-router-dom";
+
 import { Button } from "./ui/button";
 import { Header as UIHeader } from "./ui/header";
 
@@ -14,9 +16,9 @@ export function Header() {
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
             <UIHeader size="lg" asChild>
-                <a href="/">
+                <Link to="/">
                     Conlang Workshop
-                </a>
+                </Link>
             </UIHeader>
             <div className="flex gap-3">
                 {links.map((link) => (
@@ -34,9 +36,9 @@ export function Header() {
                     </a>
                 </Button>
                 <Button variant="solid" size="sm" asChild>
-                    <a href="/signup">
+                    <Link to="/signup">
                         Sign up
-                    </a>
+                    </Link>
                 </Button>
             </div>
         </header>

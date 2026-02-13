@@ -1,10 +1,10 @@
 import React from "react";
 
-import { Hero } from "./hero";
-import { Tools } from "./tools";
-import { Showcase } from "./showcase";
-import { CTA } from "./cta";
-import { AboutCreator } from "./aboutCreator";
+import { Hero } from "./sections/hero";
+import { Tools } from "./sections/tools";
+import { Showcase } from "./sections/showcase";
+import { CTA } from "./sections/cta";
+import { AboutCreator } from "./sections/aboutCreator";
 
 export function Homepage() {
     return (

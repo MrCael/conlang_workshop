@@ -1,10 +1,11 @@
 import React from "react";
 
 import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } from "lucide-react";
-import { Card } from "../ui/card";
-import { Section } from "../ui/section";
-import { Link as UILink } from "../ui/link";
-import { Header as UIHeader } from "../ui/header";
+
+import { Card } from "../../../ui/card";
+import { Section } from "../../../ui/section";
+import { Link as UILink } from "../../../ui/link";
+import { Header as UIHeader } from "../../../ui/header";
 
 const toolCards = [
     {
