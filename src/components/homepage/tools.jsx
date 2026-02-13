@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } fro
 import { Card } from "../ui/card";
 import { Section } from "./section";
 import { Link as InlineLink } from "../ui/link";
+import { Header as UIHeader } from "../ui/header";
 
 const toolCards = [
     {
@@ -42,9 +43,9 @@ export function Tools() {
     return (
         <Section>
             <div className="py-8 text-left mx-auto">
-                <h1 className="text-4xl font-bold">
+                <UIHeader size="xl">
                     Everything in One Place
-                </h1>
+                </UIHeader>
                 <div className="flex flex-row mx-auto justify-between items-center">
                     <p className="text-xl mt-4 max-w-2xl">
                         A unified toolkit built to simplify complexity and streamline your creative process

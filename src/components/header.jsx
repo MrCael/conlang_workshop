@@ -1,6 +1,7 @@
 import React from "react";
 
 import { Button } from "./ui/button";
+import { Header as UIHeader } from "./ui/header";
 
 const links = [
     { name: "Tools", href: "/tools" },
@@ -12,9 +13,11 @@ const links = [
 export function Header() {
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
-            <a href="/" className="font-bold text-2xl">
-                Conlang Workshop
-            </a>
+            <UIHeader size="lg" asChild>
+                <a href="/">
+                    Conlang Workshop
+                </a>
+            </UIHeader>
             <div className="flex gap-3">
                 {links.map((link) => (
                     <Button key={link.name} variant="hover" size="sm" asChild>
