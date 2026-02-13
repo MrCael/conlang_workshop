@@ -1,2 +1,27 @@
 @import "tailwindcss";
 @import 'tw-animate-css';
+
+@theme {
+    --color-red-dull: #; /* red-400: #ff6467 */
+    --color-orange-dull: #; /* orange-400: #ff8904 */
+    --color-amber-dull: #; /* amber-400: #ffb900 */
+    --color-yellow-dull: #; /* yellow-400: #fdc700 */
+    --color-lime-dull: #; /* lime-400: #9ae600 */
+    --color-green-dull: #; /* green-400: #05df72 */
+    --color-emerald-dull: #; /* emerald-400: #00d492 */
+    --color-teal-dull: #; /* teal-400: #00d5be */
+    --color-cyan-dull: #; /* cyan-400: #00d3f2 */
+    --color-sky-dull: #; /* sky-400: #00bcff */
+    --color-blue-dull: #; /* blue-400: #51a2ff */
+    --color-indigo-dull: #; /* indigo-400: #7c86ff */
+    --color-violet-dull: #6f5c8a; /* violet-400: #a684ff */
+    --color-purple-dull: #; /* purple-400: #c27aff */
+    --color-fuchsia-dull: #; /* fuchsia-400: #ed6aff */
+    --color-pink-dull: #; /* pink-400: #fb64b6 */
+    --color-rose-dull: #; /* rose-400: #ff637e */
+    --color-slate-dull: #; /* slate-400: #90a1b9 */
+    --color-gray-dull: #; /* gray-400: #99a1af */
+    --color-zinc-dull: #; /* zinc-400: #9f9fa9 */
+    --color-neutral-dull: #; /* neutral-400: #a1a1a1 */
+    --color-stone-dull: #; /* stone-400: #a6a09b */
+}

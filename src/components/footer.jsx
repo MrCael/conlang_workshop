@@ -45,7 +45,7 @@ const footerLists = [
 
 export function Footer() {
     return (
-        <div className="flex flex-col justify-center bg-violet-50 border border-transparent border-t-violet-200 h-70 text-[#6f5c8a]">
+        <div className="flex flex-col justify-center bg-violet-50 border border-transparent border-t-violet-200 h-70 text-violet-dull">
             <div className="flex flex-row justify-between ml-5 mr-10 mt-10">
                 <div className="flex flex-col justify-center w-170 gap-4">
                     <UIHeader size="lg" asChild>

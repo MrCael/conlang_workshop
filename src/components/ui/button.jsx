@@ -11,7 +11,7 @@ const buttonVariants = cva(
             variant: {
                 solid: "bg-violet-400 text-white hover:bg-violet-500",
                 outline: "border border-violet-400 text-violet-400 hover:border-transparent hover:bg-violet-400 hover:text-white",
-                hover: "border border-transparent text-[#6f5c8a] hover:bg-violet-100 hover:border-violet-200 hover:text-slate-800"
+                hover: "border border-transparent text-violet-dull hover:bg-violet-100 hover:border-violet-200 hover:text-slate-800"
             },
             size: {
                 lg: "text-2xl px-8 pb-5 pt-4.5",

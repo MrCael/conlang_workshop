@@ -24,7 +24,7 @@ export function Hero() {
                 </UIHeader>
                 <p className="text-2xl mt-8 mb-13 max-w-2xl mx-auto">
                     A simple place for conlanging—from phonology to pragmatics and word generation to evolution,
-                    we have all the tools you need.
+                    Conlang Workshop has all the tools you need.
                 </p>
                 <div className="flex gap-8 justify-center">
                     <Button variant="outline" size="lg" asChild>
