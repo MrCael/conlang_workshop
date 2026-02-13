@@ -5,7 +5,6 @@ import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } fro
 import { Card } from "../../../ui/card";
 import { Section } from "../../../ui/section";
 import { Link as UILink } from "../../../ui/link";
-import { Header as UIHeader } from "../../../ui/header";
 
 const toolCards = [
     {
@@ -44,9 +43,9 @@ export function Tools() {
     return (
         <Section>
             <div className="py-8 text-left mx-auto">
-                <UIHeader size="xl">
+                <h2 className="font-bold text-5xl">
                     Everything in One Place
-                </UIHeader>
+                </h2>
                 <div className="flex flex-row mx-auto justify-between items-center">
                     <p className="text-xl mt-4 max-w-2xl">
                         A unified toolkit built to simplify complexity and streamline your creative process
@@ -61,7 +60,15 @@ export function Tools() {
                     const Icon = card.icon; // Extract the lucide-react icon component from the card object
 
                     return (
-                        <Card key={card.title} title={card.title} description={card.description} icon={Icon} />
+                        <Card variant="feature" size="sm" key={card.title}>
+                            <Icon className="text-violet-600" />
+                            <h4 className="font-bold text-lg">
+                                {card.title}
+                            </h4>
+                            <p>
+                                {card.description}
+                            </p>
+                        </Card>
                     );
                 })}
             </div>

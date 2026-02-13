@@ -1,7 +1,6 @@
 import React from "react";
 
 import { Link as UILink } from "./ui/link";
-import { Header as UIHeader } from "./ui/header";
 
 const footerLists = [
     {
@@ -48,24 +47,20 @@ export function Footer() {
         <div className="flex flex-col justify-center bg-violet-50 border border-transparent border-t-violet-200 h-70 text-violet-dull">
             <div className="flex flex-row justify-between ml-5 mr-10 mt-10">
                 <div className="flex flex-col justify-center w-170 gap-4">
-                    <UIHeader size="lg" asChild>
-                        <a href="#">
-                            Conlang Workshop
-                        </a>
-                    </UIHeader>
+                    <a href="#" className="font-bold text-2xl">
+                        Conlang Workshop
+                    </a>
                     <p>
                         Some description text here, maybe a mission statement or something. Maybe some links to social media or a newsletter signup form. Who knows!
                     </p>
                 </div>
                 {footerLists.map((list) => (
                     <div key={list.title} className="flex flex-col gap-1">
-                        <UIHeader size="sm" asChild>
-                            <a href="#">
-                                {list.title}
-                            </a>
-                        </UIHeader>
+                        <a href="#" className="font-bold">
+                            {list.title}
+                        </a>
                         {list.items.map((item) => (
-                            <UILink key={item} href="#">
+                            <UILink href="#" variant="default" key={item} >
                                 {item}
                             </UILink>
                         ))}

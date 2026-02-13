@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 
 import { Button } from "../../../ui/button";
 import { Section } from "../../../ui/section";
-import { Header as UIHeader } from "../../../ui/header";
 
 export function Hero() {
     return (
@@ -18,11 +17,11 @@ export function Hero() {
                 <span className="inline-block px-4 py-2 mb-6 text-sm font-semibold tracking-wide uppercase bg-violet-100 rounded-full border border-violet-200">
                     Your Language, Your Rules
                 </span>
-                <UIHeader size="2xl">
+                <h1 className="font-bold text-7xl">
                     Create Conlangs
                     <br />
                     <span className="text-violet-400 underline decoration-violet-200 italic">With Ease</span>
-                </UIHeader>
+                </h1>
                 <p className="text-2xl mt-8 mb-13 max-w-2xl mx-auto">
                     A simple place for conlanging—from phonology to pragmatics and word generation to evolution,
                     Conlang Workshop has all the tools you need.
