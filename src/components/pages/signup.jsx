@@ -27,7 +27,7 @@ export function Signup() {
                     <Input type="password" title="Confirm Password" placeholder="Confirm Password" />
                 </div>
                 <Button variant="solid" size="lg" className="w-100 my-2" asChild>
-                    <Link href="#">
+                    <Link to="#">
                         Create Account
                     </Link>
                 </Button>

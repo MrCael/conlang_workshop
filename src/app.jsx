@@ -26,6 +26,12 @@ export default function App() {
 
 /*
     The homepage definitely needs some work...
+
+
+
+    BIGGEST CHANGE TO MAKE!!!
+    I need to emphasize that the Grammar Tables tool is effectively google sheets and docs in the same tool,
+    because that is what people really want. 
     
 
 
