@@ -5,7 +5,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../utils";
 
 const buttonVariants = cva(
-    "rounded-full",
+    "rounded-full text-center",
     {
         variants: {
             variant: {

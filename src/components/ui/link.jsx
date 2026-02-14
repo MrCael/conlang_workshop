@@ -1,6 +1,8 @@
 import React from "react";
 
 import { cva } from "class-variance-authority";
+import { Link as ReactLink } from "react-router-dom";
+
 import { cn } from "../utils";
 
 const linkVariants = cva(
@@ -18,10 +20,10 @@ const linkVariants = cva(
     }
 );
 
-export function Link({ href, variant, className, children, ...props }) {
+export function Link({ to, variant, className, children, ...props }) {
     return (
-        <a href={href} className={cn(linkVariants({ variant, className }))} {...props}>
+        <ReactLink to={to} className={cn(linkVariants({ variant, className }))} {...props}>
             {children}
-        </a>
+        </ReactLink>
     );
 }
