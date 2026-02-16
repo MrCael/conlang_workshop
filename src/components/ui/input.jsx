@@ -20,6 +20,7 @@ const inputBoxVariants = cva(
         variants: {
             width: {
                 full: "w-full",
+                225: "w-225",
                 100: "w-100"
             }
         },

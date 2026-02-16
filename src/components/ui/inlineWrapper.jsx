@@ -1,8 +1,11 @@
 import React from "react";
 
-export function InlineWrapper({ children }) {
+/* Internal Functions */
+import { cn } from "../utils";
+
+export function InlineWrapper({ className, children }) {
     return (
-        <div className="flex gap-3">
+        <div className={cn("flex gap-3", className)}>
             {children}
         </div>
     );
