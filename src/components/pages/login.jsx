@@ -1,0 +1,63 @@
+import React from "react";
+
+import { useState, useRef } from "react";
+
+import { Section } from "../ui/section";
+import { Card } from "../ui/card";
+import { Link as UILink } from "../ui/link";
+import { Button } from "../ui/button";
+import { Input as UIInput } from "../ui/input";
+
+export function Login() {
+    const [username, setUsername] = useState("");
+    const usernameRef = useRef(null);
+
+    const [password, setPassword] = useState("");
+    const passwordRef = useRef(null);
+
+    const [error, setError] = useState(null);
+
+    function formValidation() {
+        var valid = true;
+        var invalidInputs = [];
+        
+        setError(null);
+
+        if (username.length === 0 || password.length === 0) {
+            setError("Username or Password is incorrect");
+            valid = false;
+            
+            if (username.length === 0) invalidInputs.push(usernameRef);
+            if (password.length === 0) invalidInputs.push(passwordRef);
+        }
+
+        if (valid) {
+            /* submit form */
+        } else {
+            invalidInputs[0].current.focus();
+        }
+    }
+
+    return (
+        <Section className="py-8">
+            <Card variant="section" size="lg" className="gap-2">
+                <h1 className="font-bold text-4xl pb-6 px-8">
+                    Log In to Conlang Workshop
+                </h1>
+                <div className="flex flex-col gap-4">
+                    <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} />
+                    <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={error} />
+                </div>
+                <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
+                    Log In
+                </Button>
+                <p className="text-slate-600">
+                    Don't have an account? <UILink to="/signup" className="text-violet-400 font-semibold">Sign Up</UILink>
+                </p>
+                <p className="text-slate-600">
+                    Forgot your password? <UILink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</UILink>
+                </p>
+            </Card>
+        </Section>
+    );
+}

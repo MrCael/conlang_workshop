@@ -1,6 +1,5 @@
 import React from "react";
 
-import { Link } from "react-router-dom";
 import { useState, useRef } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "../utils";
@@ -105,8 +104,8 @@ export function Signup() {
                     Start your conlanging journey today!
                 </p>
                 <div className="flex flex-col gap-4">
-                    <UIInput ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} error={usernameError} />
-                    <UIInput ref={emailRef} title="Email" placeholder="Email Address" onChange={setEmail} error={emailError} />
+                    <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} />
+                    <UIInput ref={emailRef} title="Email" type="email" placeholder="Email Address" onChange={setEmail} error={emailError} />
                     <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
                         <div className="hidden peer-has-focus:block">
                             {passwordRequirements.map((req, index) => {
@@ -128,7 +127,7 @@ export function Signup() {
                     Create Account
                 </Button>
                 <p className="text-slate-600">
-                    Already have an account? <UILink to="#" className="text-violet-400 font-semibold">Sign In</UILink>
+                    Already have an account? <UILink to="/login" className="text-violet-400 font-semibold">Log In</UILink>
                 </p>
                 <p className="text-slate-400 w-150 text-center">
                     By clicking continue, you agree to our <UILink to="#" variant="legal">Terms of Service</UILink> and <UILink to="#" variant="legal">Privacy Policy</UILink>.

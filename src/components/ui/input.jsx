@@ -1,11 +1,11 @@
 import React from "react";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, forwardRef } from "react";
 
 import { Error } from "./error";
 
-export const Input = React.forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
+export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   

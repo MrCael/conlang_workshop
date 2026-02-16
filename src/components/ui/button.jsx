@@ -1,5 +1,6 @@
 import React from "react";
 
+import { forwardRef } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { cn } from "../utils";
@@ -26,7 +27,7 @@ const buttonVariants = cva(
     }
 );
 
-export const Button = React.forwardRef(function Button({ className, variant, size, asChild = false, ...props }, ref) {
+export const Button = forwardRef(function Button({ className, variant, size, asChild = false, ...props }, ref) {
     const Comp = asChild ? Slot : "button";
 
     return (

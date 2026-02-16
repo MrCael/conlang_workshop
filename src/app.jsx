@@ -6,6 +6,7 @@ import { Header } from "./components/header";
 import { Homepage } from "./components/pages/homepage/homepage";
 import { Footer } from "./components/footer";
 import { Signup } from "./components/pages/signup";
+import { Login } from "./components/pages/login";
 
 import "./app.css";
 
@@ -17,6 +18,7 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<Homepage />} />
                     <Route path="/signup" element={<Signup />} />
+                    <Route path="/login" element={<Login />} />
                 </Routes>
                 <Footer />
             </div>

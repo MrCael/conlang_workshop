@@ -28,7 +28,7 @@ export function Header() {
             </div>
             <div className="flex gap-3">
                 <Button variant="outline" size="sm" asChild>
-                    <a href="/signup">
+                    <a href="/login">
                         Log in
                     </a>
                 </Button>
