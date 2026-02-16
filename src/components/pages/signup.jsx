@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "../utils";
 
@@ -14,15 +14,19 @@ import { Input as UIInput } from "../ui/input";
 export function Signup() {
     const [username, setUsername] = useState("");
     const [usernameError, setUsernameError] = useState(null);
+    const usernameRef = useRef(null);
 
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState(null);
+    const emailRef = useRef(null);
 
     const [password, setPassword] = useState("");
     const [passwordError, setPasswordError] = useState(null);
+    const passwordRef = useRef(null);
 
     const [confirmPassword, setConfirmPassword] = useState("");
     const [confirmPasswordError, setConfirmPasswordError] = useState(null);
+    const confirmPasswordRef = useRef(null);
 
     const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     // const passwordFormat =
@@ -50,25 +54,46 @@ export function Signup() {
         }
     ];
 
-    function submit() {
+    function formValidation() {
         var valid = true;
+        var invalidInputs = [];
+        
+        setUsernameError(null);
+        setEmailError(null);
+        setPasswordError(null);
+        setConfirmPasswordError(null);
+
+        /* check if username already exists in database */
+        if (username.length === 0) {
+            setUsernameError("Username is not valid");
+            valid = false;
+            invalidInputs.push(usernameRef);
+        }
+
+        if (!emailFormat.test(email) || email.length === 0) {
+            setEmailError("Email address is not valid");
+            valid = false;
+            invalidInputs.push(emailRef);
+        }
+
+        if (passwordRequirements.some(req => !req.condition) || password.length === 0) {
+            setPasswordError("Password is not valid");
+            valid = false;
+            invalidInputs.push(passwordRef);
+        }
+
+        if (confirmPassword !== password || confirmPassword.length === 0) {
+            setConfirmPasswordError("Passwords do not match");
+            valid = false;
+            invalidInputs.push(confirmPasswordRef);
+        }
+
+        if (valid) {
+            /* submit form */
+        } else {
+            invalidInputs[0].current.focus();
+        }
     }
-
-    useEffect(() => {
-        if (email.length > 0 && !emailFormat.test(email)) {
-            setEmailError("Please enter a valid email address.");
-        } else {
-            setEmailError(null);
-        }
-    }, [email]);
-
-    useEffect(() => {
-        if (confirmPassword.length > 0 && password.length > 0 && confirmPassword !== password) {
-            setConfirmPasswordError("Passwords do not match.");
-        } else {
-            setConfirmPasswordError(null);
-        }
-    }, [password, confirmPassword]);
 
     return (
         <Section className="py-8">
@@ -80,9 +105,9 @@ export function Signup() {
                     Start your conlanging journey today!
                 </p>
                 <div className="flex flex-col gap-4">
-                    <UIInput title="Username" placeholder="Username" onChange={setUsername} error={usernameError} />
-                    <UIInput title="Email" placeholder="Email Address" onChange={setEmail} error={emailError} />
-                    <UIInput title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
+                    <UIInput ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} error={usernameError} />
+                    <UIInput ref={emailRef} title="Email" placeholder="Email Address" onChange={setEmail} error={emailError} />
+                    <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
                         <div className="hidden peer-has-focus:block">
                             {passwordRequirements.map((req, index) => {
                                 const Icon = req.condition ? Check : X;
@@ -97,12 +122,10 @@ export function Signup() {
                             })}
                         </div>
                     </UIInput>
-                    <UIInput title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
+                    <UIInput ref={confirmPasswordRef} title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
                 </div>
-                <Button variant="solid" size="lg" className="w-100 my-6" asChild>
-                    <Link to="#">
-                        Create Account
-                    </Link>
+                <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
+                    Create Account
                 </Button>
                 <p className="text-slate-600">
                     Already have an account? <UILink to="#" className="text-violet-400 font-semibold">Sign In</UILink>

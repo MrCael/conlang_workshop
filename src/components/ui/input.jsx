@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Error } from "./error";
 
-export function Input({ type = "text", title, placeholder, onChange, error, children = null }) {
+export const Input = React.forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   
@@ -19,7 +19,15 @@ export function Input({ type = "text", title, placeholder, onChange, error, chil
 
         const Icon = functionalType === "text" ? EyeOff : Eye;
 
-        return <Icon className="m-2" onClick={() => setFunctionalType(functionalType === "text" ? "password" : "text")} />
+        return (
+            <button
+                className="m-2 outline-none focus:text-violet-400"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setFunctionalType((prev) => prev === "text" ? "password" : "text")}
+            >
+                <Icon />
+            </button>
+        );
     }
 
     return (
@@ -29,7 +37,7 @@ export function Input({ type = "text", title, placeholder, onChange, error, chil
             </p>
             <label className="peer">
                 <div className="inline-flex items-center border border-slate-300 rounded-lg w-100 focus-within:border-violet-400">
-                    <input type={functionalType} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="rounded-md p-2 w-100 outline-none" />
+                    <input ref={ref} type={functionalType} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="rounded-md p-2 w-100 outline-none" />
                     <ShowHideIcon />
                 </div>
             </label>
@@ -37,4 +45,4 @@ export function Input({ type = "text", title, placeholder, onChange, error, chil
             {children}
         </div>
     );
-}
+});
