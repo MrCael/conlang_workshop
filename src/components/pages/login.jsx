@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
 /* Internal Components */
 import { Section } from "../ui/section";
@@ -10,11 +11,13 @@ import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
-export function Login() {
-    const [username, setUsername] = useState("");
-    const usernameRef = useRef(null);
+export function Login({ onLogin }) {
+    const navigate = useNavigate();
 
+    const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+
+    const usernameRef = useRef(null);
     const passwordRef = useRef(null);
 
     const [error, setError] = useState(null);
@@ -34,7 +37,8 @@ export function Login() {
         }
 
         if (valid) {
-            /* submit form */
+            navigate("/dashboard");
+            onLogin();
         } else {
             invalidInputs[0].current.focus();
         }

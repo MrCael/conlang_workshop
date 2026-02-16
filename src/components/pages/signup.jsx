@@ -3,6 +3,7 @@ import React from "react";
 /* External Functions */
 import { useState, useRef } from "react";
 import { cn } from "../utils";
+import { useNavigate } from "react-router-dom";
 
 /* External Components */
 import { Check, X } from "lucide-react";
@@ -14,21 +15,22 @@ import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
-export function Signup() {
+export function Signup({ onLogin }) {
+    const navigate = useNavigate();
+
     const [username, setUsername] = useState("");
-    const [usernameError, setUsernameError] = useState(null);
-    const usernameRef = useRef(null);
-
     const [email, setEmail] = useState("");
-    const [emailError, setEmailError] = useState(null);
-    const emailRef = useRef(null);
-
     const [password, setPassword] = useState("");
-    const [passwordError, setPasswordError] = useState(null);
-    const passwordRef = useRef(null);
-
     const [confirmPassword, setConfirmPassword] = useState("");
+
+    const [usernameError, setUsernameError] = useState(null);
+    const [emailError, setEmailError] = useState(null);
+    const [passwordError, setPasswordError] = useState(null);
     const [confirmPasswordError, setConfirmPasswordError] = useState(null);
+
+    const usernameRef = useRef(null);
+    const emailRef = useRef(null);
+    const passwordRef = useRef(null);
     const confirmPasswordRef = useRef(null);
 
     const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -92,7 +94,8 @@ export function Signup() {
         }
 
         if (valid) {
-            /* submit form */
+            navigate("/dashboard");
+            onLogin();
         } else {
             invalidInputs[0].current.focus();
         }

@@ -1,8 +1,8 @@
 import React from "react";
 
 /* Internal Components */
-import { Link as InlineLink } from "./ui/links/inline";
-import { Link as HeaderLink } from "./ui/links/header";
+import { Link as InlineLink } from "./links/inline";
+import { Link as HeaderLink } from "./links/header";
 
 const footerLists = [
     {
@@ -56,13 +56,13 @@ export function Footer() {
                         Some description text here, maybe a mission statement or something. Maybe some links to social media or a newsletter signup form. Who knows!
                     </p>
                 </div>
-                {footerLists.map((list) => (
-                    <div key={list.title} className="flex flex-col gap-1">
+                {footerLists.map((list, index) => (
+                    <div key={index} className="flex flex-col gap-1">
                         <HeaderLink to="#" color="violet" size="sm">
                             {list.title}
                         </HeaderLink>
-                        {list.items.map((item) => (
-                            <InlineLink href="/" variant="default" key={item}>
+                        {list.items.map((item, itemIndex) => (
+                            <InlineLink href="/" variant="default" key={itemIndex}>
                                 {item}
                             </InlineLink>
                         ))}

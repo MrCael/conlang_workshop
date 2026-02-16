@@ -1,32 +1,40 @@
 import React from "react";
 
+/* External Functions */
+import { useState } from "react";
+
 /* External Components */
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 /* Internal Components */
-import { Header } from "./components/header";
+import { Header } from "./components/ui/header/header";
 import { Homepage } from "./components/pages/homepage/homepage";
-import { Footer } from "./components/footer";
+import { Footer } from "./components/ui/footer";
 import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
+import { Dashboard } from "./components/pages/dashboard";
 
 import "./app.css";
 
 export default function App() {
+    const [loggedIn, setLoggedIn] = useState(false);
+
     const handleLinkClick = (e) => {
-        if (e.target.closest("a") || e.target.closest("button")) {
-            e.target.blur();
-        }
+        const clickable = e.target.closest("a, button");
+        if (!clickable) return;
+
+        clickable.blur();
     };
 
     return (
         <BrowserRouter>
             <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                <Header />
+                <Header loggedIn={loggedIn} onLogout={() => setLoggedIn(false)} />
                 <Routes>
                     <Route path="/" element={<Homepage />} />
-                    <Route path="/signup" element={<Signup />} />
-                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup onLogin={() => setLoggedIn(true)} />} />
+                    <Route path="/login" element={<Login onLogin={() => setLoggedIn(true)} />} />
+                    <Route path="/dashboard" element={<Dashboard />} />
                 </Routes>
                 <Footer />
             </div>
