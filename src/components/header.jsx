@@ -27,12 +27,12 @@ export function Header() {
                 ))}
             </div>
             <div className="flex gap-3">
-                <Button variant="outline" size="sm" asChild>
-                    <a href="/login">
+                <Button variant="outline" size="sm" onClick={(e) => e.currentTarget.blur()} asChild>
+                    <Link to="/login">
                         Log in
-                    </a>
+                    </Link>
                 </Button>
-                <Button variant="solid" size="sm" asChild>
+                <Button variant="solid" size="sm" onClick={(e) => e.currentTarget.blur()} asChild>
                     <Link to="/signup">
                         Sign up
                     </Link>
