@@ -47,7 +47,7 @@ export function Footer() {
         <div className="flex flex-col justify-center bg-violet-50 border border-transparent border-t-violet-200 h-70 text-violet-dull">
             <div className="flex flex-row justify-between ml-5 mr-10 mt-10">
                 <div className="flex flex-col justify-center w-170 gap-4">
-                    <a href="#" className="font-bold text-2xl">
+                    <a href="#" className="font-bold text-2xl outline-none focus:text-slate-800">
                         Conlang Workshop
                     </a>
                     <p>
@@ -56,7 +56,7 @@ export function Footer() {
                 </div>
                 {footerLists.map((list) => (
                     <div key={list.title} className="flex flex-col gap-1">
-                        <a href="#" className="font-bold">
+                        <a href="#" className="font-bold outline-none focus:text-slate-800">
                             {list.title}
                         </a>
                         {list.items.map((item) => (
@@ -70,8 +70,8 @@ export function Footer() {
             <div className="flex mx-5 my-10 justify-between">
                 <p>© 2026 Conlang Workshop. All rights reserved.</p>
                 <div className="flex flex-row gap-5">
-                    <p>Privacy Policy</p>
-                    <p>Terms of Service</p>
+                    <UILink to="#" variant="default">Privacy Policy</UILink>
+                    <UILink to="#" variant="default">Terms of Service</UILink>
                 </div>
             </div>
         </div>

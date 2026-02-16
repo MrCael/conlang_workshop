@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Error } from "./error";
 
-export function Input({ type = "text", title, placeholder, onChange, error }) {
+export function Input({ type = "text", title, placeholder, onChange, error, children = null }) {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   
@@ -27,13 +27,14 @@ export function Input({ type = "text", title, placeholder, onChange, error }) {
             <p>
                 {title}
             </p>
-            <label>
-                <div className="inline-flex items-center border border-slate-300 rounded-md w-100 focus-within:border-violet-400">
+            <label className="peer">
+                <div className="inline-flex items-center border border-slate-300 rounded-lg w-100 focus-within:border-violet-400">
                     <input type={functionalType} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="rounded-md p-2 w-100 outline-none" />
                     <ShowHideIcon />
                 </div>
             </label>
             <Error messages={error} />
+            {children}
         </div>
     );
 }

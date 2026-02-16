@@ -5,14 +5,14 @@ import { cva } from "class-variance-authority";
 import { cn } from "../utils";
 
 const buttonVariants = cva(
-    "rounded-full text-center",
+    "rounded-full text-center outline-none",
     {
         variants: {
             variant: {
-                solid: "bg-violet-400 text-white hover:bg-violet-500",
-                outline: "border border-violet-400 text-violet-400 hover:border-transparent hover:bg-violet-400 hover:text-white",
-                hover: "border border-transparent text-violet-dull hover:bg-violet-100 hover:border-violet-200 hover:text-slate-800",
-                white: "bg-white text-violet-400 hover:bg-violet-50"
+                solid: "bg-violet-400 text-white hover:bg-violet-500 focus:bg-violet-500",
+                outline: "border border-violet-400 text-violet-400 hover:border-transparent hover:bg-violet-400 hover:text-white focus:border-transparent focus:bg-violet-400 focus:text-white",
+                hover: "border border-transparent text-violet-dull hover:bg-violet-100 hover:border-violet-200 hover:text-slate-800 focus:bg-violet-100 focus:border-violet-200 focus:text-slate-800",
+                white: "bg-white text-violet-400 hover:bg-violet-50 focus:bg-violet-50"
             },
             size: {
                 lg: "text-2xl px-8 pb-5 pt-4.5",

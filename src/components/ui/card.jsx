@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../utils";
 
 const cardVariants = cva(
-    "flex flex-col gap-3 rounded-lg",
+    "flex flex-col gap-3",
     {
         variants: {
             variant: {
@@ -12,8 +12,8 @@ const cardVariants = cva(
                 section: "bg-slate-50 shadow-md items-center w-fit mx-auto"
             },
             size: {
-                lg: "p-10",
-                sm: "p-6 h-50",
+                lg: "p-10 rounded-[3rem]",
+                sm: "p-6 h-50 rounded-lg",
             },
         }
     }

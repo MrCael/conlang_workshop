@@ -2,6 +2,8 @@ import React from "react";
 
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { Check, X } from "lucide-react";
+import { cn } from "../utils";
 
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
@@ -12,15 +14,41 @@ import { Input as UIInput } from "../ui/input";
 export function Signup() {
     const [username, setUsername] = useState("");
     const [usernameError, setUsernameError] = useState(null);
+
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState(null);
+
     const [password, setPassword] = useState("");
     const [passwordError, setPasswordError] = useState(null);
+
     const [confirmPassword, setConfirmPassword] = useState("");
     const [confirmPasswordError, setConfirmPasswordError] = useState(null);
 
     const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     // const passwordFormat =
+
+    const passwordRequirements = [
+        {
+            condition: password.length >= 8,
+            requirement: "At least 8 characters"
+        },
+        {
+            condition: /[a-z]/.test(password),
+            requirement: "At least one lowercase letter"
+        },
+        {
+            condition: /[A-Z]/.test(password),
+            requirement: "At least one uppercase letter"
+        },
+        {
+            condition: /[0-9]/.test(password),
+            requirement: "At least one number"
+        },
+        {
+            condition: /[^A-Za-z0-9]/.test(password),
+            requirement: "At least one special character"
+        }
+    ];
 
     function submit() {
         var valid = true;
@@ -33,14 +61,6 @@ export function Signup() {
             setEmailError(null);
         }
     }, [email]);
-
-    useEffect(() => {
-        if (password.length > 0 && password.length < 8) {
-            setPasswordError("Password must be at least 8 characters long.");
-        } else {
-            setPasswordError(null);
-        }
-    }, [password]);
 
     useEffect(() => {
         if (confirmPassword.length > 0 && password.length > 0 && confirmPassword !== password) {
@@ -62,7 +82,21 @@ export function Signup() {
                 <div className="flex flex-col gap-4">
                     <UIInput title="Username" placeholder="Username" onChange={setUsername} error={usernameError} />
                     <UIInput title="Email" placeholder="Email Address" onChange={setEmail} error={emailError} />
-                    <UIInput title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError} />
+                    <UIInput title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
+                        <div className="hidden peer-has-focus:block">
+                            {passwordRequirements.map((req, index) => {
+                                const Icon = req.condition ? Check : X;
+                                const color = req.condition ? "text-green-400" : "text-red-400";
+
+                                return (
+                                    <p key={index} className={cn("flex items-center", color)}>
+                                        <Icon className="inline-block mx-2" />
+                                        {req.requirement}
+                                    </p>
+                                );
+                            })}
+                        </div>
+                    </UIInput>
                     <UIInput title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
                 </div>
                 <Button variant="solid" size="lg" className="w-100 my-6" asChild>
