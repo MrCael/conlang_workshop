@@ -1,12 +1,16 @@
 import React from "react";
 
+/* External Functions */
 import { cva } from "class-variance-authority";
+
+/* External Components */
 import { Link as ReactLink } from "react-router-dom";
 
-import { cn } from "../utils";
+/* Internal Functions */
+import { cn } from "../../utils";
 
 const linkVariants = cva(
-    "h-fit outline-none",
+    "h-fit w-fit outline-none",
     {
         variants: {
             variant: {

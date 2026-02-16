@@ -1,8 +1,11 @@
 import React from "react";
 
+/* External Components */
 import { Link } from "react-router-dom";
 
+/* Internal Components */
 import { Button } from "./ui/button";
+import { Link as HeaderLink } from "./ui/links/header";
 
 const links = [
     { name: "Tools", href: "/tools" },
@@ -14,9 +17,9 @@ const links = [
 export function Header() {
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
-            <Link to="/" className="font-bold text-2xl outline-none focus:text-violet-dull">
+            <HeaderLink to="/" color="black" size="lg">
                 Conlang Workshop
-            </Link>
+            </HeaderLink>
             <div className="flex gap-3">
                 {links.map((link) => (
                     <Button key={link.name} variant="hover" size="sm" asChild>
@@ -27,12 +30,12 @@ export function Header() {
                 ))}
             </div>
             <div className="flex gap-3">
-                <Button variant="outline" size="sm" onClick={(e) => e.currentTarget.blur()} asChild>
+                <Button variant="outline" size="sm" asChild>
                     <Link to="/login">
                         Log in
                     </Link>
                 </Button>
-                <Button variant="solid" size="sm" onClick={(e) => e.currentTarget.blur()} asChild>
+                <Button variant="solid" size="sm" asChild>
                     <Link to="/signup">
                         Sign up
                     </Link>

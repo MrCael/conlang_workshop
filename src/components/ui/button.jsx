@@ -1,8 +1,13 @@
 import React from "react";
 
+/* External Functions */
 import { forwardRef } from "react";
-import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
+
+/* External Components */
+import { Slot } from "@radix-ui/react-slot";
+
+/* Internal Functions */
 import { cn } from "../utils";
 
 const buttonVariants = cva(

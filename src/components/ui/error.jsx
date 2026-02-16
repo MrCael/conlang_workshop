@@ -1,11 +1,11 @@
 import React from "react";
 
-export function Error({ messages }) {
-    if (!messages) return null;
+export function Error({ message }) {
+    if (!message) return null;
 
     return (
         <p className="text-red-500">
-            {messages}
+            {message}
         </p>
     );
 }

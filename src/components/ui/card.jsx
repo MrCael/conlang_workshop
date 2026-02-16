@@ -1,6 +1,9 @@
 import React from "react";
 
+/* External Functions */
 import { cva } from "class-variance-authority";
+
+/* Internal Functions */
 import { cn } from "../utils";
 
 const cardVariants = cva(

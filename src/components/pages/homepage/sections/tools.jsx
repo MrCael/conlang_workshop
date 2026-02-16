@@ -1,10 +1,12 @@
 import React from "react";
 
+/* External Components */
 import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } from "lucide-react";
 
+/* Internal Components */
 import { Card } from "../../../ui/card";
 import { Section } from "../../../ui/section";
-import { Link as UILink } from "../../../ui/link";
+import { Link as InlineLink } from "../../../ui/links/inline";
 
 const toolCards = [
     {
@@ -50,9 +52,9 @@ export function Tools() {
                     <p className="text-xl mt-4 max-w-2xl">
                         A unified toolkit built to simplify complexity and streamline your creative process
                     </p>
-                    <UILink href="/tools" className="inline-flex text-violet-400 gap-2">
+                    <InlineLink href="/tools" className="inline-flex text-violet-400 gap-2">
                         Explore all tools <ArrowRight className="text-violet-400"/>
-                    </UILink>
+                    </InlineLink>
                 </div>
             </div>
             <div className="grid grid-cols-3 gap-8 place-items-center">

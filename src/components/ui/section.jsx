@@ -1,5 +1,6 @@
 import React from "react";
 
+/* Internal Functions */
 import { cn } from "../utils";
 
 export function Section({ className, children }) {

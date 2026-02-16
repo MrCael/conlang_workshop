@@ -1,10 +1,12 @@
 import React from "react";
 
+/* External Functions */
 import { useState, useRef } from "react";
 
+/* Internal Components */
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
-import { Link as UILink } from "../ui/link";
+import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
@@ -52,10 +54,10 @@ export function Login() {
                     Log In
                 </Button>
                 <p className="text-slate-600">
-                    Don't have an account? <UILink to="/signup" className="text-violet-400 font-semibold">Sign Up</UILink>
+                    Don't have an account? <InlineLink to="/signup" className="text-violet-400 font-semibold">Sign Up</InlineLink>
                 </p>
                 <p className="text-slate-600">
-                    Forgot your password? <UILink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</UILink>
+                    Forgot your password? <InlineLink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</InlineLink>
                 </p>
             </Card>
         </Section>

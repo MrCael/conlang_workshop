@@ -1,8 +1,12 @@
 import React from "react";
 
-import { Eye, EyeOff } from "lucide-react";
+/* External Functions */
 import { useState, forwardRef } from "react";
 
+/* External Components */
+import { Eye, EyeOff } from "lucide-react";
+
+/* Internal Components */
 import { Error } from "./error";
 
 export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
@@ -41,7 +45,7 @@ export const Input = forwardRef(function Input({ type = "text", title, placehold
                     <ShowHideIcon />
                 </div>
             </label>
-            <Error messages={error} />
+            <Error message={error} />
             {children}
         </div>
     );

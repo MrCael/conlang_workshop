@@ -1,12 +1,16 @@
 import React from "react";
 
+/* External Functions */
 import { useState, useRef } from "react";
-import { Check, X } from "lucide-react";
 import { cn } from "../utils";
 
+/* External Components */
+import { Check, X } from "lucide-react";
+
+/* Internal Components */
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
-import { Link as UILink } from "../ui/link";
+import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
@@ -127,10 +131,10 @@ export function Signup() {
                     Create Account
                 </Button>
                 <p className="text-slate-600">
-                    Already have an account? <UILink to="/login" className="text-violet-400 font-semibold">Log In</UILink>
+                    Already have an account? <InlineLink to="/login" className="text-violet-400 font-semibold">Log In</InlineLink>
                 </p>
                 <p className="text-slate-400 w-150 text-center">
-                    By clicking continue, you agree to our <UILink to="#" variant="legal">Terms of Service</UILink> and <UILink to="#" variant="legal">Privacy Policy</UILink>.
+                    By clicking continue, you agree to our <InlineLink to="#" variant="legal">Terms of Service</InlineLink> and <InlineLink to="#" variant="legal">Privacy Policy</InlineLink>.
                 </p>
             </Card>
         </Section>

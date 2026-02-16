@@ -1,7 +1,9 @@
 import React from "react";
 
+/* External Components */
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+/* Internal Components */
 import { Header } from "./components/header";
 import { Homepage } from "./components/pages/homepage/homepage";
 import { Footer } from "./components/footer";
@@ -11,9 +13,15 @@ import { Login } from "./components/pages/login";
 import "./app.css";
 
 export default function App() {
+    const handleLinkClick = (e) => {
+        if (e.target.closest("a") || e.target.closest("button")) {
+            e.target.blur();
+        }
+    };
+
     return (
         <BrowserRouter>
-            <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800">
+            <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
                 <Header />
                 <Routes>
                     <Route path="/" element={<Homepage />} />

@@ -1,8 +1,12 @@
 import React from "react";
 
+/* External Functions */
 import { motion } from "framer-motion";
+
+/* External Components */
 import { ArrowRight } from "lucide-react";
 
+/* Internal Components */
 import { Button } from "../../../ui/button";
 import { Section } from "../../../ui/section";
 
