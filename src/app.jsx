@@ -4,7 +4,7 @@ import React from "react";
 import { useState } from "react";
 
 /* External Components */
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";
@@ -35,8 +35,8 @@ export default function App() {
                     <Route path="/signup" element={<Signup onLogin={() => setLoggedIn(true)} />} />
                     <Route path="/login" element={<Login onLogin={() => setLoggedIn(true)} />} />
                     <Route path="/user" element={<Layout />}>
-                        <Route path="/user/dashboard" element={<>Dashboard</>} />
-                        <Route path="/user/testing" element={<>Testing</>} />
+                        <Route index element={<><Link to="testing">Dashboard</Link></>} />
+                        <Route path="testing" element={<><Link to="/user">Testing</Link></>} />
                     </Route>
                 </Routes>
                 <Footer />
