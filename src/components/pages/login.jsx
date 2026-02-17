@@ -37,7 +37,7 @@ export function Login({ onLogin }) {
         }
 
         if (valid) {
-            navigate("/dashboard");
+            navigate("/user/dashboard");
             onLogin();
         } else {
             invalidInputs[0].current.focus();
