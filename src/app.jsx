@@ -13,6 +13,7 @@ import { Footer } from "./components/ui/footer";
 import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
 import { Layout } from "./components/ui/Layout";
+import { Dashboard } from "./components/pages/dashboard";
 
 import "./app.css";
 
@@ -34,9 +35,8 @@ export default function App() {
                     <Route path="/" element={<Homepage />} />
                     <Route path="/signup" element={<Signup onLogin={() => setLoggedIn(true)} />} />
                     <Route path="/login" element={<Login onLogin={() => setLoggedIn(true)} />} />
-                    <Route path="/user" element={<Layout />}>
-                        <Route index element={<><Link to="testing">Dashboard</Link></>} />
-                        <Route path="testing" element={<><Link to="/user">Testing</Link></>} />
+                    <Route element={<Layout />}>
+                        <Route path="/dashboard" element={<Dashboard />} />
                     </Route>
                 </Routes>
                 <Footer />

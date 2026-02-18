@@ -11,13 +11,10 @@ const cardVariants = cva(
     {
         variants: {
             variant: {
-                feature: "border border-violet-200 bg-violet-100 transition-all duration-400 ease-in-out hover:shadow-lg hover:scale-105",
-                section: "bg-slate-50 shadow-md items-center w-fit mx-auto"
-            },
-            size: {
-                lg: "p-10 rounded-[3rem]",
-                sm: "p-6 h-50 rounded-lg",
-            },
+                feature: "border border-violet-200 bg-violet-100 transition-all duration-400 ease-in-out hover:shadow-lg hover:scale-105 p-6 h-50 rounded-lg",
+                form: "bg-slate-50 shadow-md items-center w-fit mx-auto p-10 rounded-[3rem]",
+                dashboard: "bg-slate-100 border border-slate-200 rounded-lg"
+            }
         }
     }
 );

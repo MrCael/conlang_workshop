@@ -62,7 +62,7 @@ export function Tools() {
                     const Icon = card.icon; // Extract the lucide-react icon component from the card object
 
                     return (
-                        <Card variant="feature" size="sm" key={index}>
+                        <Card variant="feature" key={index}>
                             <Icon className="text-violet-600" />
                             <h4 className="font-bold text-lg">
                                 {card.title}

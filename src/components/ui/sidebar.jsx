@@ -59,7 +59,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }) {
                             opacity: isCollapsed ? 0 : 1,
                             pointerEvents: isCollapsed ? "none" : "auto"
                         }}
-                        className="ml-3 whitespace-nowrap"
+                        className="ml-3 whitespace-nowrap font-semibold"
                     >
                         {title}
                     </motion.span>
@@ -90,7 +90,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }) {
                             opacity: isCollapsed ? 0 : 1,
                             pointerEvents: isCollapsed ? "none" : "auto"
                         }}
-                        className="ml-3 whitespace-nowrap"
+                        className="ml-3 whitespace-nowrap font-semibold"
                     >
                         Collapse
                     </motion.span>

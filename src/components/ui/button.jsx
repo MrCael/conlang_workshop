@@ -22,6 +22,7 @@ const buttonVariants = cva(
             },
             size: {
                 lg: "text-2xl px-8 pb-5 pt-4.5",
+                md: "py-4 px-6 text-lg",
                 sm: "px-4 py-2"
             }
         },

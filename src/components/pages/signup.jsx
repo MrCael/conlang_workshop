@@ -94,7 +94,7 @@ export function Signup({ onLogin }) {
         }
 
         if (valid) {
-            navigate("/user/dashboard");
+            navigate("/dashboard");
             onLogin();
         } else {
             invalidInputs[0].current.focus();
@@ -103,7 +103,7 @@ export function Signup({ onLogin }) {
 
     return (
         <Section className="py-8">
-            <Card variant="section" size="lg" className="gap-2">
+            <Card variant="form" className="gap-2">
                 <h1 className="font-bold text-4xl">
                     Join Conlang Workshop
                 </h1>

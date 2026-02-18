@@ -11,9 +11,9 @@ export function Layout() {
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     return (
-        <div className="flex flex-row">
+        <main className="flex flex-row">
             <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
             <Outlet />
-        </div>
+        </main>
     );
 }
