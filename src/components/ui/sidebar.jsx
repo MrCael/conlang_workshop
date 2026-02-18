@@ -41,7 +41,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }) {
         var opacity = isCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
 
         return (
-            <div className={cn(opacity, "absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
+            <div className={cn(opacity, "absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-violet-400 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
                 {title}
             </div>
         );

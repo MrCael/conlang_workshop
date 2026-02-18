@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Components */
-import { ArrowRight, SquarePen } from "lucide-react";
+import { ArrowRight, SquarePen, Share, Plus, EllipsisVertical } from "lucide-react";
 
 /* Internal Components */
 import { Button } from "../ui/button";
@@ -32,11 +32,14 @@ export function Dashboard() {
                 <h2 className="font-bold text-xl ml-2 mb-2">
                     Your Languages
                 </h2>
-                <div className="flex flex-row">
+                <div className="flex flex-row gap-2">
                     <Card variant="dashboard">
                         <div className="flex flex-col items-start border-b border-slate-300 pb-3 gap-1">
-                            <h3 className="font-semibold text-lg">
+                            <h3 className="flex font-semibold text-lg w-full">
                                 Taqva-miir
+                                <button className="group ml-auto">
+                                    <EllipsisVertical size={20} className="p-1 w-fit h-fit text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white" />
+                                </button>
                             </h3>
                             <p className="text-sm bg-slate-200 rounded-full px-2">
                                 Progress Tag
@@ -46,16 +49,28 @@ export function Dashboard() {
                             <p className="text-sm text-slate-600">
                                 Last Edited: Today
                             </p>
-                            <ProgressBar progress={10} />
+                            <ProgressBar progress={45} />
                         </div>
                         <div className="flex flex-row gap-4">
-                            <button className="flex items-center gap-1 rounded-full hover:bg-slate-200 px-2">
-                                <SquarePen size={15} />
-                                <p>
+                            <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 px-2 cursor-pointer">
+                                <SquarePen size={15} className="group-hover:text-white"/>
+                                <p className="group-hover:text-white">
                                     Edit
                                 </p>
                             </button>
+                            <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 px-2 cursor-pointer">
+                                <Share size={15} className="group-hover:text-white" />
+                                <p className="group-hover:text-white">
+                                    Share
+                                </p>
+                            </button>
                         </div>
+                    </Card>
+                    <Card variant="dashboard" className="group justify-center items-center hover:bg-violet-400 cursor-pointer">
+                        <Plus size={70} className="text-slate-300 m-auto group-hover:text-white" />
+                        <p className="text-slate-500 ml-auto group-hover:text-white">
+                            Create New Language
+                        </p>
                     </Card>
                 </div>
             </div>
