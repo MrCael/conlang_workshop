@@ -3,7 +3,7 @@ import React from "react";
 /* External Functions */
 import { useRef, useEffect } from "react";
 
-export function useClickOutside(callback) {
+export function useOnClickOutside(callback) {
     const ref = useRef();
 
     useEffect(() => {

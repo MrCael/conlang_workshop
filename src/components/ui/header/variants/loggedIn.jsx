@@ -8,7 +8,7 @@ import { Bell, BellDot, CircleUserRound } from "lucide-react";
 import { CircleX } from "lucide-react";
 
 /* Internal Functions */
-import { useClickOutside } from "../../../../functions/useClickOutside";
+import { useOnClickOutside } from "../../../../functions/useOnClickOutside";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
@@ -17,8 +17,8 @@ import { InputBox } from "../../input";
 import { PopoverMenu } from "../../popoverMenu";
 
 function Popover({ Source, sourceClass, state, setState, children, ...props }) {
-    const ref = useClickOutside(() => {
-        icon.menu.setState(false);
+    const ref = useOnClickOutside(() => {
+        setState(false);
     });
 
     return (
