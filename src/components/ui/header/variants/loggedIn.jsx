@@ -58,13 +58,13 @@ export function LoggedInNav() {
         }
     ];
 
-    function ClearSearch() {
+    function ClearSearchButton() {
         return <IconButton Source={CircleX} onClick={() => { searchRef.current.value = ""; searchRef.current.focus(); }} />;
     }
 
     return (
         <>
-            <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearch} />
+            <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
             <InlineWrapper className="items-center">
                 {icons.map((icon, index) => (
                     <Popover key={index} Source={icon.Source} sourceClass={icon.sourceClass} state={icon.menu.state} setState={icon.menu.setState}>
