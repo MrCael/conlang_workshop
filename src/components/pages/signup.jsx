@@ -2,7 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useState, useRef } from "react";
-import { cn } from "../utils";
+import { cn } from "../../functions/utils";
 import { useNavigate } from "react-router-dom";
 
 /* External Components */

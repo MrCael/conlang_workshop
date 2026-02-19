@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 import { Eye, EyeOff } from "lucide-react";
 
 /* Internal Functions */
-import { cn } from "../utils";
+import { cn } from "../../functions/utils";
 
 /* Internal Components */
 import { Error } from "./error";

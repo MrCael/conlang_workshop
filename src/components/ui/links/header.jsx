@@ -7,7 +7,7 @@ import { cva } from "class-variance-authority";
 import { Link as ReactLink } from "react-router-dom";
 
 /* Internal Functions */
-import { cn } from "../../utils";
+import { cn } from "../../../functions/utils";
 
 const linkVariants = cva(
     "h-fit w-fit font-bold outline-none",

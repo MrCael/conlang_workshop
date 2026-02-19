@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 
 /* Internal Functions */
-import { cn } from "../utils";
+import { cn } from "../../functions/utils";
 
 const buttonVariants = cva(
     "rounded-full text-center outline-none whitespace-nowrap min-w-max",

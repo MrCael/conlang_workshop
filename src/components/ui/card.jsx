@@ -4,7 +4,7 @@ import React from "react";
 import { cva } from "class-variance-authority";
 
 /* Internal Functions */
-import { cn } from "../utils";
+import { cn } from "../../functions/utils";
 
 const cardVariants = cva(
     "flex flex-col gap-3",

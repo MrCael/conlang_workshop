@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, Earth, Settings, LibraryBig } from "lucide-react";
 
 /* Internal Functions */
-import { cn } from "../utils";
+import { cn } from "../../functions/utils";
 
 function Tooltip({ title, isCollapsed }) {
     var opacity = isCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
