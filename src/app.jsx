@@ -18,7 +18,7 @@ import { Dashboard } from "./components/pages/dashboard";
 import "./app.css";
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [loggedIn, setLoggedIn] = useState(true);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
