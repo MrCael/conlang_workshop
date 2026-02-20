@@ -37,6 +37,25 @@ export function LoggedInNav() {
 
     const searchRef = useRef(null);
 
+    function UserMenu() { // Possibly give this function a "root" level div that controls styles inside the popover, and let the motion div control the motion and bg/border styles
+        return (
+            <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-1 w-auto text-md">
+                    <CircleUserRound size={20} />
+                    <p>Biblaridion</p>
+                </div>
+                <p>biblaridion123</p>
+                <p>Membership Badge</p>
+                <hr className="border-slate-300" />
+                <p>Profile</p>
+                <p>My Languages</p>
+                <p>Account Settings</p>
+                <hr className="border-slate-300" />
+                <p>Logout</p>
+            </div>
+        );
+    }
+
     const icons = [
         {
             Source: BellDot,
@@ -53,7 +72,7 @@ export function LoggedInNav() {
             menu: {
                 state: userMenuShown,
                 setState: setUserMenuShown,
-                content: <>User Menu</>
+                content: <UserMenu />
             }
         }
     ];

@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 export function PopoverMenu({ state, children }) {
     return (
         <motion.div
-            className="absolute top-[88%] right-1.5 rounded-full bg-slate-50 border border-slate-200 px-2 py-1 whitespace-nowrap overflow-hidden"
+            className="absolute top-[88%] right-1 rounded-3xl bg-slate-50 border border-slate-200 px-4 py-3 whitespace-nowrap overflow-hidden"
             initial={false}
             animate={{
                 height: state ? "auto" : 0,

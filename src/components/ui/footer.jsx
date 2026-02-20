@@ -34,12 +34,14 @@ const footerLists = [
         ],
     },
     {
-        title: "Contact",
+        title: "Administrative",
         items: [
             "Suggest a Feature",
             "Report a Bug",
             "Contact Me Directly", // `mailto:` protocol
-            "Newsletter"
+            "Newsletter",
+            "Changelog",
+            "Roadmap"
         ],
     }
 ];
