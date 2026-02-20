@@ -13,7 +13,7 @@ export function Header({ loggedIn, onLogout }) {
             <HeaderLink to="/" color="black" size="lg" onClick={onLogout}>
                 Conlang Workshop
             </HeaderLink>
-            <NavLinks />
+            <NavLinks onLogout={onLogout} />
         </header>
     );
 }

@@ -15,7 +15,8 @@ const linkVariants = cva(
         variants: {
             color: {
                 black: "hover:text-violet-dull focus:text-violet-dull",
-                violet: "hover:text-slate-800 focus:text-slate-800"
+                violet: "hover:text-slate-800 focus:text-slate-800",
+                onSlate: "hover:text-violet-400 focus:violet-400"
             },
             size: {
                 lg: "text-2xl",
