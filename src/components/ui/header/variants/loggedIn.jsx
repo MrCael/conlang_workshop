@@ -17,6 +17,46 @@ import { InputBox } from "../../input";
 import { PopoverMenu } from "../../popoverMenu";
 import { Link as HeaderLink } from "../../links/header";
 
+function NotificationMenu() {
+    return (
+        <></>
+    );
+}
+
+function UserMenu({ onLogout }) {
+    const links = [
+        "Profile",
+        "My Languages",
+        "Account Settings"
+    ];
+
+    return (
+        <div className="flex flex-col gap-1">
+            <div className="flex flex-row items-center gap-1 w-auto text-md">
+                <CircleUserRound size={30} strokeWidth={1.75} />
+                <div className="flex flex-col leading-none">
+                    <p>Biblaridion</p>
+                    <p className="text-slate-400">biblaridion123</p>
+                </div>
+            </div>
+            <p className="text-sm bg-slate-200 rounded-full px-2 w-fit">
+                Badge
+            </p>
+            <hr className="border-slate-300" />
+            {links.map((link, index) => (
+                <HeaderLink key={index} color="onSlate" size="sm" className="font-normal">
+                    {link}
+                </HeaderLink>
+            ))}
+            <hr className="border-slate-300" />
+            <Link to="/" onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 w-fit px-2 py-1 cursor-pointer mt-1">
+                <p>Logout</p>
+                <LogOut size={15} className="relative top-px" />
+            </Link>
+        </div>
+    );
+}
+
 function Popover({ Source, sourceClass, state, setState, children, ...props }) {
     const ref = useOnClickOutside(() => {
         setState(false);
@@ -38,40 +78,6 @@ export function LoggedInNav({ onLogout }) {
 
     const searchRef = useRef(null);
 
-    function UserMenu() {
-        const links = [
-            "Profile",
-            "My Languages",
-            "Account Settings"
-        ];
-
-        return (
-            <div className="flex flex-col gap-1">
-                <div className="flex flex-row items-center gap-1 w-auto text-md">
-                    <CircleUserRound size={30} strokeWidth={1.75} />
-                    <div className="flex flex-col leading-none">
-                        <p>Biblaridion</p>
-                        <p className="text-slate-400">biblaridion123</p>
-                    </div>
-                </div>
-                <p className="text-sm bg-slate-200 rounded-full px-2 w-fit">
-                    Badge
-                </p>
-                <hr className="border-slate-300" />
-                {links.map((link, index) => (
-                    <HeaderLink key={index} color="onSlate" size="sm" className="font-normal">
-                        {link}
-                    </HeaderLink>
-                ))}
-                <hr className="border-slate-300" />
-                <Link to="/" onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 w-fit px-2 py-1 cursor-pointer mt-1">
-                    <p>Logout</p>
-                    <LogOut size={15} className="relative top-px" />
-                </Link>
-            </div>
-        );
-    }
-
     const icons = [
         {
             Source: BellDot,
@@ -88,7 +94,7 @@ export function LoggedInNav({ onLogout }) {
             menu: {
                 state: userMenuShown,
                 setState: setUserMenuShown,
-                content: <UserMenu />
+                content: <UserMenu onLogout={onLogout} />
             }
         }
     ];
