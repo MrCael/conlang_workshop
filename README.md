@@ -10,7 +10,12 @@ These are some potential tools I want to add:
 
 ## UX/UI
 
-These are some potential UX/UI fixes:
+These are some potential UX/UI fixes/features to add:
 - focus styles for logo and other similar links
 - Make cursor the default cursor when hovering over text elements
 - Fix progress bar for low percentages
+
+## Implimentation
+
+These are implimentation notes
+- Notifications should be a fetch-on-open system with periodic automatic queries to simulate a real-time feel without needing WebSocket connections

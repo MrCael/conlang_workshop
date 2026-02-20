@@ -16,10 +16,84 @@ import { InlineWrapper } from "../../inlineWrapper";
 import { InputBox } from "../../input";
 import { PopoverMenu } from "../../popoverMenu";
 import { Link as HeaderLink } from "../../links/header";
+import { Link as InlineLink } from "../../links/inline";
 
 function NotificationMenu() {
     return (
-        <></>
+        <div className="flex flex-col gap-1">
+            <p>
+                Notifications
+            </p>
+            <div className="flex flex-col gap-2">
+                <div className="flex flex-col border-b border-t border-slate-300 py-2 gap-2">
+                    <div className="flex flex-row">
+                        <CircleUserRound size={30} strokeWidth={1.75} />
+                        <div className="leading-none">
+                            <p>
+                                Abigail
+                            </p>
+                            <p>
+                                commented on Taqva-miir
+                            </p>
+                            <p>
+                                5 minutes ago
+                            </p>
+                            <p>NEW</p>
+                        </div>
+                    </div>
+                    <div className="flex flex-row">
+                        <CircleUserRound size={30} strokeWidth={1.75} />
+                        <div className="leading-none">
+                            <p>
+                                Cael
+                            </p>
+                            <p>
+                                mentioned you in [article name]
+                            </p>
+                            <p>
+                                10 hours ago
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex flex-row">
+                        <CircleUserRound size={30} strokeWidth={1.75} />
+                        <div className="leading-none">
+                            <p>
+                                Artifexian
+                            </p>
+                            <p>
+                                edited Ilothwi
+                            </p>
+                            <p>
+                                Yesterday
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex flex-row">
+                        <CircleUserRound size={30} strokeWidth={1.75} />
+                        <div className="leading-none">
+                            <p>
+                                Agma Schwa 
+                            </p>
+                            <p>
+                                invited you to collaborate on Arodjun
+                            </p>
+                            <p>
+                                2 days ago
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                    <HeaderLink color="onSlate" size="sm" className="font-normal">
+                        View All Notifications
+                    </HeaderLink>
+                    <HeaderLink color="onSlate" size="sm" className="font-normal">
+                        Mark all as Read
+                    </HeaderLink>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -85,7 +159,7 @@ export function LoggedInNav({ onLogout }) {
             menu: {
                 state: notificationsShown,
                 setState: setNotificationsShown,
-                content: <>Notifications</>
+                content: <NotificationMenu />
             }
         },
         {
