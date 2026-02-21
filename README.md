@@ -11,9 +11,10 @@ These are some potential tools I want to add:
 ## UX/UI
 
 These are some potential UX/UI fixes/features to add:
-- focus styles for logo and other similar links
+- Focus styles for logo and other similar links
 - Make cursor the default cursor when hovering over text elements
 - Fix progress bar for low percentages
+- Fix popover header links highlighting
 
 ## Implimentation
 

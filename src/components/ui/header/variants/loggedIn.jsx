@@ -16,73 +16,38 @@ import { InlineWrapper } from "../../inlineWrapper";
 import { InputBox } from "../../input";
 import { PopoverMenu } from "../../popoverMenu";
 import { Link as HeaderLink } from "../../links/header";
-import { Link as InlineLink } from "../../links/inline";
+import { UnreadDot } from "../../unreadDot";
 
-function NotificationMenu() {
+function Notification({ message, timestamp, isRead, ...props}) {
+    return (
+        <div className="group flex flex-row h-13.75 hover:bg-slate-200 items-center rounded-full px-2 py-1 gap-1" {...props}>
+            <div className="flex flex-row gap-1 items-center"> {/* This parent keeps the icon from shrinking */}
+                <UnreadDot isRead={isRead} />
+                <CircleUserRound size={30} strokeWidth={1.75} />
+            </div>
+            <div className="leading-none">
+                <p>
+                    {message}
+                </p>
+                <p className="text-slate-500">
+                    {timestamp}
+                </p>
+            </div>
+        </div>
+    );
+}
+
+function NotificationMenu({ notifications }) {
     return (
         <div className="flex flex-col gap-1">
             <p>
                 Notifications
             </p>
             <div className="flex flex-col gap-2">
-                <div className="flex flex-col border-b border-t border-slate-300 py-2 gap-2">
-                    <div className="flex flex-row">
-                        <CircleUserRound size={30} strokeWidth={1.75} />
-                        <div className="leading-none">
-                            <p>
-                                Abigail
-                            </p>
-                            <p>
-                                commented on Taqva-miir
-                            </p>
-                            <p>
-                                5 minutes ago
-                            </p>
-                            <p>NEW</p>
-                        </div>
-                    </div>
-                    <div className="flex flex-row">
-                        <CircleUserRound size={30} strokeWidth={1.75} />
-                        <div className="leading-none">
-                            <p>
-                                Cael
-                            </p>
-                            <p>
-                                mentioned you in [article name]
-                            </p>
-                            <p>
-                                10 hours ago
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex flex-row">
-                        <CircleUserRound size={30} strokeWidth={1.75} />
-                        <div className="leading-none">
-                            <p>
-                                Artifexian
-                            </p>
-                            <p>
-                                edited Ilothwi
-                            </p>
-                            <p>
-                                Yesterday
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex flex-row">
-                        <CircleUserRound size={30} strokeWidth={1.75} />
-                        <div className="leading-none">
-                            <p>
-                                Agma Schwa 
-                            </p>
-                            <p>
-                                invited you to collaborate on Arodjun
-                            </p>
-                            <p>
-                                2 days ago
-                            </p>
-                        </div>
-                    </div>
+                <div className="flex flex-col border-b border-t border-slate-300 py-2 gap-2 w-70 text-wrap">
+                    {notifications.map((notification, index) => (
+                        <Notification key={index} message={notification.message} timestamp={notification.timestamp} isRead={notification.isRead} />
+                    ))}
                 </div>
                 <div className="flex flex-col gap-1">
                     <HeaderLink color="onSlate" size="sm" className="font-normal">
@@ -137,7 +102,7 @@ function Popover({ Source, sourceClass, state, setState, children, ...props }) {
     });
 
     return (
-        <div className="relative" {...props}>
+        <div className="relative" {...props} onClick={(e) => e.stopPropagation()}>
             <IconButton ref={ref} Source={Source} sourceClass={sourceClass} size={30} strokeWidth={1.75} onClick={() => setState(!state)} />
             <PopoverMenu state={state}>
                 {children}
@@ -152,14 +117,43 @@ export function LoggedInNav({ onLogout }) {
 
     const searchRef = useRef(null);
 
+    const notifications = [
+        {
+            actor: "Abigail",
+            message: "Abigail commented on Taqva-miir",
+            timestamp: "5 minutes ago",
+            isRead: false
+        },
+        {
+            actor: "Cael",
+            message: "Cael mentioned you in [article name]",
+            timestamp: "10 hours ago",
+            isRead: false
+        },
+        {
+            actor: "Artifexian",
+            message: "Artifexian edited Ilothwi",
+            timestamp: "Yesterday",
+            isRead: true
+        },
+        {
+            actor: "Agma Schwa",
+            message: "Agma Schwa invited you to collaborate on Arodjun",
+            timestamp: "2 days ago",
+            isRead: true
+        }
+    ];
+
+    const [haveUnread, setHaveUnread] = useState(notifications.some(notification => notification.isRead == false));
+
     const icons = [
         {
-            Source: BellDot,
-            sourceClass: "show-notifications",
+            Source: haveUnread ? BellDot : Bell,
+            sourceClass: haveUnread ? "show-notifications" : "",
             menu: {
                 state: notificationsShown,
                 setState: setNotificationsShown,
-                content: <NotificationMenu />
+                content: <NotificationMenu notifications={notifications} />
             }
         },
         {
