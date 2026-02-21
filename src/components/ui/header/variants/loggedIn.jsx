@@ -21,8 +21,8 @@ import { UnreadDot } from "../../unreadDot";
 function Notification({ message, timestamp, isRead, ...props}) {
     return (
         <div className="group flex flex-row h-13.75 hover:bg-slate-200 items-center rounded-full px-2 py-1 gap-1" {...props}>
-            <div className="flex flex-row gap-1 items-center"> {/* This parent keeps the icon from shrinking */}
-                <UnreadDot isRead={isRead} />
+            <div className="flex flex-row gap-1 items-center">
+                <UnreadDot isActive={!isRead} />
                 <CircleUserRound size={30} strokeWidth={1.75} />
             </div>
             <div className="leading-none">
@@ -102,9 +102,9 @@ function Popover({ Source, sourceClass, state, setState, children, ...props }) {
     });
 
     return (
-        <div className="relative" {...props} onClick={(e) => e.stopPropagation()}>
+        <div className="relative" {...props}>
             <IconButton ref={ref} Source={Source} sourceClass={sourceClass} size={30} strokeWidth={1.75} onClick={() => setState(!state)} />
-            <PopoverMenu state={state}>
+            <PopoverMenu state={state} onClick={(e) => e.stopPropagation()}>
                 {children}
             </PopoverMenu>
         </div>
