@@ -10,7 +10,7 @@ export function Header({ loggedIn, onLogout }) {
 
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
-            <HeaderLink to="/" color="black" size="lg" onClick={onLogout}>
+            <HeaderLink to="/" color="black" size="lg">
                 Conlang Workshop
             </HeaderLink>
             <NavLinks onLogout={onLogout} />

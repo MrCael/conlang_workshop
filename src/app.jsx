@@ -18,7 +18,7 @@ import { Dashboard } from "./components/pages/dashboard";
 import "./app.css";
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(true);
+    const [loggedIn, setLoggedIn] = useState(false);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
@@ -32,7 +32,7 @@ export default function App() {
             <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
                 <Header loggedIn={loggedIn} onLogout={() => setLoggedIn(false)} />
                 <Routes>
-                    <Route path="/" element={<Homepage />} />
+                    <Route path="/" element={<Homepage />} exact />
                     <Route path="/signup" element={<Signup onLogin={() => setLoggedIn(true)} />} />
                     <Route path="/login" element={<Login onLogin={() => setLoggedIn(true)} />} />
                     <Route element={<Layout />}>

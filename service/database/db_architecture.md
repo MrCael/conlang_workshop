@@ -1,0 +1,39 @@
+# Conlang Workshop Database Architecture
+
+## Database - conlang_workshop_db
+
+Here is where important information about the database resides
+
+### Functions
+
+Name: update_updated_at_column
+Return Value: trigger
+Description: updates the `updated_at` column of the current table with the current timestamp whenever a row is edited
+
+## Tables
+
+Here is where important information about all tables resides
+
+### cw_users
+
+#### RLS Policies
+
+Policy Name: user_is_active
+Condition: `id = current_setting('app.user_id')::uuid`
+Backend Needs: Define current user
+
+#### Keys and Indexes
+
+Name: cw_users_pkey
+Associated Column: id
+
+Name: cw_users_username_key
+Associated Column: username
+
+Name: cw_users_email_key
+Associated Column: email
+
+#### Triggers
+
+Name: set_updated_at
+Function: update_updated_at_column

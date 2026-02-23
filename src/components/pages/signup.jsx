@@ -34,7 +34,6 @@ export function Signup({ onLogin }) {
     const confirmPasswordRef = useRef(null);
 
     const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    // const passwordFormat =
 
     const passwordRequirements = [
         {
@@ -59,7 +58,7 @@ export function Signup({ onLogin }) {
         }
     ];
 
-    function formValidation() {
+    async function formValidation() {
         var valid = true;
         var invalidInputs = [];
         
@@ -68,9 +67,8 @@ export function Signup({ onLogin }) {
         setPasswordError(null);
         setConfirmPasswordError(null);
 
-        /* check if username already exists in database */
         if (username.length === 0) {
-            setUsernameError("Username is not valid");
+            setUsernameError("Username must not be empty");
             valid = false;
             invalidInputs.push(usernameRef);
         }
@@ -94,9 +92,33 @@ export function Signup({ onLogin }) {
         }
 
         if (valid) {
-            navigate("/dashboard");
-            onLogin();
-        } else {
+            const response = await fetch("/api/signup", {
+                method: "post",
+                body: JSON.stringify({ username: username, email: email, password: password }),
+                headers: {
+                    "Content-type": "application/json; charset=UTF-8"
+                }
+            });
+
+            const body = await response.json();
+
+            if (response?.status === 201) {
+                navigate("/dashboard");
+                onLogin();
+            } else {
+                if (body.field === "username") {
+                    setUsernameError(body.error);
+                    valid = false;
+                    invalidInputs.push(usernameRef);
+                } else if (body.field === "email") {
+                    setEmailError(body.error);
+                    valid = false;
+                    invalidInputs.push(emailRef);
+                }
+            }
+        }
+
+        if (!valid && invalidInputs.length > 0) {
             invalidInputs[0].current.focus();
         }
     }

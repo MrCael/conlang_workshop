@@ -1,6 +1,7 @@
 {
   "name": "service",
   "version": "1.0.0",
+  "type": "module",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -14,7 +15,7 @@
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
     "fast-json-patch": "^3.1.1",
-    "mongodb": "^7.0.0",
+    "pg": "^8.18.0",
     "uuid": "^13.0.0"
   }
 }
