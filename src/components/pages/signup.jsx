@@ -94,7 +94,7 @@ export function Signup({ onLogin }) {
         if (valid) {
             const response = await fetch("/api/signup", {
                 method: "post",
-                body: JSON.stringify({ username: username, email: email, password: password }),
+                body: JSON.stringify({ username, email, password }),
                 headers: {
                     "Content-type": "application/json; charset=UTF-8"
                 }

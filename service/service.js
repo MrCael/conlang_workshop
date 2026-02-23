@@ -1,59 +1,105 @@
 /* Default External Imports */
 import cookieParser from "cookie-parser";
 import express from "express";
+import dotenv from "dotenv";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+dotenv.config();
 
 /* Named External Imports */
 import { json, static as static_, Router } from "express";
 import { hash, compare } from "bcryptjs";
-import { v4 } from "uuid";
 
 /* Internal Imports */
 import { pool } from "./database/db.js";
 
 const app = express();
 
-const authCookieName = "token";
-
 // The service port. In production the front-end code is statically hosted by the service on the same port.
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 
 /*
-    This function creates a user with a hashed password and saves them in the database
+    This function generates an access token and a refresh token
 */
-// async function createUser(userName, email, password) {
-//     const passwordHash = await hash(password, 10);
+function generateTokens(user_id, user_role) {
+    const accessToken = jwt.sign(
+        { userId: user_id, role: user_role },
+        process.env.JWT_ACCESS_SECRET,
+        { expiresIn: "15m" }
+    );
 
-//     const user = {
-//         userName: userName,
-//         email: email,
-//         password: passwordHash,
-//         token: v4(),
-//     };
+    const refreshToken = jwt.sign(
+        { userId: user_id },
+        process.env.JWT_REFRESH_SECRET,
+        { expiresIn: "7d" }
+    );
 
-//     await DB.addUser(user);
-//     return user;
-// }
-
-// setAuthCookie in the HTTP response
-function setAuthCookie(res, authToken) {
-  res.cookie(authCookieName, authToken, {
-    maxAge: 1000 * 60 * 60 * 24 * 365,
-    secure: true,
-    httpOnly: true,
-    sameSite: "strict",
-  });
+    return { accessToken, refreshToken };
 }
 
-// Middleware to verify that the user is authorized to call an endpoint
-const verifyAuth = async (req, res, next) => {
-    const user = await DB.getUser(req.cookies[authCookieName]);
-    if (user) {
-        req.user = user;
+/*
+    This function hashes and stores a refresh token in the database
+*/
+async function hashAndStoreRefreshToken(refreshToken, user_id) {
+    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    await pool.query(
+        `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
+        VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
+        [user_id, refreshTokenHash]
+    );
+}
+
+/*
+    This function sends an access token and a refresh token to the browser
+*/
+function sendTokens(res, accessToken, refreshToken) {
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+}
+
+/*
+    This function uses the access token in the browser to authenticate the user
+*/
+function authenticateUser(req, res, next) {
+    const token = req.cookies.accessToken;
+
+    if (!token) return res.status(401).json({ error: "Unauthorized" });
+
+    try {
+        const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+
+        req.user = payload;
         next();
-    } else {
-        res.status(401).send({ msg: "Unauthorized" });
+    } catch {
+        return res.status(403).json({ error: "Invalid token" });
     }
-};
+}
+
+/*
+    This function validates that a user has a specific role
+*/
+function authorizeRole(role) {
+    return (req, res, next) => {
+        if (req.user.role !== role) {
+            return res.status(403).json({ error: "Forbidden" });
+        }
+
+        next();
+    };
+}
 
 // JSON body parsing using built-in middleware
 app.use(json());
@@ -68,11 +114,6 @@ app.use(static_("public"));
 var apiRouter = Router();
 app.use(`/api`, apiRouter);
 
-apiRouter.get("/cookie", async (req, res) => {
-    const user = await DB.getUser(req.cookies[authCookieName]);
-    res.send({ userName: user ? user.userName : null });
-});
-
 /*
     This endpoint creates a user upon signup and returns the correct error if one is thrown
 */
@@ -83,8 +124,7 @@ apiRouter.post("/signup", async (req, res) => {
         const passwordHash = await hash(password, 10);
 
         await pool.query(
-            `INSERT INTO cw_users (username, email, password_hash)
-            VALUES ($1, $2, $3)`,
+            "INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3)",
             [username, email, passwordHash]
         );
 
@@ -105,42 +145,123 @@ apiRouter.post("/signup", async (req, res) => {
     }
 });
 
-// GetAuth login an existing user
-apiRouter.post("/auth/login", async (req, res) => {
-    const user = await DB.getUserByUserName(req.body.userName);
-    if (user) {
-        if (await compare(req.body.password, user.password)) {
-            user.token = v4();
-            setAuthCookie(res, user.token);
-            DB.updateUser(user);
-            res.send({ userName: user.userName });
-            return;
+/*
+    This endpoint logs in an existing user and returns an error if given credentials are incorrect
+*/
+apiRouter.post("/login", async (req, res) => {
+    const { username, password } = req.body;
+
+    try {
+        const result = await pool.query(
+            "SELECT id, password_hash, role FROM cw_users WHERE username = $1",
+            [username]
+        );
+
+        if (result.rows.length === 0) {
+            /* Don't tell if username or password was incorrect, just that one of them was */
+            return res.status(401).json({ error: "Invalid credentials" });
         }
+
+        const user = result.rows[0];
+        const valid = await compare(password, user.password_hash);
+
+        if (!valid) {
+            return res.status(401).json({ error: "Invalid credentials" });
+        }
+
+        const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+
+        hashAndStoreRefreshToken(refreshToken, user.id);
+        sendTokens(res, accessToken, refreshToken);
+
+        res.status(200).json({ message: "Login successful" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Server error" });
     }
-    res.status(401).send({ msg: "Unauthorized" });
 });
 
-// DeleteAuth logout a user
-apiRouter.delete("/auth/logout", async (req, res) => {
-    const user = await DB.getUser(req.cookies[authCookieName]);
-    if (user) {
-        delete user.token;
-        DB.updateUser(user);
+/*
+    This endpoint refreshes the refresh token and generates a new access token
+*/
+apiRouter.post("/refresh", async (req, res) => {
+    const token = req.cookies.refreshToken;
+
+    if (!token) return res.status(401).json({ error: "Unauthorized" });
+
+    let payload;
+
+    try {
+        payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+    } catch {
+        return res.status(403).json({ error: "Invalid token" });
     }
-    res.clearCookie(authCookieName);
-    res.status(204).end();
+
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+    const result = await pool.query(
+        "SELECT * FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW()",
+        [tokenHash]
+    );
+
+    if (result.rows.length === 0) {
+        return res.status(403).json({ error: "Token reuse detected" });
+    }
+
+    await pool.query(
+        "DELETE FROM cw_refresh_tokens WHERE token_hash = $1",
+        [tokenHash]
+    );
+
+    const role = await pool.query(
+        "SELECT role FROM cw_users WHERE id = $1",
+        [payload.id]
+    );
+
+    const { newAccessToken, newRefreshToken } = generateTokens(payload.id, role.rows[0].role);
+
+    hashAndStoreRefreshToken(newRefreshToken, payload.userId);
+    sendTokens(res, newAccessToken, newRefreshToken);
 });
 
-// Default error handler
+/*
+    This endpoint deletes the refresh token from the database and removes access and refresh tokens from browser cookies
+*/
+apiRouter.post("/logout", async (req, res) => {
+    const token = req.cookies.refreshToken;
+
+    if (!token) return res.sendStatus(204);
+
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+    await pool.query(
+        "DELETE FROM cw_refresh_tokens WHERE token_hash = $1",
+        [tokenHash]
+    );
+
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken");
+    res.status(200).json({ message: "Logged out" });
+});
+
+/*
+    This endpoint is a default error handler
+*/
 app.use(function (err, _req, res, _next) {
     res.status(500).send({ type: err.name, message: err.message });
 });
 
-// Return the application"s default page if the path is unknown
+/*
+    This endpoint returns the application's default page if the path is unknown
+*/
 app.use((_req, res) => {
     res.sendFile("index.html", { root: "public" });
 });
 
+/*
+    This endpoint listens for api calls
+*/
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
 });

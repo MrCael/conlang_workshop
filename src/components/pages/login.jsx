@@ -22,24 +22,46 @@ export function Login({ onLogin }) {
 
     const [error, setError] = useState(null);
 
-    function formValidation() {
+    async function formValidation() {
         var valid = true;
         var invalidInputs = [];
         
         setError(null);
 
-        if (username.length === 0 || password.length === 0) {
-            setError("Username or Password is incorrect");
+        if (username.length === 0) {
+            setError("Username cannot be empty");
             valid = false;
-            
-            if (username.length === 0) invalidInputs.push(usernameRef);
-            if (password.length === 0) invalidInputs.push(passwordRef);
+            invalidInputs.push(usernameRef);
+        }
+
+        if (password.length === 0) {
+            setError("Password cannot be empty");
+            valid = false;
+            invalidInputs.push(passwordRef);
         }
 
         if (valid) {
-            navigate("/dashboard");
-            onLogin();
-        } else {
+            const response = await fetch("/api/login", {
+                method: "post",
+                body: JSON.stringify({ username, password}),
+                headers: {
+                    "Content-type": "application/json; charset=UTF-8"
+                }
+            });
+
+            const body = await response.json();
+
+            if (response?.status === 200) {
+                navigate("/dashboard");
+                onLogin();
+            } else {
+                setError(body.error);
+                valid = false;
+                invalidInputs.push(usernameRef);
+            }
+        }
+        
+        if (!valid && invalidInputs.length > 0) {
             invalidInputs[0].current.focus();
         }
     }

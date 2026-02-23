@@ -37,3 +37,39 @@ Associated Column: email
 
 Name: set_updated_at
 Function: update_updated_at_column
+
+### cw_refresh_tokens
+
+#### RLS Policies
+
+Policy Name: user_is_active
+Condition: `user_id = current_setting('app.user_id')::uuid`
+Backend Needs: Define current user
+
+#### Keys and Indexes
+
+Name: cw_refresh_tokens_pkey
+Associated Column: id
+
+#### Triggers
+
+Name: 
+Function: 
+
+### TABLE_TEMPLATE
+
+#### RLS Policies
+
+Policy Name: 
+Condition:
+Backend Needs:
+
+#### Keys and Indexes
+
+Name: 
+Associated Column: 
+
+#### Triggers
+
+Name: 
+Function: 

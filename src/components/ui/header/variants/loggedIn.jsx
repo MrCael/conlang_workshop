@@ -69,6 +69,11 @@ function UserMenu({ onLogout }) {
         "Account Settings"
     ];
 
+    async function logout() {
+        await fetch("/api/logout", { method: "post" });
+        onLogout();
+    }
+
     return (
         <div className="flex flex-col gap-1">
             <div className="flex flex-row items-center gap-1 w-auto text-md">
@@ -88,7 +93,7 @@ function UserMenu({ onLogout }) {
                 </HeaderLink>
             ))}
             <hr className="border-slate-300" />
-            <Link to="/" onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 w-fit px-2 py-1 cursor-pointer mt-1">
+            <Link to="/" onClick={logout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 w-fit px-2 py-1 cursor-pointer mt-1">
                 <p>Logout</p>
                 <LogOut size={15} className="relative top-px" />
             </Link>
