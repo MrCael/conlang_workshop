@@ -15,10 +15,13 @@ import { Login } from "./components/pages/login";
 import { Layout } from "./components/ui/Layout";
 import { Dashboard } from "./components/pages/dashboard";
 
+/* Internal Classes */
+import { AuthState } from "./authState";
+
 import "./app.css";
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [loggedIn, setLoggedIn] = useState(AuthState.Unauthenticated);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
@@ -32,7 +35,7 @@ export default function App() {
             const response = await fetch("/api/me", { method: "get" });
 
             if (response?.status === 200) {
-                setLoggedIn(true);
+                setLoggedIn(AuthState.Authenticated);
             }
         }
 
