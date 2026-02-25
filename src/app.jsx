@@ -2,9 +2,16 @@ import React from "react";
 
 /* External Functions */
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 /* External Components */
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+/* Internal Classes */
+import { AuthState } from "./authState";
+
+/* Internal Functions */
+import { getMe } from "./api/auth";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";
@@ -15,13 +22,10 @@ import { Login } from "./components/pages/login";
 import { Layout } from "./components/ui/Layout";
 import { Dashboard } from "./components/pages/dashboard";
 
-/* Internal Classes */
-import { AuthState } from "./authState";
-
 import "./app.css";
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(AuthState.Unauthenticated);
+    const [authState, setAuthState] = useState(AuthState.Unauthenticated);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
@@ -32,21 +36,10 @@ export default function App() {
 
     useEffect(() => {
         async function getAuthState() {
-            const initialCheck = await fetch("/api/me", { method: "get" });
-            const initialStatus = initialCheck?.status;
-
-            if (initialStatus === 200) {
-                setLoggedIn(AuthState.Authenticated);
-            } else if (initialStatus === 401) {
-                const refresh = await fetch("/api/refresh", { method: "post" });
-
-                if (refresh?.status === 200) {
-                    const secondaryCheck = await fetch("/api/me", { method: "get" });
-
-                    if (secondaryCheck?.status) {
-                        setLoggedIn(AuthState.Authenticated);
-                    }
-                }
+            const response = await getMe();
+            
+            if (response?.status === 200) {
+                setAuthState(AuthState.Authenticated);
             }
         }
 
@@ -56,11 +49,11 @@ export default function App() {
     return (
         <BrowserRouter>
             <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                <Header loggedIn={loggedIn} onLogout={() => setLoggedIn(false)} />
+                <Header loggedIn={authState} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
                 <Routes>
                     <Route path="/" element={<Homepage />} exact />
-                    <Route path="/signup" element={<Signup onLogin={() => setLoggedIn(true)} />} />
-                    <Route path="/login" element={<Login onLogin={() => setLoggedIn(true)} />} />
+                    <Route path="/signup" element={<Signup onLogin={() => setAuthState(AuthState.Authenticated)} />} />
+                    <Route path="/login" element={<Login onLogin={() => setAuthState(AuthState.Authenticated)} />} />
                     <Route element={<Layout />}>
                         <Route path="/dashboard" element={<Dashboard />} />
                     </Route>

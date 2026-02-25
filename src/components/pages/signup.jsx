@@ -8,6 +8,9 @@ import { useNavigate } from "react-router-dom";
 /* External Components */
 import { Check, X } from "lucide-react";
 
+/* Internal Functions */
+import { signup } from "../../api/auth";
+
 /* Internal Components */
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
@@ -92,15 +95,8 @@ export function Signup({ onLogin }) {
         }
 
         if (valid) {
-            const response = await fetch("/api/signup", {
-                method: "post",
-                body: JSON.stringify({ username, email, password }),
-                headers: {
-                    "Content-type": "application/json; charset=UTF-8"
-                }
-            });
-
-            const body = await response.json();
+            const response = await signup(username, email, password);
+            const body = response.body;
 
             if (response?.status === 201) {
                 navigate("/dashboard");

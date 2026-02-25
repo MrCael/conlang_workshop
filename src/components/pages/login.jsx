@@ -4,6 +4,9 @@ import React from "react";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
+/* Internal Functions */
+import { login } from "../../api/auth";
+
 /* Internal Components */
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
@@ -41,21 +44,13 @@ export function Login({ onLogin }) {
         }
 
         if (valid) {
-            const response = await fetch("/api/login", {
-                method: "post",
-                body: JSON.stringify({ username, password}),
-                headers: {
-                    "Content-type": "application/json; charset=UTF-8"
-                }
-            });
-
-            const body = await response.json();
+            const response = await login(username, password);
 
             if (response?.status === 200) {
                 navigate("/dashboard");
                 onLogin();
             } else {
-                setError(body.error);
+                setError(response.body.error);
                 valid = false;
                 invalidInputs.push(usernameRef);
             }

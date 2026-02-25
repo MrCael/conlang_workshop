@@ -4,6 +4,7 @@ import express from "express";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import cors from "cors";
 
 dotenv.config();
 
@@ -54,7 +55,7 @@ async function hashAndStoreRefreshToken(refreshToken, user_id) {
 /*
     This function sends an access token and a refresh token to the browser
 */
-function sendTokens(res, accessToken, refreshToken) {
+function setTokens(res, accessToken, refreshToken) {
     res.cookie("accessToken", accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -80,11 +81,11 @@ function authenticateUser(req, res, next) {
 
     try {
         const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
-
         req.user = payload;
+
         next();
     } catch {
-        return res.status(403).json({ error: "Invalid token" });
+        return res.status(401).json({ error: "Invalid token" });
     }
 }
 
@@ -94,7 +95,7 @@ function authenticateUser(req, res, next) {
 function authorizeRole(role) {
     return (req, res, next) => {
         if (req.user.role !== role) {
-            return res.status(403).json({ error: "Forbidden" });
+            return res.status(401).json({ error: "Forbidden" });
         }
 
         next();
@@ -110,7 +111,17 @@ app.use(cookieParser());
 // Serve up the front-end static content hosting
 app.use(static_("public"));
 
-// Router for service endpoints
+/*
+    This middleware enables cors to allow frontend to send cookies with axios
+*/
+app.use(cors({
+    origin: "http://localhost:5173", // Frontend url with port
+    credentials: true // Allow cookies to be sent
+}));
+
+/*
+    Create router for service endpoints
+*/
 var apiRouter = Router();
 app.use(`/api`, apiRouter);
 
@@ -128,7 +139,7 @@ apiRouter.post("/signup", async (req, res) => {
             [username, email, passwordHash]
         );
 
-        res.status(201).json({ message: "User created" });
+        return res.status(201).json({ message: "User created" });
     } catch (err) {
         if (err.code === "23505") {            
             if (err.constraint === "cw_users_username_key") {
@@ -140,8 +151,7 @@ apiRouter.post("/signup", async (req, res) => {
             }
         }
 
-        console.error(err);
-        res.status(500).json({ error: "Server error" });
+        return res.status(500).json({ error: "Server error" });
     }
 });
 
@@ -172,12 +182,11 @@ apiRouter.post("/login", async (req, res) => {
         const { accessToken, refreshToken } = generateTokens(user.id, user.role);
 
         hashAndStoreRefreshToken(refreshToken, user.id);
-        sendTokens(res, accessToken, refreshToken);
+        setTokens(res, accessToken, refreshToken);
 
-        res.status(200).json({ message: "Login successful" });
+        return res.status(200).json({ message: "Login successful" });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Server error" });
+        return res.status(500).json({ error: "Server error" });
     }
 });
 
@@ -194,7 +203,7 @@ apiRouter.post("/refresh", async (req, res) => {
     try {
         payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
     } catch {
-        res.status(403).json({ error: "Invalid token" });
+        return res.status(401).json({ error: "Invalid token" });
     }
 
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
@@ -205,7 +214,7 @@ apiRouter.post("/refresh", async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-        res.status(403).json({ error: "Token reuse detected" });
+        return res.status(401).json({ error: "Token reuse detected" });
     }
 
     await pool.query(
@@ -215,13 +224,13 @@ apiRouter.post("/refresh", async (req, res) => {
 
     const role = await pool.query(
         "SELECT role FROM cw_users WHERE id = $1",
-        [payload.id]
+        [payload.user_id]
     );
 
-    const { newAccessToken, newRefreshToken } = generateTokens(payload.id, role.rows[0].role);
+    const { accessToken, refreshToken } = generateTokens(payload.user_id, role.rows[0].role);
 
-    hashAndStoreRefreshToken(newRefreshToken, payload.user_id);
-    sendTokens(res, newAccessToken, newRefreshToken);
+    hashAndStoreRefreshToken(refreshToken, payload.user_id);
+    setTokens(res, accessToken, refreshToken);
 
     return res.status(200).json({ message: "Refresh completed" });
 });
@@ -232,7 +241,7 @@ apiRouter.post("/refresh", async (req, res) => {
 apiRouter.post("/logout", async (req, res) => {
     const token = req.cookies.refreshToken;
 
-    if (!token) return res.sendStatus(204);
+    if (!token) return res.status(204);
 
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
 
@@ -243,7 +252,7 @@ apiRouter.post("/logout", async (req, res) => {
 
     res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
-    res.status(200).json({ message: "Logged out" });
+    return res.status(200).json({ message: "Logged out" });
 });
 
 /*
@@ -256,9 +265,9 @@ apiRouter.get("/me", authenticateUser, async (req, res) => {
     );
 
     if (result.rowCount === 0) {
-        res.status(401).json({ error: "Unauthorized" });
+        return res.status(401).json({ error: "Unauthorized" });
     } else {
-        res.status(200).json(result.rows[0]);
+        return res.status(200).json(result.rows[0]);
     }
 });
 
@@ -266,7 +275,7 @@ apiRouter.get("/me", authenticateUser, async (req, res) => {
     This endpoint is a default error handler
 */
 app.use(function (err, _req, res, _next) {
-    res.status(500).send({ type: err.name, message: err.message });
+    return res.status(500).send({ type: err.name, message: err.message });
 });
 
 /*

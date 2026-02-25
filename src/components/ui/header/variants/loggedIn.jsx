@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { useOnClickOutside } from "../../../../functions/useOnClickOutside";
+import { logout as logoutApi } from "../../../../api/auth";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
@@ -70,7 +71,7 @@ function UserMenu({ onLogout }) {
     ];
 
     async function logout() {
-        await fetch("/api/logout", { method: "post" });
+        await logoutApi();
         onLogout();
     }
 
