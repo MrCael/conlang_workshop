@@ -24,13 +24,13 @@ const port = process.argv.length > 2 ? process.argv[2] : 4000;
 */
 function generateTokens(user_id, user_role) {
     const accessToken = jwt.sign(
-        { userId: user_id, role: user_role },
+        { user_id: user_id, role: user_role },
         process.env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" }
     );
 
     const refreshToken = jwt.sign(
-        { userId: user_id },
+        { user_id: user_id },
         process.env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" }
     );
@@ -221,7 +221,7 @@ apiRouter.post("/refresh", async (req, res) => {
 
     const { newAccessToken, newRefreshToken } = generateTokens(payload.id, role.rows[0].role);
 
-    hashAndStoreRefreshToken(newRefreshToken, payload.userId);
+    hashAndStoreRefreshToken(newRefreshToken, payload.user_id);
     sendTokens(res, newAccessToken, newRefreshToken);
 });
 
@@ -243,6 +243,18 @@ apiRouter.post("/logout", async (req, res) => {
     res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
     res.status(200).json({ message: "Logged out" });
+});
+
+/*
+    This endpoint is run each time the app component is mounted and it checks if the user is currently logged in
+*/
+apiRouter.get("/me", authenticateUser, async (req, res) => {
+    const result = await pool.query(
+        "SELECT id, username, role FROM cw_users WHERE id = $1",
+        [req.user.user_id]
+    );
+
+    res.status(200).json(result.rows[0]);
 });
 
 /*

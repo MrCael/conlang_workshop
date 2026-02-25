@@ -1,10 +1,10 @@
 import React from "react";
 
 /* External Functions */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 /* External Components */
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";
@@ -26,6 +26,18 @@ export default function App() {
 
         clickable.blur();
     };
+
+    useEffect(() => {
+        async function getAuthState() {
+            const response = await fetch("/api/me", { method: "get" });
+
+            if (response?.status === 200) {
+                setLoggedIn(true);
+            }
+        }
+
+        getAuthState();
+    }, []);
 
     return (
         <BrowserRouter>
