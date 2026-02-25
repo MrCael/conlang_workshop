@@ -49,7 +49,7 @@ export default function App() {
     return (
         <BrowserRouter>
             <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                <Header loggedIn={authState} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
+                <Header authState={authState} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
                 <Routes>
                     <Route path="/" element={<Homepage />} exact />
                     <Route path="/signup" element={<Signup onLogin={() => setAuthState(AuthState.Authenticated)} />} />

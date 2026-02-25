@@ -13,5 +13,5 @@ export const logout = () => {
 };
 
 export const getMe = async (navigate) => {
-    await api.get("/me");
+    return api.get("/me");
 };
