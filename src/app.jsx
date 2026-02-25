@@ -32,10 +32,21 @@ export default function App() {
 
     useEffect(() => {
         async function getAuthState() {
-            const response = await fetch("/api/me", { method: "get" });
+            const initialCheck = await fetch("/api/me", { method: "get" });
+            const initialStatus = initialCheck?.status;
 
-            if (response?.status === 200) {
+            if (initialStatus === 200) {
                 setLoggedIn(AuthState.Authenticated);
+            } else if (initialStatus === 401) {
+                const refresh = await fetch("/api/refresh", { method: "post" });
+
+                if (refresh?.status === 200) {
+                    const secondaryCheck = await fetch("/api/me", { method: "get" });
+
+                    if (secondaryCheck?.status) {
+                        setLoggedIn(AuthState.Authenticated);
+                    }
+                }
             }
         }
 

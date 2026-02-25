@@ -175,7 +175,6 @@ apiRouter.post("/login", async (req, res) => {
         sendTokens(res, accessToken, refreshToken);
 
         res.status(200).json({ message: "Login successful" });
-
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Server error" });
@@ -195,7 +194,7 @@ apiRouter.post("/refresh", async (req, res) => {
     try {
         payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
     } catch {
-        return res.status(403).json({ error: "Invalid token" });
+        res.status(403).json({ error: "Invalid token" });
     }
 
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
@@ -206,7 +205,7 @@ apiRouter.post("/refresh", async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-        return res.status(403).json({ error: "Token reuse detected" });
+        res.status(403).json({ error: "Token reuse detected" });
     }
 
     await pool.query(
@@ -223,6 +222,8 @@ apiRouter.post("/refresh", async (req, res) => {
 
     hashAndStoreRefreshToken(newRefreshToken, payload.user_id);
     sendTokens(res, newAccessToken, newRefreshToken);
+
+    return res.status(200).json({ message: "Refresh completed" });
 });
 
 /*
@@ -254,7 +255,11 @@ apiRouter.get("/me", authenticateUser, async (req, res) => {
         [req.user.user_id]
     );
 
-    res.status(200).json(result.rows[0]);
+    if (result.rowCount === 0) {
+        res.status(401).json({ error: "Unauthorized" });
+    } else {
+        res.status(200).json(result.rows[0]);
+    }
 });
 
 /*
