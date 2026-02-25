@@ -14,7 +14,9 @@ function LanguageCard({ language, ...props }) {
         <Card variant="language" {...props}>
             <div className="flex flex-col items-start border-b border-slate-300 pb-3 gap-1">
                 <h3 className="flex font-semibold text-lg w-full">
-                    {language}
+                    <p className="hover:text-violet-400">
+                        {language}
+                    </p>
                     <button className="group ml-auto">
                         <EllipsisVertical size={20} className="p-1 w-fit h-fit text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white" />
                     </button>
