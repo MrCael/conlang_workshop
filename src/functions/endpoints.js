@@ -1,4 +1,4 @@
-import api from "./axios";
+import api from "../axios";
 
 export const login = (username, password) => {
     return api.post("/login", { username, password });

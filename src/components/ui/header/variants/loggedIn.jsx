@@ -8,8 +8,8 @@ import { Bell, BellDot, CircleUserRound, CircleX, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 
 /* Internal Functions */
-import { useOnClickOutside } from "../../../../functions/useOnClickOutside";
-import { logout as logoutApi } from "../../../../api/auth";
+import { useOnClickOutside } from "../../../../functions/hooks";
+import { logout as logoutApi } from "../../../../functions/endpoints";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";

@@ -11,7 +11,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthState } from "./authState";
 
 /* Internal Functions */
-import { getMe } from "./api/auth";
+import { getMe } from "./functions/endpoints";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";

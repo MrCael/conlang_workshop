@@ -32,7 +32,6 @@ api.interceptors.response.use(
                 await refreshClient.post("/refresh"); // Call the refresh endpoint
                 return api(originalRequest); // Re-call the original request
             } catch (err) {
-                // window.location.href = "/"; // If there is still an error, send user to home page
                 return Promise.reject(err); // If the refresh and re-call threw and error, pass the error through
             }
         }
