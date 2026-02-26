@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* External Components */
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* Internal Classes */
 import { AuthState } from "./authState";
@@ -23,6 +23,14 @@ import { Layout } from "./components/ui/Layout";
 import { Dashboard } from "./components/pages/dashboard";
 
 import "./app.css";
+
+function ProtectedRoute({ isAuthenticated, Component }) {
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />
+    }
+
+    return Component
+} 
 
 export default function App() {
     const [authState, setAuthState] = useState(AuthState.Unauthenticated);
@@ -49,13 +57,13 @@ export default function App() {
     return (
         <BrowserRouter>
             <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                <Header authState={authState} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
+                <Header isAuthenticated={authState === AuthState.Authenticated} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
                 <Routes>
                     <Route path="/" element={<Homepage />} exact />
                     <Route path="/signup" element={<Signup onLogin={() => setAuthState(AuthState.Authenticated)} />} />
-                    <Route path="/login" element={<Login onLogin={() => setAuthState(AuthState.Authenticated)} />} />
+                    <Route path="/login" element={<Login onLogin={() => setAuthState(AuthState.Authenticated)} />} />   
                     <Route element={<Layout />}>
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/dashboard" element={<ProtectedRoute isAuthenticated={authState === AuthState.Authenticated} Component={<Dashboard />} />} />
                     </Route>
                 </Routes>
                 <Footer />
