@@ -12,6 +12,6 @@ export const logout = () => {
     return api.post("/logout");
 };
 
-export const getMe = async (navigate) => {
+export const getMe =  () => {
     return api.get("/me");
 };

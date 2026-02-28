@@ -3,8 +3,10 @@ import React from "react";
 /* External Functions */
 import { createContext, useContext, useState, useEffect } from "react";
 
+/* Internal Classes */
+import { UserSession } from "../../authState";
+
 /* Internal Functions */
-import api from "./axios";
 import { getMe as apiGetMe, login as apiLogin, logout as apiLogout } from "../../functions/endpoints";
 
 const AuthContext = createContext();
@@ -13,38 +15,33 @@ export function useAuth() {
     return useContext(AuthContext);
 }
 
-export default function AuthProvider({ children }) {
-    const [user, setUser] = useState(null);
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+export function AuthProvider({ children }) {
+    const [userSession, setUserSession] = useState(new UserSession(null));
 
     function getMe() {
         try {
-            setUser(apiGetMe().data);
+            setUserSession(userSession.setUser(apiGetMe().data));
         } catch {
-            setUser(null);
+            setUserSession(userSession.setUser(null));
         }
     }
 
-    function login(credentials) {
-        apiLogin(credentials);
+    function login(username, password) {
+        apiLogin(username, password);
         getMe();
     }
 
     function logout() {
         apiLogout();
-        setUser(null);
+        setUserSession(userSession.setUser(null));
     }
 
     useEffect(() => {
         getMe();
     }, []);
 
-    useEffect(() => {
-        setIsAuthenticated(!!user);
-    }, [user]);
-
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
+        <AuthContext.Provider value={{ userSession, login, logout }}>
             {children}
         </AuthContext.Provider>
     );
