@@ -1,13 +1,11 @@
 import React from "react";
 
 /* External Functions */
-import { createContext, useContext, useState, useEffect } from "react";
-
-/* Internal Classes */
-import { UserSession } from "../../authState";
+import { createContext, useContext, useEffect } from "react";
+import { useImmer } from "use-immer";
 
 /* Internal Functions */
-import { getMe as apiGetMe, login as apiLogin, logout as apiLogout } from "../../functions/endpoints";
+import { getMe as apiGetMe, login as apiLogin, logout as apiLogout, signup as apiSignup } from "../../functions/endpoints";
 
 const AuthContext = createContext();
 
@@ -16,13 +14,15 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }) {
-    const [userSession, setUserSession] = useState(new UserSession(null));
+    const [userSession, setUserSession] = useImmer({ user: null, loading: true });
 
     function getMe() {
         try {
-            setUserSession(userSession.setUser(apiGetMe().data));
+            setUserSession(draft => draft.user = apiGetMe().data);
         } catch {
-            setUserSession(userSession.setUser(null));
+            setUserSession(draft => draft.user = null);
+        } finally {
+            setUserSession(draft => draft.loading = false);
         }
     }
 
@@ -31,9 +31,14 @@ export function AuthProvider({ children }) {
         getMe();
     }
 
+    function signup(username, email, password) {
+        apiSignup(username, email, password);
+        getMe();
+    }
+
     function logout() {
         apiLogout();
-        setUserSession(userSession.setUser(null));
+        setUserSession(draft => draft.user = null);
     }
 
     useEffect(() => {
@@ -41,7 +46,7 @@ export function AuthProvider({ children }) {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ userSession, login, logout }}>
+        <AuthContext.Provider value={{ userSession, login, logout, signup }}>
             {children}
         </AuthContext.Provider>
     );
