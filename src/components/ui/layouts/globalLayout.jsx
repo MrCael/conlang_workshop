@@ -1,19 +1,23 @@
 import React from "react";
 
 /* External Functions */
-import { useState } from "react";
+import { useState, createContext } from "react";
 import { Outlet } from "react-router-dom";
 
 /* Internal Components */
 import { GlobalSidebar } from "../sidebars/globalSidebar"
 
+export const GlobalLayoutContext = createContext();
+
 export function GlobalLayout() {
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed] = useState(false);
 
     return (
-        <main className="flex flex-row">
-            <GlobalSidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
-            <Outlet />
-        </main>
+        <GlobalLayoutContext.Provider value={{ isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed }}>
+            <main className="flex flex-row">
+                <GlobalSidebar />
+                <Outlet />
+            </main>
+        </GlobalLayoutContext.Provider>
     );
 }

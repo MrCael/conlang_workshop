@@ -5,6 +5,7 @@ import { useRef, useEffect, useContext } from "react";
 
 /* Internal Constants */
 import { UserContext } from "../components/contexts/userContext";
+import { GlobalLayoutContext } from "../components/ui/layouts/globalLayout";
 
 /*
     This hook detects clicks outside the component it is attached to
@@ -34,4 +35,11 @@ export function useOnClickOutside(callback) {
 */
 export function useAuth() {
     return useContext(UserContext);
+}
+
+/*
+    This hook uses the GlobalLayoutContext to pull in the state variable that toggles the global sidebar
+*/
+export function useGlobalLayout() {
+    return useContext(GlobalLayoutContext);
 }

@@ -8,9 +8,12 @@ import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, Earth, Se
 
 /* Internal Functions */
 import { cn } from "../../../functions/utils";
+import { useGlobalLayout } from "../../../functions/hooks";
 
-function Tooltip({ title, isCollapsed }) {
-    var opacity = isCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
+function Tooltip({ title }) {
+    const { isGlobalSidebarCollapsed } = useGlobalLayout();
+
+    var opacity = isGlobalSidebarCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
 
     return (
         <div className={cn(opacity, "absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-violet-400 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
@@ -19,29 +22,33 @@ function Tooltip({ title, isCollapsed }) {
     );
 }
 
-function SidebarItem({ title, Source, isCollapsed, setIsCollapsed, ...props}) {
+function SidebarItem({ title, Source, ...props}) {
+    const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
+
     return (
-        <div className="relative group" {...props} onClick={() => setIsCollapsed(false)}>
-            <button aria-label={isCollapsed ? title : null} className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+        <div className="relative group" {...props} onClick={() => setIsGlobalSidebarCollapsed(false)}>
+            <button aria-label={isGlobalSidebarCollapsed ? title : null} className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                 <span> {/* This parent keeps the icon from disappearing when I collapse the sidebar, I don't know why. */}
                     <Source />
                 </span>
                 <motion.span
                     animate={{
-                        opacity: isCollapsed ? 0 : 1,
-                        pointerEvents: isCollapsed ? "none" : "auto"
+                        opacity: isGlobalSidebarCollapsed ? 0 : 1,
+                        pointerEvents: isGlobalSidebarCollapsed ? "none" : "auto"
                     }}
                     className="ml-3 whitespace-nowrap font-semibold"
                 >
                     {title}
                 </motion.span>
             </button>
-            <Tooltip title={title} isCollapsed={isCollapsed} />
+            <Tooltip title={title} />
         </div>
     );
 }
 
-export function GlobalSidebar({ isCollapsed, setIsCollapsed }) {
+export function GlobalSidebar() {
+    const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
+
     const navLinks = [
         { title: "Dashboard", Icon: LayoutDashboard },
         { title: "My Languages", Icon: Languages },
@@ -55,23 +62,23 @@ export function GlobalSidebar({ isCollapsed, setIsCollapsed }) {
     return (
         <motion.div
             initial={false}
-            animate={{ width: isCollapsed ? 65 : 260 }}
+            animate={{ width: isGlobalSidebarCollapsed ? 65 : 260 }}
             transition={{ duration: 0.4 }}
             className="flex flex-col bg-violet-400 h-150 rounded-4xl m-2 origin-left gap-2 pt-3 text-white"
         >
-            <div className="relative group" onClick={() => setIsCollapsed(!isCollapsed)}>
+            <div className="relative group" onClick={() => setIsGlobalSidebarCollapsed(!isGlobalSidebarCollapsed)}>
                 <button className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                     <motion.span
                         initial={false}
-                        animate={{ rotate: isCollapsed ? -180 : 0 }}
+                        animate={{ rotate: isGlobalSidebarCollapsed ? -180 : 0 }}
                         transition={{ duration: 0.4 }}
                     >
                         <ChevronLeft />
                     </motion.span>
                     <motion.span
                         animate={{
-                            opacity: isCollapsed ? 0 : 1,
-                            pointerEvents: isCollapsed ? "none" : "auto"
+                            opacity: isGlobalSidebarCollapsed ? 0 : 1,
+                            pointerEvents: isGlobalSidebarCollapsed ? "none" : "auto"
                         }}
                         className="ml-3 whitespace-nowrap font-semibold"
                     >
@@ -81,7 +88,7 @@ export function GlobalSidebar({ isCollapsed, setIsCollapsed }) {
                 <Tooltip title="Extend" />
             </div>
             {navLinks.map((icon, index) => (
-                <SidebarItem key={index} title={icon.title} Source={icon.Icon} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
+                <SidebarItem key={index} title={icon.title} Source={icon.Icon} />
             ))}
         </motion.div>
     );
