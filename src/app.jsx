@@ -12,7 +12,7 @@ import { Homepage } from "./components/pages/homepage/homepage";
 import { Footer } from "./components/ui/footer";
 import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
-import { GlobalSidebar } from "./components/ui/sidebars/globalSidebar";
+import { GlobalLayout } from "./components/ui/layouts/globalLayout";
 import { Dashboard } from "./components/pages/dashboard";
 import { UserProvider } from "./components/contexts/userContext";
 
@@ -46,7 +46,7 @@ export default function App() {
                         <Route path="/" element={<Homepage />} exact />
                         <Route path="/signup" element={<Signup />} />
                         <Route path="/login" element={<Login />} />   
-                        <Route element={<GlobalSidebar />}>
+                        <Route element={<GlobalLayout />}>
                             <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
                         </Route>
                     </Routes>
