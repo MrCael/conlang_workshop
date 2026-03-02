@@ -12,6 +12,9 @@ dotenv.config();
 import { json, static as static_, Router } from "express";
 import { hash, compare } from "bcryptjs";
 
+/* Default Internal Imports */
+import "./crons/crons.js";
+
 /* Internal Imports */
 import { pool } from "./database/db.js";
 
