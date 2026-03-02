@@ -1,7 +1,7 @@
 import React from "react";
 
 /* Internal Functions */
-import { useAuth } from "../../contexts/authContext";
+import { useAuth } from "../../../functions/hooks";
 
 /* Internal Components */
 import { Link as HeaderLink } from "../links/header";

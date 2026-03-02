@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, X } from "lucide-react";
 
 /* Internal Functions */
-import { useAuth } from "../contexts/authContext";
+import { useAuth } from "../../functions/hooks";
 
 /* Internal Components */
 import { Section } from "../ui/section";

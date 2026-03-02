@@ -4,7 +4,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* Internal Functions */
-import { useAuth } from "./components/contexts/authContext";
+import { useAuth } from "./functions/hooks";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";

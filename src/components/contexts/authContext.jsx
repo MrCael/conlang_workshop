@@ -1,17 +1,13 @@
 import React from "react";
 
 /* External Functions */
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
 import { getMe as getMeApi, login as loginApi, logout as logoutApi, signup as signupApi } from "../../functions/endpoints";
 
-const AuthContext = createContext();
-
-export function useAuth() {
-    return useContext(AuthContext);
-}
+export const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
     const [userSession, setUserSession] = useImmer({ user: null, loading: true });

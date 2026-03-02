@@ -1,8 +1,14 @@
 import React from "react";
 
 /* External Functions */
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useContext } from "react";
 
+/* Internal Constants */
+import { AuthContext } from "../components/contexts/authContext";
+
+/*
+    This hook detects clicks outside the component it is attached to
+*/
 export function useOnClickOutside(callback) {
     const ref = useRef();
 
@@ -21,4 +27,11 @@ export function useOnClickOutside(callback) {
     }, [ref]);
 
     return ref;
+}
+
+/*
+    This hook uses the AuthContext to pull in relevant user session data
+*/
+export function useAuth() {
+    return useContext(AuthContext);
 }

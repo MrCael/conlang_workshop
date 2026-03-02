@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
-import { useAuth } from "../contexts/authContext";
+import { useAuth } from "../../functions/hooks";
 
 /* Internal Components */
 import { Section } from "../ui/section";
