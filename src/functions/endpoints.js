@@ -1,17 +1,47 @@
 import api from "../axios";
 
-export const login = (username, password) => {
-    return api.post("/login", { username, password });
-};
+/*
+    This function calls and endpoint with a specified method and body content.
+    In the case of a get method, the body param is a default object with an empty params attribute.
 
-export const signup = (username, email, password) => {
-    return api.post("/signup", { username, email, password });
-};
+    If the request succeedes, it returns the response.
+    If the reqeust doesn't succeed, it catches the error and returns the response attached to the error (this is necessary because I'm using axios).
+*/
+async function callEndpoint(method, endpoint, body = { params: {} }) {
+    try {
+        const response = await method(endpoint, body);
+        return response;
+    } catch (err) {
+        return err.response;
+    }
+}
 
-export const logout = () => {
-    return api.post("/logout");
-};
+export function login(username, password) {
+    /*
+        Returns the status and a message
+    */
+    return callEndpoint(api.post, "/login", { username, password });
+}
 
-export const getMe =  () => {
-    return api.get("/me");
-};
+export function signup(username, email, password) {
+    /*
+        If successful, returns the status and a message
+        If unsuccessful, returns the status and an object containing the invalid field and a message
+    */
+    return callEndpoint(api.post, "/signup", { username, email, password });
+}
+
+export function logout() {
+    /*
+        Returns the status and a message
+    */
+    return callEndpoint(api.post, "/logout", {});
+}
+
+export function getMe() {
+    /*
+        If successful, returns the status and a user object
+        If unsuccessful, returns the status and a message
+    */
+    return callEndpoint(api.get, "/me");
+}

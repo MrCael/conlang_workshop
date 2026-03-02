@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
-import { login } from "../../functions/endpoints";
+import { useAuth } from "../contexts/authContext";
 
 /* Internal Components */
 import { Section } from "../ui/section";
@@ -14,11 +14,12 @@ import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
-export function Login({ onLogin }) {
+export function Login() {
     const navigate = useNavigate();
+    const { login } = useAuth();
 
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
+    const [username, setUsername] = useState(null);
+    const [password, setPassword] = useState(null);
 
     const usernameRef = useRef(null);
     const passwordRef = useRef(null);
@@ -26,8 +27,8 @@ export function Login({ onLogin }) {
     const [error, setError] = useState(null);
 
     async function formValidation() {
-        var valid = true;
-        var invalidInputs = [];
+        let valid = true;
+        let invalidInputs = [];
         
         setError(null);
 
@@ -46,11 +47,10 @@ export function Login({ onLogin }) {
         if (valid) {
             const response = await login(username, password);
 
-            if (response?.status === 200) {
+            if (response.status === 200) {
                 navigate("/dashboard");
-                onLogin();
             } else {
-                setError(response.body.error);
+                setError(response.data.error);
                 valid = false;
                 invalidInputs.push(usernameRef);
             }

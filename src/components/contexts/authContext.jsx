@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
-import { getMe as apiGetMe, login as apiLogin, logout as apiLogout, signup as apiSignup } from "../../functions/endpoints";
+import { getMe as getMeApi, login as loginApi, logout as logoutApi, signup as signupApi } from "../../functions/endpoints";
 
 const AuthContext = createContext();
 
@@ -16,33 +16,49 @@ export function useAuth() {
 export function AuthProvider({ children }) {
     const [userSession, setUserSession] = useImmer({ user: null, loading: true });
 
-    function getMe() {
+    async function getMe() {
         try {
-            setUserSession(draft => draft.user = apiGetMe().data);
+            const response = await getMeApi();
+
+            setUserSession((draft) => { draft.user = response.data });
         } catch {
-            setUserSession(draft => draft.user = null);
+            setUserSession((draft) => { draft.user = null });
         } finally {
-            setUserSession(draft => draft.loading = false);
+            setUserSession((draft) => { draft.loading = false });
         }
     }
 
-    function login(username, password) {
-        apiLogin(username, password);
-        getMe();
+    async function login(username, password) {
+        const response = await loginApi(username, password);
+
+        if (response.status === 200) {
+            await getMe();
+        }
+
+        return response;
     }
 
-    function signup(username, email, password) {
-        apiSignup(username, email, password);
-        getMe();
+    async function signup(username, email, password) {
+        const response = await signupApi(username, email, password);
+
+        if (response.status === 201) {
+            await getMe();
+        }
+
+        return response;
     }
 
-    function logout() {
-        apiLogout();
-        setUserSession(draft => draft.user = null);
+    async function logout() {
+        await logoutApi();
+        setUserSession((draft) => { draft.user = null });
     }
 
     useEffect(() => {
-        getMe();
+        async function runGetMe() {
+            await getMe();
+        }
+
+        runGetMe();
     }, []);
 
     return (

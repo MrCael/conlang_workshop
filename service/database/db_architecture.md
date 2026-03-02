@@ -50,11 +50,29 @@ Backend Needs: Define current user
 
 Name: cw_refresh_tokens_pkey
 Associated Column: id
+Type: Primary Key
+
+Name: unique_token_hash
+Associated Column: token_hash
+Type: Unique Index
+
+Name: cw_refresh_tokens_user_id_fkey
+Associated Column: user_id
+Type: Foreign Key
+
+Name: refresh_tokens_expires_at
+Associated Column: expires_at
+Type: Index
 
 #### Triggers
 
 Name: 
 Function: 
+
+
+
+
+
 
 ### TABLE_TEMPLATE
 

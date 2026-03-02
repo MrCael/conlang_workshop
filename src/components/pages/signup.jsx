@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, X } from "lucide-react";
 
 /* Internal Functions */
-import { signup } from "../../functions/endpoints";
+import { useAuth } from "../contexts/authContext";
 
 /* Internal Components */
 import { Section } from "../ui/section";
@@ -18,8 +18,9 @@ import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
 
-export function Signup({ onLogin }) {
+export function Signup() {
     const navigate = useNavigate();
+    const { signup } = useAuth();
 
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -76,38 +77,59 @@ export function Signup({ onLogin }) {
             invalidInputs.push(usernameRef);
         }
 
-        if (!emailFormat.test(email) || email.length === 0) {
+        if (!emailFormat.test(email)) {
             setEmailError("Email address is not valid");
             valid = false;
             invalidInputs.push(emailRef);
         }
 
-        if (passwordRequirements.some(req => !req.condition) || password.length === 0) {
+        if (email.length === 0) {
+            setEmailError("Email address must not be empty");
+            valid = false;
+            invalidInputs.push(emailRef);
+        }
+
+        if (passwordRequirements.some(req => !req.condition)) {
             setPasswordError("Password is not valid");
             valid = false;
             invalidInputs.push(passwordRef);
         }
 
-        if (confirmPassword !== password || confirmPassword.length === 0) {
+        if (password.length === 0) {
+            setPasswordError("Password must not be empty");
+            valid = false;
+            invalidInputs.push(passwordRef);
+        }
+
+        if (confirmPassword !== password) {
             setConfirmPasswordError("Passwords do not match");
             valid = false;
             invalidInputs.push(confirmPasswordRef);
         }
 
+        if (confirmPassword.length === 0) {
+            setConfirmPasswordError("Must confirm password");
+            valid = false;
+            invalidInputs.push(confirmPasswordError);
+        }
+
         if (valid) {
             const response = await signup(username, email, password);
-            const body = response.body;
+            const data = response.data;
 
-            if (response?.status === 201) {
+            /*
+                TODO: handle 500 error
+            */
+
+            if (response.status === 201) {
                 navigate("/dashboard");
-                onLogin();
             } else {
-                if (body.field === "username") {
-                    setUsernameError(body.error);
+                if (data.field === "username") {
+                    setUsernameError(data.error);
                     valid = false;
                     invalidInputs.push(usernameRef);
-                } else if (body.field === "email") {
-                    setEmailError(body.error);
+                } else if (data.field === "email") {
+                    setEmailError(data.error);
                     valid = false;
                     invalidInputs.push(emailRef);
                 }

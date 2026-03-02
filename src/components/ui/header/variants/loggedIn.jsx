@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { useOnClickOutside } from "../../../../functions/hooks";
-import { logout as logoutApi } from "../../../../functions/endpoints";
+import { useAuth } from "../../../contexts/authContext";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
@@ -63,25 +63,22 @@ function NotificationMenu({ notifications }) {
     );
 }
 
-function UserMenu({ onLogout }) {
+function UserMenu() {
+    const { userSession, logout } = useAuth();
+
     const links = [
         "Profile",
         "My Languages",
         "Account Settings"
     ];
 
-    async function logout() {
-        await logoutApi();
-        onLogout();
-    }
-
     return (
         <div className="flex flex-col gap-1">
             <div className="flex flex-row items-center gap-1 w-auto text-md">
                 <CircleUserRound size={30} strokeWidth={1.75} />
                 <div className="flex flex-col leading-none">
-                    <p>Biblaridion</p>
-                    <p className="text-slate-400">biblaridion123</p>
+                    <p>{userSession.user.username}</p>
+                    <p className="text-slate-400">{userSession.user.role}</p>
                 </div>
             </div>
             <p className="text-sm bg-slate-200 rounded-full px-2 w-fit">
@@ -117,7 +114,7 @@ function Popover({ Source, sourceClass, state, setState, children, ...props }) {
     );
 }
 
-export function LoggedInNav({ onLogout }) {
+export function LoggedInNav() {
     const [notificationsShown, setNotificationsShown] = useState(false);
     const [userMenuShown, setUserMenuShown] = useState(false);
 
@@ -168,7 +165,7 @@ export function LoggedInNav({ onLogout }) {
             menu: {
                 state: userMenuShown,
                 setState: setUserMenuShown,
-                content: <UserMenu onLogout={onLogout} />
+                content: <UserMenu />
             }
         }
     ];

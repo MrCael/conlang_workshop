@@ -1,17 +1,10 @@
 import React from "react";
 
-/* External Functions */
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-
 /* External Components */
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-/* Internal Classes */
-import { AuthState } from "./authState";
-
 /* Internal Functions */
-import { getMe } from "./functions/endpoints";
+import { useAuth } from "./components/contexts/authContext";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";
@@ -25,8 +18,10 @@ import { AuthProvider } from "./components/contexts/authContext";
 
 import "./app.css";
 
-function ProtectedRoute({ isAuthenticated, Component }) {
-    if (!isAuthenticated) {
+function ProtectedRoute({ Component }) {
+    const { userSession } = useAuth();
+
+    if (!userSession.user && !userSession.loading) {
         return <Navigate to="/login" replace />
     }
 
@@ -34,7 +29,6 @@ function ProtectedRoute({ isAuthenticated, Component }) {
 } 
 
 export default function App() {
-    const [authState, setAuthState] = useState(AuthState.Unauthenticated);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
@@ -43,29 +37,17 @@ export default function App() {
         clickable.blur();
     };
 
-    useEffect(() => {
-        async function getAuthState() {
-            const response = await getMe();
-            
-            if (response?.status === 200) {
-                setAuthState(AuthState.Authenticated);
-            }
-        }
-
-        getAuthState();
-    }, []);
-
     return (
         <AuthProvider>
             <BrowserRouter>
                 <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                    <Header isAuthenticated={authState === AuthState.Authenticated} onLogout={() => setAuthState(AuthState.Unauthenticated)} />
+                    <Header />
                     <Routes>
                         <Route path="/" element={<Homepage />} exact />
-                        <Route path="/signup" element={<Signup onLogin={() => setAuthState(AuthState.Authenticated)} />} />
-                        <Route path="/login" element={<Login onLogin={() => setAuthState(AuthState.Authenticated)} />} />   
+                        <Route path="/signup" element={<Signup />} />
+                        <Route path="/login" element={<Login />} />   
                         <Route element={<Layout />}>
-                            <Route path="/dashboard" element={<ProtectedRoute isAuthenticated={authState === AuthState.Authenticated} Component={<Dashboard />} />} />
+                            <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
                         </Route>
                     </Routes>
                     <Footer />

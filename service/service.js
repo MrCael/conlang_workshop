@@ -43,7 +43,7 @@ function generateTokens(user_id, user_role) {
     This function hashes and stores a refresh token in the database
 */
 async function hashAndStoreRefreshToken(refreshToken, user_id) {
-    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+    const refreshTokenHash = hashToken(refreshToken);
 
     await pool.query(
         `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
@@ -87,6 +87,13 @@ function authenticateUser(req, res, next) {
     } catch {
         return res.status(401).json({ error: "Invalid token" });
     }
+}
+
+/*
+    This function returns a hashed token for storage
+*/
+function hashToken(token) {
+    return crypto.createHash("sha256").update(token).digest("hex");
 }
 
 /*
@@ -168,7 +175,7 @@ apiRouter.post("/login", async (req, res) => {
         );
 
         if (result.rows.length === 0) {
-            /* Don't tell if username or password was incorrect, just that one of them was */
+            /* Don't tell user that username was incorrect, just that something was */
             return res.status(401).json({ error: "Invalid credentials" });
         }
 
@@ -176,12 +183,13 @@ apiRouter.post("/login", async (req, res) => {
         const valid = await compare(password, user.password_hash);
 
         if (!valid) {
+            /* Don't tell user that password was incorrect, just that something was */
             return res.status(401).json({ error: "Invalid credentials" });
         }
 
         const { accessToken, refreshToken } = generateTokens(user.id, user.role);
 
-        hashAndStoreRefreshToken(refreshToken, user.id);
+        await hashAndStoreRefreshToken(refreshToken, user.id);
         setTokens(res, accessToken, refreshToken);
 
         return res.status(200).json({ message: "Login successful" });
@@ -206,7 +214,7 @@ apiRouter.post("/refresh", async (req, res) => {
         return res.status(401).json({ error: "Invalid token" });
     }
 
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const tokenHash = hashToken(token);
 
     const result = await pool.query(
         "SELECT * FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW()",
@@ -229,7 +237,7 @@ apiRouter.post("/refresh", async (req, res) => {
 
     const { accessToken, refreshToken } = generateTokens(payload.user_id, role.rows[0].role);
 
-    hashAndStoreRefreshToken(refreshToken, payload.user_id);
+    await hashAndStoreRefreshToken(refreshToken, payload.user_id);
     setTokens(res, accessToken, refreshToken);
 
     return res.status(200).json({ message: "Refresh completed" });
@@ -241,9 +249,9 @@ apiRouter.post("/refresh", async (req, res) => {
 apiRouter.post("/logout", async (req, res) => {
     const token = req.cookies.refreshToken;
 
-    if (!token) return res.status(204);
+    if (!token) return res.status(204).json({ message: "Not logged in to begin with "}); /// I don't know how I feel about this message
 
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const tokenHash = hashToken(token);
 
     await pool.query(
         "DELETE FROM cw_refresh_tokens WHERE token_hash = $1",

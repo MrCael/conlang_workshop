@@ -17,6 +17,11 @@ const refreshClient = axios.create({
 });
 
 /*
+    These endpoints should not trigger a refresh when returning an error code
+*/
+const noRefreshEndpoints = ["/refresh", "/login"];
+
+/*
     This interceptor calls the refresh endpoint and re-calls the rejected endpoint on 401 error
 */
 api.interceptors.response.use(
@@ -25,7 +30,7 @@ api.interceptors.response.use(
         const originalRequest = error.config; // Save the original request
 
         // Check that the error code is 401, the original request hasn't been re-called, and the original request is not /refresh
-        if (error?.response?.status === 401 && !originalRequest?._retry && !originalRequest.url.includes("/refresh")) {
+        if (error.response.status === 401 && !originalRequest?._retry && !noRefreshEndpoints.some(endpoint => originalRequest.url.includes(endpoint))) {
             originalRequest._retry = true; // Tell the program the original request is being re-called
 
             try {
