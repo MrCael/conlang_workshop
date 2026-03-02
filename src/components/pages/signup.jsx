@@ -117,21 +117,21 @@ export function Signup() {
             const response = await signup(username, email, password);
             const data = response.data;
 
-            /*
-                TODO: handle 500 error
-            */
-
             if (response.status === 201) {
                 navigate("/dashboard");
             } else {
-                if (data.field === "username") {
+                if (data?.field === "username") {
                     setUsernameError(data.error);
                     valid = false;
                     invalidInputs.push(usernameRef);
-                } else if (data.field === "email") {
+                } else if (data?.field === "email") {
                     setEmailError(data.error);
                     valid = false;
                     invalidInputs.push(emailRef);
+                } else { /* This should only fire if the request returned a 500 error */
+                    setConfirmPasswordError(data.error);
+                    valid = false;
+                    invalidInputs.push(usernameRef);
                 }
             }
         }
