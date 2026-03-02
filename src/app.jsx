@@ -12,7 +12,7 @@ import { Homepage } from "./components/pages/homepage/homepage";
 import { Footer } from "./components/ui/footer";
 import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
-import { GlobalSidebar } from "./components/ui/globalSidebar";
+import { GlobalSidebar } from "./components/ui/sidebars/globalSidebar";
 import { Dashboard } from "./components/pages/dashboard";
 import { UserProvider } from "./components/contexts/userContext";
 
