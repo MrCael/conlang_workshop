@@ -7,21 +7,16 @@ import { useImmer } from "use-immer";
 /* Internal Functions */
 import { getMe as getMeApi, login as loginApi, logout as logoutApi, signup as signupApi } from "../../functions/endpoints";
 
-export const AuthContext = createContext();
+export const UserContext = createContext();
 
-export function AuthProvider({ children }) {
+export function UserProvider({ children }) {
     const [userSession, setUserSession] = useImmer({ user: null, loading: true });
 
     async function getMe() {
-        try {
-            const response = await getMeApi();
+        const response = await getMeApi();
+        const user = response.status === 200 ? response.data : null;
 
-            setUserSession((draft) => { draft.user = response.data });
-        } catch {
-            setUserSession((draft) => { draft.user = null });
-        } finally {
-            setUserSession((draft) => { draft.loading = false });
-        }
+        setUserSession({ user: user, loading: false });
     }
 
     async function login(username, password) {
@@ -58,8 +53,8 @@ export function AuthProvider({ children }) {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ userSession, login, logout, signup }}>
+        <UserContext.Provider value={{ userSession, login, logout, signup }}>
             {children}
-        </AuthContext.Provider>
+        </UserContext.Provider>
     );
 }

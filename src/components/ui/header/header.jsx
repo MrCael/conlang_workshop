@@ -14,7 +14,7 @@ export function Header() {
     /*
         I don't know how much I really like this structure. I want to revisit the header layout and revise it at some point
     */
-    const NavLinks = !!userSession.user ? LoggedInNav : LoggedOutNav;
+    const NavLinks = userSession.user === null ? LoggedOutNav : LoggedInNav;
 
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">

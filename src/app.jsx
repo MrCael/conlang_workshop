@@ -14,7 +14,7 @@ import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
 import { Layout } from "./components/ui/Layout";
 import { Dashboard } from "./components/pages/dashboard";
-import { AuthProvider } from "./components/contexts/authContext";
+import { UserProvider } from "./components/contexts/userContext";
 
 import "./app.css";
 
@@ -38,7 +38,7 @@ export default function App() {
     };
 
     return (
-        <AuthProvider>
+        <UserProvider>
             <BrowserRouter>
                 <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
                     <Header />
@@ -53,7 +53,7 @@ export default function App() {
                     <Footer />
                 </div>
             </BrowserRouter>
-        </AuthProvider>
+        </UserProvider>
     );
 }
 
