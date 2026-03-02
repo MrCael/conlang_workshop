@@ -7,7 +7,7 @@ import { Outlet } from "react-router-dom";
 /* Internal Components */
 import { Sidebar } from "./sidebar"
 
-export function Layout() {
+export function GlobalSidebar() {
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     return (
