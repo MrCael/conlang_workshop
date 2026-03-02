@@ -17,8 +17,8 @@ function LanguageCard({ language, ...props }) {
                     <p className="hover:text-violet-400">
                         {language}
                     </p>
-                    <button className="group ml-auto">
-                        <EllipsisVertical size={20} className="p-1 w-fit h-fit text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white" />
+                    <button className="group ml-auto outline-none">
+                        <EllipsisVertical size={20} className="p-1 w-fit h-fit text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white group-focus:bg-violet-400 group-focus:text-white" />
                     </button>
                 </h3>
                 <p className="text-sm bg-slate-200 rounded-full px-2">
@@ -32,15 +32,15 @@ function LanguageCard({ language, ...props }) {
                 <ProgressBar progress={10} />
             </div>
             <div className="flex flex-row gap-4">
-                <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 px-2 cursor-pointer">
-                    <SquarePen size={15} className="group-hover:text-white"/>
-                    <p className="group-hover:text-white">
+                <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 focus:bg-violet-400 px-2 cursor-pointer outline-none">
+                    <SquarePen size={15} className="group-hover:text-white group-focus:text-white"/>
+                    <p className="group-hover:text-white group-focus:text-white">
                         Edit
                     </p>
                 </button>
-                <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 px-2 cursor-pointer">
-                    <Share size={15} className="group-hover:text-white" />
-                    <p className="group-hover:text-white">
+                <button className="group flex items-center gap-1 rounded-full hover:bg-violet-400 focus:bg-violet-400 px-2 cursor-pointer outline-none">
+                    <Share size={15} className="group-hover:text-white group-focus:text-white" />
+                    <p className="group-hover:text-white group-focus:text-white">
                         Share
                     </p>
                 </button>
@@ -51,12 +51,14 @@ function LanguageCard({ language, ...props }) {
 
 function QuickLinkCard({ title, Source, ...props }) {
     return (
-        <Card variant="quickLink" {...props}>
-            <Source size={70} className="text-slate-300 m-auto group-hover:text-white" />
-            <p className="text-slate-500 ml-auto group-hover:text-white">
-                {title}
-            </p>
-        </Card>
+        <button className="group outline-none">
+            <Card variant="quickLink" {...props}>
+                <Source size={70} className="text-slate-300 m-auto group-hover:text-white group-focus:text-white" />
+                <p className="text-slate-500 ml-auto group-hover:text-white group-focus:text-white">
+                    {title}
+                </p>
+            </Card>
+        </button>
     );
 }
 

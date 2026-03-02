@@ -49,7 +49,7 @@ export function Sidebar({ isCollapsed, setIsCollapsed }) {
         { title: "Documentation", Icon: BookOpenText },
         { title: "Resources", Icon: LibraryBig },
         { title: "Community", Icon: Earth },
-        { title: "Settings", Icon: Settings }
+        { title: "Configuration", Icon: Settings }
     ];
 
     return (
