@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 /* External Components */
 import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, Earth, Settings, LibraryBig } from "lucide-react";
@@ -16,17 +17,19 @@ function Tooltip({ title }) {
     var opacity = isGlobalSidebarCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
 
     return (
-        <div className={cn(opacity, "absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-violet-400 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
+        <div className={cn(opacity, "absolute left-15.5 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
             {title}
         </div>
     );
 }
 
-function SidebarItem({ title, Source, ...props}) {
+function SidebarItem({ title, to, Source, ...props}) {
+    const navigate = useNavigate();
+
     const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
 
     return (
-        <div className="relative group" {...props} onClick={() => setIsGlobalSidebarCollapsed(false)}>
+        <div className="relative group" {...props} onClick={() => navigate(to)}>
             <button aria-label={isGlobalSidebarCollapsed ? title : null} className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                 <span> {/* This parent keeps the icon from disappearing when I collapse the sidebar, I don't know why. */}
                     <Source />
@@ -50,13 +53,14 @@ export function GlobalSidebar() {
     const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
 
     const navLinks = [
-        { title: "Dashboard", Icon: LayoutDashboard },
+        { title: "Dashboard", to: "/dashboard", Icon: LayoutDashboard },
         { title: "My Languages", Icon: Languages },
         { title: "Tools", Icon: Anvil },
         { title: "Documentation", Icon: BookOpenText },
         { title: "Resources", Icon: LibraryBig },
         { title: "Community", Icon: Earth },
-        { title: "Configuration", Icon: Settings }
+        { title: "Configuration", Icon: Settings },
+        { title: "Editor*", to: "/editor", Icon: Languages}
     ];
 
     return (
@@ -64,7 +68,7 @@ export function GlobalSidebar() {
             initial={false}
             animate={{ width: isGlobalSidebarCollapsed ? 65 : 260 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col bg-violet-400 h-150 rounded-4xl m-2 origin-left gap-2 pt-3 text-white"
+            className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-2 py-3 text-white border-3 border-violet-400"
         >
             <div className="relative group" onClick={() => setIsGlobalSidebarCollapsed(!isGlobalSidebarCollapsed)}>
                 <button className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
@@ -88,7 +92,7 @@ export function GlobalSidebar() {
                 <Tooltip title="Extend" />
             </div>
             {navLinks.map((icon, index) => (
-                <SidebarItem key={index} title={icon.title} Source={icon.Icon} />
+                <SidebarItem key={index} title={icon.title} to={icon.to} Source={icon.Icon} />
             ))}
         </motion.div>
     );

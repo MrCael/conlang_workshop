@@ -7,10 +7,10 @@ import { CTA } from "./sections/cta";
 
 export function Homepage() {
     return (
-        <>
+        <main>
             <Hero />
             <Tools />
             <CTA />
-        </>
+        </main>
     );
 }

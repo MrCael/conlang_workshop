@@ -62,25 +62,27 @@ export function Login() {
     }
 
     return (
-        <Section className="py-8">
-            <Card variant="form" className="gap-2">
-                <h1 className="font-bold text-4xl pb-6 px-8">
-                    Log In to Conlang Workshop
-                </h1>
-                <div className="flex flex-col gap-4">
-                    <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} />
-                    <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={error} />
-                </div>
-                <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
-                    Log In
-                </Button>
-                <p className="text-slate-600">
-                    Don't have an account? <InlineLink to="/signup" className="text-violet-400 font-semibold">Sign Up</InlineLink>
-                </p>
-                <p className="text-slate-600">
-                    Forgot your password? <InlineLink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</InlineLink>
-                </p>
-            </Card>
-        </Section>
+        <main>
+            <Section className="py-8">
+                <Card variant="form" className="gap-2">
+                    <h1 className="font-bold text-4xl pb-6 px-8">
+                        Log In to Conlang Workshop
+                    </h1>
+                    <div className="flex flex-col gap-4">
+                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} />
+                        <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={error} />
+                    </div>
+                    <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
+                        Log In
+                    </Button>
+                    <p className="text-slate-600">
+                        Don't have an account? <InlineLink to="/signup" className="text-violet-400 font-semibold">Sign Up</InlineLink>
+                    </p>
+                    <p className="text-slate-600">
+                        Forgot your password? <InlineLink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</InlineLink>
+                    </p>
+                </Card>
+            </Section>
+        </main>
     );
 }

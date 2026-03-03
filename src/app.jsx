@@ -15,6 +15,7 @@ import { Login } from "./components/pages/login";
 import { GlobalLayout } from "./components/ui/layouts/globalLayout";
 import { Dashboard } from "./components/pages/dashboard";
 import { UserProvider } from "./components/contexts/userContext";
+import { ToolLayout } from "./components/ui/layouts/toolLayout";
 
 import "./app.css";
 
@@ -40,16 +41,21 @@ export default function App() {
     return (
         <UserProvider>
             <BrowserRouter>
-                <div className="min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
+                <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
                     <Header />
-                    <Routes>
-                        <Route path="/" element={<Homepage />} exact />
-                        <Route path="/signup" element={<Signup />} />
-                        <Route path="/login" element={<Login />} />   
-                        <Route element={<GlobalLayout />}>
-                            <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
-                        </Route>
-                    </Routes>
+                    <div className="flex-1">
+                        <Routes>
+                            <Route path="/" element={<Homepage />} exact />
+                            <Route path="/signup" element={<Signup />} />
+                            <Route path="/login" element={<Login />} />   
+                            <Route element={<GlobalLayout />}>
+                                <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
+                                <Route element={<ToolLayout />}>
+                                    <Route path="/editor" element={<></>} />
+                                </Route>
+                            </Route>
+                        </Routes>
+                    </div>
                     <Footer />
                 </div>
             </BrowserRouter>

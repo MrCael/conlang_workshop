@@ -142,44 +142,46 @@ export function Signup() {
     }
 
     return (
-        <Section className="py-8">
-            <Card variant="form" className="gap-2">
-                <h1 className="font-bold text-4xl">
-                    Join Conlang Workshop
-                </h1>
-                <p className="text-slate-600">
-                    Start your conlanging journey today!
-                </p>
-                <div className="flex flex-col gap-4">
-                    <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} />
-                    <UIInput ref={emailRef} title="Email" type="email" placeholder="Email Address" onChange={setEmail} error={emailError} />
-                    <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
-                        <div className="hidden peer-has-focus:block">
-                            {passwordRequirements.map((req, index) => {
-                                const Icon = req.condition ? Check : X;
-                                const color = req.condition ? "text-green-400" : "text-red-400";
+        <main>
+            <Section className="py-8">
+                <Card variant="form" className="gap-2">
+                    <h1 className="font-bold text-4xl">
+                        Join Conlang Workshop
+                    </h1>
+                    <p className="text-slate-600">
+                        Start your conlanging journey today!
+                    </p>
+                    <div className="flex flex-col gap-4">
+                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} />
+                        <UIInput ref={emailRef} title="Email" type="email" placeholder="Email Address" onChange={setEmail} error={emailError} />
+                        <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
+                            <div className="hidden peer-has-focus:block">
+                                {passwordRequirements.map((req, index) => {
+                                    const Icon = req.condition ? Check : X;
+                                    const color = req.condition ? "text-green-400" : "text-red-400";
 
-                                return (
-                                    <p key={index} className={cn("flex items-center", color)}>
-                                        <Icon className="inline-block mx-2" />
-                                        {req.requirement}
-                                    </p>
-                                );
-                            })}
-                        </div>
-                    </UIInput>
-                    <UIInput ref={confirmPasswordRef} title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
-                </div>
-                <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
-                    Create Account
-                </Button>
-                <p className="text-slate-600">
-                    Already have an account? <InlineLink to="/login" className="text-violet-400 font-semibold">Log In</InlineLink>
-                </p>
-                <p className="text-slate-400 w-150 text-center">
-                    By clicking continue, you agree to our <InlineLink to="#" variant="legal">Terms of Service</InlineLink> and <InlineLink to="#" variant="legal">Privacy Policy</InlineLink>.
-                </p>
-            </Card>
-        </Section>
+                                    return (
+                                        <p key={index} className={cn("flex items-center", color)}>
+                                            <Icon className="inline-block mx-2" />
+                                            {req.requirement}
+                                        </p>
+                                    );
+                                })}
+                            </div>
+                        </UIInput>
+                        <UIInput ref={confirmPasswordRef} title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
+                    </div>
+                    <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
+                        Create Account
+                    </Button>
+                    <p className="text-slate-600">
+                        Already have an account? <InlineLink to="/login" className="text-violet-400 font-semibold">Log In</InlineLink>
+                    </p>
+                    <p className="text-slate-400 w-150 text-center">
+                        By clicking continue, you agree to our <InlineLink to="#" variant="legal">Terms of Service</InlineLink> and <InlineLink to="#" variant="legal">Privacy Policy</InlineLink>.
+                    </p>
+                </Card>
+            </Section>
+        </main>
     );
 }

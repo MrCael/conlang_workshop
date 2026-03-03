@@ -14,7 +14,7 @@ export function GlobalLayout() {
 
     return (
         <GlobalLayoutContext.Provider value={{ isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed }}>
-            <main className="flex flex-row">
+            <main className="flex flex-row m-2 gap-2">
                 <GlobalSidebar />
                 <Outlet />
             </main>
