@@ -71,7 +71,7 @@ export function Footer() {
                     </div>
                 ))}
             </div>
-            <div className="flex mx-5 my-10 justify-between">
+            <div className="flex mx-5 mt-10 justify-between">
                 <p>© 2026 Conlang Workshop. All rights reserved.</p>
                 <div className="flex flex-row gap-5">
                     <InlineLink to="#" variant="default">Privacy Policy</InlineLink>
