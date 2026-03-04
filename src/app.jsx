@@ -27,7 +27,7 @@ function ProtectedRoute({ Component }) {
     }
 
     return Component
-} 
+}
 
 export default function App() {
 
@@ -41,13 +41,13 @@ export default function App() {
     return (
         <UserProvider>
             <BrowserRouter>
-                <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-violet-50 to-violet-50 text-slate-800" onClick={handleLinkClick}>
+                <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-slate-200 to-violet-50 text-slate-800" onClick={handleLinkClick}>
                     <Header />
-                    <div className="flex-1">
+                    <main className="flex flex-col flex-1 min-h-0">
                         <Routes>
                             <Route path="/" element={<Homepage />} exact />
                             <Route path="/signup" element={<Signup />} />
-                            <Route path="/login" element={<Login />} />   
+                            <Route path="/login" element={<Login />} />
                             <Route element={<GlobalLayout />}>
                                 <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
                                 <Route element={<ToolLayout />}>
@@ -55,9 +55,9 @@ export default function App() {
                                 </Route>
                             </Route>
                         </Routes>
-                    </div>
-                    <Footer />
+                    </main>
                 </div>
+                <Footer />
             </BrowserRouter>
         </UserProvider>
     );
