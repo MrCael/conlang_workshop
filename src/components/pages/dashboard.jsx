@@ -78,7 +78,7 @@ export function Dashboard() {
     ];
 
     return (
-        <div className="flex flex-col gap-1 m-2 w-full">
+        <div className="flex flex-col flex-1 justify-between">
             <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-100 rounded-4xl border border-violet-200">
                 <div className="flex flex-col text-start items-start">
                     <h1 className="font-bold text-2xl mb-3">
@@ -105,11 +105,11 @@ export function Dashboard() {
                     ))}
                 </div>
             </div>
-            <div className="flex flex-col gap-1 h-full">
+            <div className="flex flex-col gap-1">
                 <h2 className="font-bold text-xl ml-2">
                     Quick Links
                 </h2>
-                <div className="flex flex-row gap-1 h-full">
+                <div className="flex flex-row gap-1">
                     {quickLinks.map((quickLink, index) => (
                         <QuickLinkCard key={index} title={quickLink.title} Source={quickLink.Source} />
                     ))}
