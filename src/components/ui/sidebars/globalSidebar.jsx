@@ -17,7 +17,7 @@ function Tooltip({ title }) {
     var opacity = isGlobalSidebarCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
 
     return (
-        <div className={cn(opacity, "absolute left-15.5 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
+        <div className={cn(opacity, "absolute left-16 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
             {title}
         </div>
     );
@@ -66,7 +66,7 @@ export function GlobalSidebar() {
     return (
         <motion.div
             initial={false}
-            animate={{ width: isGlobalSidebarCollapsed ? 65 : 260 }}
+            animate={{ width: isGlobalSidebarCollapsed ? 70 : 200 }}
             transition={{ duration: 0.4 }}
             className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-2 py-3 text-white border-3 border-violet-400"
         >
