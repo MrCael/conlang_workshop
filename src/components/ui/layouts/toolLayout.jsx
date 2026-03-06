@@ -14,7 +14,7 @@ export function ToolLayout() {
     
     return (
         <ToolLayoutContext.Provider value={{ isToolSidebarCollapsed, setIsToolSidebarCollapsed }}>
-            <div className="flex-1 flex flex-row border-3 rounded-4xl border-violet-400">
+            <div className="flex-1 flex flex-row rounded-4xl border-3 border-violet-400">
                 <ToolSidebar />
                 <Outlet />
             </div>

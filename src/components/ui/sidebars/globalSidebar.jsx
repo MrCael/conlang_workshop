@@ -17,7 +17,7 @@ function Tooltip({ title }) {
     var opacity = isGlobalSidebarCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
 
     return (
-        <div className={cn(opacity, "absolute left-16 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
+        <div className={cn(opacity, "absolute left-15 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-white text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
             {title}
         </div>
     );
@@ -30,7 +30,7 @@ function SidebarItem({ title, to, Source, ...props}) {
 
     return (
         <div className="relative group mx-2.25" {...props} onClick={() => navigate(to)}>
-            <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+            <button className="flex items-center px-2.75 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                 <span> {/* This parent keeps the icon from disappearing when I collapse the sidebar, I don't know why. */}
                     <Source />
                 </span>
@@ -71,7 +71,7 @@ export function GlobalSidebar() {
             className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-1 py-2.5 text-white"
         >
             <div className="relative group mx-2.25" onClick={() => setIsGlobalSidebarCollapsed(!isGlobalSidebarCollapsed)}>
-                <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+                <button className="flex items-center px-2.75 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                     <motion.span
                         initial={false}
                         animate={{ rotate: isGlobalSidebarCollapsed ? -180 : 0 }}
