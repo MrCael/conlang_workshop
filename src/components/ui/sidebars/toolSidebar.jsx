@@ -26,8 +26,8 @@ function SidebarItem({ title, Source, ...props}) {
     const { isToolSidebarCollapsed, setIsToolSidebarCollapsed } = useToolLayout();
     
     return (
-        <div className="relative group" {...props} onClick={() => setIsToolSidebarCollapsed(false)}>
-            <button aria-label={isToolSidebarCollapsed ? title : null} className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+        <div className="relative group mx-2.25" {...props} onClick={() => setIsToolSidebarCollapsed(false)}>
+            <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                 <span> {/* This parent keeps the icon from disappearing when I collapse the sidebar, I don't know why. */}
                     <Source />
                 </span>
@@ -56,12 +56,12 @@ export function ToolSidebar() {
     return (
         <motion.div
             initial={false}
-            animate={{ width: isToolSidebarCollapsed ? 70 : 200 }}
+            animate={{ width: isToolSidebarCollapsed ? 65 : 200 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col bg-violet-400 py-3 rounded-3xl origin-left gap-2 text-white border-r-3 border-violet-400"
+            className="flex flex-col bg-violet-400 rounded-l-3xl rounded-r-4xl origin-left gap-1 py-2.5 text-white"
         >
-            <div className="relative group" onClick={() => setIsToolSidebarCollapsed(!isToolSidebarCollapsed)}>
-                <button className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+            <div className="relative group mx-2.25" onClick={() => setIsToolSidebarCollapsed(!isToolSidebarCollapsed)}>
+                <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                     <motion.span
                         initial={false}
                         animate={{ rotate: isToolSidebarCollapsed ? -180 : 0 }}

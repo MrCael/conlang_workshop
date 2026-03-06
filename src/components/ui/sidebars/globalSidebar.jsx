@@ -29,8 +29,8 @@ function SidebarItem({ title, to, Source, ...props}) {
     const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
 
     return (
-        <div className="relative group" {...props} onClick={() => navigate(to)}>
-            <button aria-label={isGlobalSidebarCollapsed ? title : null} className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+        <div className="relative group mx-2.25" {...props} onClick={() => navigate(to)}>
+            <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                 <span> {/* This parent keeps the icon from disappearing when I collapse the sidebar, I don't know why. */}
                     <Source />
                 </span>
@@ -66,12 +66,12 @@ export function GlobalSidebar() {
     return (
         <motion.div
             initial={false}
-            animate={{ width: isGlobalSidebarCollapsed ? 70 : 200 }}
+            animate={{ width: isGlobalSidebarCollapsed ? 65 : 200 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-2 py-3 text-white border-3 border-violet-400"
+            className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-1 py-2.5 text-white"
         >
-            <div className="relative group" onClick={() => setIsGlobalSidebarCollapsed(!isGlobalSidebarCollapsed)}>
-                <button className="flex items-center px-5 py-2 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
+            <div className="relative group mx-2.25" onClick={() => setIsGlobalSidebarCollapsed(!isGlobalSidebarCollapsed)}>
+                <button className="flex items-center px-3 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
                     <motion.span
                         initial={false}
                         animate={{ rotate: isGlobalSidebarCollapsed ? -180 : 0 }}
