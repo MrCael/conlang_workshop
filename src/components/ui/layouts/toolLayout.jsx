@@ -2,15 +2,26 @@ import React from "react";
 
 /* External Functions */
 import { Outlet } from "react-router-dom";
-import { useState, createContext } from "react";
+import { useState, createContext, useEffect } from "react";
 
 /* Internal Functions */
 import { ToolSidebar } from "../sidebars/toolSidebar";
+import { useGlobalLayout } from "../../../functions/hooks";
 
 export const ToolLayoutContext = createContext();
 
 export function ToolLayout() {
     const [isToolSidebarCollapsed, setIsToolSidebarCollapsed] = useState(false);
+
+    const { setIsGlobalSidebarCollapsed } = useGlobalLayout();
+
+    useEffect(() => {
+        setIsGlobalSidebarCollapsed(true);
+
+        return () => {
+            setIsGlobalSidebarCollapsed(false);
+        }
+    }, []);
     
     return (
         <ToolLayoutContext.Provider value={{ isToolSidebarCollapsed, setIsToolSidebarCollapsed }}>
