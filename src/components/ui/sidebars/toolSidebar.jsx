@@ -58,7 +58,7 @@ export function ToolSidebar() {
             initial={false}
             animate={{ width: isToolSidebarCollapsed ? 65 : 200 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col bg-violet-400 rounded-l-3xl rounded-r-4xl origin-left gap-1 py-2.5 text-white"
+            className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-1 py-2.5 text-white -m-0.75"
         >
             <div className="relative group mx-2.25" onClick={() => setIsToolSidebarCollapsed(!isToolSidebarCollapsed)}>
                 <button className="flex items-center px-2.75 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-250 cursor-pointer outline-none">
