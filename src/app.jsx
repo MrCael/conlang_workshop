@@ -16,6 +16,7 @@ import { GlobalLayout } from "./components/ui/layouts/globalLayout";
 import { Dashboard } from "./components/pages/dashboard";
 import { UserProvider } from "./components/contexts/userContext";
 import { ToolLayout } from "./components/ui/layouts/toolLayout";
+import { Languages } from "./components/pages/languages";
 
 import "./app.css";
 
@@ -42,20 +43,23 @@ export default function App() {
         <UserProvider>
             <BrowserRouter>
                 <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-slate-200 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                    <Header />
-                    <main className="flex flex-col flex-1 min-h-0">
-                        <Routes>
-                            <Route path="/" element={<Homepage />} exact />
-                            <Route path="/signup" element={<Signup />} />
-                            <Route path="/login" element={<Login />} />
-                            <Route element={<GlobalLayout />}>
-                                <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
-                                <Route element={<ToolLayout />}>
-                                    <Route path="/editor" element={<></>} />
+                    <div className="h-screen flex flex-col" > {/* This wrapper allow scrolling to happen inside */}
+                        <Header />
+                        <main className="flex flex-col flex-1 min-h-0">
+                            <Routes>
+                                <Route path="/" element={<Homepage />} exact />
+                                <Route path="/signup" element={<Signup />} />
+                                <Route path="/login" element={<Login />} />
+                                <Route element={<GlobalLayout />}>
+                                    <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
+                                    <Route element={<ToolLayout />}>
+                                        <Route path="/editor" element={<ProtectedRoute Component={<></>} />} />
+                                    </Route>
+                                    <Route path="/languages" element={<ProtectedRoute Component={<Languages />} />} />
                                 </Route>
-                            </Route>
-                        </Routes>
-                    </main>
+                            </Routes>
+                        </main>
+                    </div>
                 </div>
                 <Footer />
             </BrowserRouter>

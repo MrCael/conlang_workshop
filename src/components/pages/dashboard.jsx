@@ -66,7 +66,7 @@ export function Dashboard() {
     const languages = [
         "Taqva-miir",
         "Ilothwi",
-        "Nakachti",
+        "Nekachti",
         "Edun",
     ];
 

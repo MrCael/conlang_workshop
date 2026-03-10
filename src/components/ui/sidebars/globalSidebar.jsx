@@ -54,7 +54,7 @@ export function GlobalSidebar() {
 
     const navLinks = [
         { title: "Dashboard", to: "/dashboard", Icon: LayoutDashboard },
-        { title: "My Languages", Icon: Languages },
+        { title: "My Languages", to: "/languages", Icon: Languages },
         { title: "Tools", Icon: Anvil },
         { title: "Documentation", Icon: BookOpenText },
         { title: "Resources", Icon: LibraryBig },

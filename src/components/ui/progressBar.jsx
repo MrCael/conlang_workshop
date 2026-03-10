@@ -1,7 +1,5 @@
 import React from "react";
 
-import { cn } from "../../functions/utils";
-
 export function ProgressBar({ progress }) {
     if (progress < 0) progress = 0;
     if (progress > 100) progress = 100;

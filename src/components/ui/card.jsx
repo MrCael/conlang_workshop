@@ -20,9 +20,9 @@ const cardVariants = cva(
     }
 );
 
-export function Card({ variant, size, className, children, ...props }) {
+export function Card({ variant, className, children, ...props }) {
     return (
-        <div className={cn(cardVariants({ variant, size, className }))} {...props}>
+        <div className={cn(cardVariants({ variant, className }))} {...props}>
             {children}
         </div>
     )

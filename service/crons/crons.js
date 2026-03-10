@@ -4,6 +4,11 @@ import cron from "node-cron";
 import { deleteExpiredRefreshTokens } from "./cleanup.js";
 
 /*
+    This runs the cleanup function when the server starts. This is just for dev purposes.
+*/
+deleteExpiredRefreshTokens();
+
+/*
     This cron runs custom refresh token cleanup function every day at midnight
 */
 cron.schedule("0 0 * * *", async () => {

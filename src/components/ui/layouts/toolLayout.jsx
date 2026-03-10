@@ -17,10 +17,6 @@ export function ToolLayout() {
 
     useEffect(() => {
         setIsGlobalSidebarCollapsed(true);
-
-        return () => {
-            setIsGlobalSidebarCollapsed(false);
-        }
     }, []);
     
     return (
