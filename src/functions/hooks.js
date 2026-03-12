@@ -4,10 +4,10 @@ import React from "react";
 import { useRef, useEffect, useContext } from "react";
 
 /* Internal Constants */
-import { UserContext } from "../components/contexts/userContext";
+import { UserContext } from "../components/contexts/userProvider";
 import { GlobalLayoutContext } from "../components/ui/layouts/globalLayout";
 import { ToolLayoutContext } from "../components/ui/layouts/toolLayout";
-import { ScrollContext } from "../app";
+import { ScrollContext } from "../components/contexts/scrollProvider";
 
 /*
     This hook detects clicks outside the component it is attached to
