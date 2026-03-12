@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 
 /* Internal Components */
 import { Button } from "../../button";
-import { InlineWrapper } from "../../inlineWrapper";
 
 export function LoggedOutNav() {
     const centerButtons = [
@@ -22,7 +21,7 @@ export function LoggedOutNav() {
 
     return (
         <>
-            <InlineWrapper>
+            <div className="flex gap-3">
                 {centerButtons.map((button, index) => (
                     <Button key={index} variant="hover" size="sm" asChild>
                         <Link to={button.href}>
@@ -30,8 +29,8 @@ export function LoggedOutNav() {
                         </Link>
                     </Button>
                 ))}
-            </InlineWrapper>
-            <InlineWrapper>
+            </div>
+            <div className="flex gap-3">
                 {rightButtons.map((button, index) => (
                     <Button key={index} variant={button.variant} size="sm" asChild>
                         <Link to={button.href}>
@@ -39,7 +38,7 @@ export function LoggedOutNav() {
                         </Link>
                     </Button>
                 ))}
-            </InlineWrapper>
+            </div>
         </>
     );
 }

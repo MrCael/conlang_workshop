@@ -12,7 +12,6 @@ import { useAuth } from "../../../../functions/hooks";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
-import { InlineWrapper } from "../../inlineWrapper";
 import { InputBox } from "../../input";
 import { PopoverButton } from "../../popoverButton";
 import { UnreadDot } from "../../unreadDot";
@@ -169,11 +168,11 @@ export function LoggedInNav() {
     return (
         <>
             <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
-            <InlineWrapper className="items-center">
+            <div className="flex gap-3 items-center">
                 {popovers.map((data, index) => (
                     <PopoverButton key={index} data={data} />
                 ))}
-            </InlineWrapper>
+            </div>
         </>
     );
 }
