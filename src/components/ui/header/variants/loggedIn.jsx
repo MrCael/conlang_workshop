@@ -5,16 +5,16 @@ import { useRef, useState } from "react";
 
 /* External Components */
 import { Bell, BellDot, CircleUserRound, CircleX, LogOut } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
-import { useOnClickOutside, useAuth } from "../../../../functions/hooks";
+import { useAuth } from "../../../../functions/hooks";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
 import { InlineWrapper } from "../../inlineWrapper";
 import { InputBox } from "../../input";
-import { PopoverMenu } from "../../popoverMenu";
+import { PopoverButton } from "../../popoverButton";
 import { Link as HeaderLink } from "../../links/header";
 import { UnreadDot } from "../../unreadDot";
 
@@ -64,12 +64,18 @@ function NotificationMenu({ notifications }) {
 
 function UserMenu() {
     const { userSession, logout } = useAuth();
+    const navigate = useNavigate();
 
     const links = [
         "Profile",
         "My Languages",
         "Account Settings"
     ];
+
+    function onLogout() {
+        logout();
+        navigate("/");
+    }
 
     return (
         <div className="flex flex-col gap-1">
@@ -90,25 +96,10 @@ function UserMenu() {
                 </HeaderLink>
             ))}
             <hr className="border-slate-300" />
-            <Link to="/" onClick={logout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 w-fit px-2 py-1 cursor-pointer mt-1">
+            <button onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 focus:bg-violet-500 w-fit px-2 py-1 cursor-pointer outline-none mt-1">
                 <p>Logout</p>
                 <LogOut size={15} className="relative top-px" />
-            </Link>
-        </div>
-    );
-}
-
-function Popover({ Source, sourceClass, state, setState, children, ...props }) {
-    const ref = useOnClickOutside(() => {
-        setState(false);
-    });
-
-    return (
-        <div className="relative" {...props}>
-            <IconButton ref={ref} Source={Source} sourceClass={sourceClass} size={30} strokeWidth={1.75} onClick={() => setState(!state)} />
-            <PopoverMenu state={state} onClick={(e) => e.stopPropagation()}>
-                {children}
-            </PopoverMenu>
+            </button>
         </div>
     );
 }
@@ -148,22 +139,22 @@ export function LoggedInNav() {
 
     const [haveUnread, setHaveUnread] = useState(notifications.some(notification => notification.isRead == false));
 
-    const icons = [
+    const popovers = [
         {
-            Source: haveUnread ? BellDot : Bell,
+            Icon: haveUnread ? BellDot : Bell,
             sourceClass: haveUnread ? "show-notifications" : "",
             menu: {
-                state: notificationsShown,
-                setState: setNotificationsShown,
+                shown: notificationsShown,
+                setShown: setNotificationsShown,
                 content: <NotificationMenu notifications={notifications} />
             }
         },
         {
-            Source: CircleUserRound,
+            Icon: CircleUserRound,
             sourceClass: "",
             menu: {
-                state: userMenuShown,
-                setState: setUserMenuShown,
+                shown: userMenuShown,
+                setShown: setUserMenuShown,
                 content: <UserMenu />
             }
         }
@@ -177,10 +168,8 @@ export function LoggedInNav() {
         <>
             <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
             <InlineWrapper className="items-center">
-                {icons.map((icon, index) => (
-                    <Popover key={index} Source={icon.Source} sourceClass={icon.sourceClass} state={icon.menu.state} setState={icon.menu.setState}>
-                        {icon.menu.content}
-                    </Popover>
+                {popovers.map((data, index) => (
+                    <PopoverButton key={index} data={data} />
                 ))}
             </InlineWrapper>
         </>
