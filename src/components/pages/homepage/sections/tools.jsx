@@ -5,7 +5,6 @@ import { ArrowRight, BookOpen, FileText, Languages, PenTool, Sparkles, Zap } fro
 
 /* Internal Components */
 import { Card } from "../../../ui/card";
-import { Section } from "../../../ui/section";
 import { Link as UILink } from "../../../ui/link";
 
 const toolCards = [
@@ -43,7 +42,7 @@ const toolCards = [
 
 export function Tools() {
     return (
-        <Section>
+        <div className="mx-auto px-20 py-30">
             <div className="py-8 text-left mx-auto">
                 <h2 className="font-bold text-5xl">
                     Everything in One Place
@@ -74,6 +73,6 @@ export function Tools() {
                     );
                 })}
             </div>
-        </Section>
+        </div>
     );
 }

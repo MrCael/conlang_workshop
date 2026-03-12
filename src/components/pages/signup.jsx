@@ -13,7 +13,6 @@ import { useAuth } from "../../functions/hooks";
 import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
-import { Section } from "../ui/section";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input/formInput";
@@ -146,7 +145,7 @@ export function Signup() {
 
     return (
         <main>
-            <Section className="py-8">
+            <div className="mx-auto px-20 py-8">
                 <Card variant="form" className="gap-2">
                     <h1 className="font-bold text-4xl">
                         Join Conlang Workshop
@@ -184,7 +183,7 @@ export function Signup() {
                         By clicking continue, you agree to our <UILink to="#" variant="legal">Terms of Service</UILink> and <UILink to="#" variant="legal">Privacy Policy</UILink>.
                     </p>
                 </Card>
-            </Section>
+            </div>
         </main>
     );
 }
