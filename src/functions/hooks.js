@@ -5,7 +5,7 @@ import { useRef, useEffect, useContext } from "react";
 
 /* Internal Constants */
 import { UserContext } from "../components/contexts/userProvider";
-import { GlobalLayoutContext } from "../components/ui/layouts/globalLayout";
+import { GlobalLayoutContext } from "../components/contexts/globalLayoutProvider";
 import { ToolLayoutContext } from "../components/ui/layouts/toolLayout";
 import { ScrollContext } from "../components/contexts/scrollProvider";
 
