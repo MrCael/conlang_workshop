@@ -15,8 +15,8 @@ import { Icon as IconButton } from "../../icon";
 import { InlineWrapper } from "../../inlineWrapper";
 import { InputBox } from "../../input";
 import { PopoverButton } from "../../popoverButton";
-import { Link as HeaderLink } from "../../links/header";
 import { UnreadDot } from "../../unreadDot";
+import { Link as UILink } from "../../link";
 
 function Notification({ message, timestamp, isRead, ...props}) {
     return (
@@ -38,11 +38,14 @@ function Notification({ message, timestamp, isRead, ...props}) {
 }
 
 function NotificationMenu({ notifications }) {
+    const actions = [
+        "View All Notfications",
+        "Mark all as Read"
+    ];
+
     return (
         <div className="flex flex-col gap-1">
-            <p>
-                Notifications
-            </p>
+            <p>Notifications</p>
             <div className="flex flex-col gap-2">
                 <div className="flex flex-col border-b border-t border-slate-300 py-2 gap-2 w-70 text-wrap">
                     {notifications.map((notification, index) => (
@@ -50,12 +53,11 @@ function NotificationMenu({ notifications }) {
                     ))}
                 </div>
                 <div className="flex flex-col gap-1">
-                    <HeaderLink color="onSlate" size="sm" className="font-normal">
-                        View All Notifications
-                    </HeaderLink>
-                    <HeaderLink color="onSlate" size="sm" className="font-normal">
-                        Mark all as Read
-                    </HeaderLink>
+                    {actions.map((actionText, index) => (
+                        <UILink key={index} variant="header" color="slate" className="font-normal" asChild>
+                            <p>{actionText}</p>
+                        </UILink>
+                    ))}
                 </div>
             </div>
         </div>
@@ -90,10 +92,10 @@ function UserMenu() {
                 Badge
             </p>
             <hr className="border-slate-300" />
-            {links.map((link, index) => (
-                <HeaderLink key={index} color="onSlate" size="sm" className="font-normal">
-                    {link}
-                </HeaderLink>
+            {links.map((linkText, index) => (
+                <UILink key={index} variant="header" color="slate" className="font-normal" asChild>
+                    <p>{linkText}</p>
+                </UILink>
             ))}
             <hr className="border-slate-300" />
             <button onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-white hover:bg-violet-500 focus:bg-violet-500 w-fit px-2 py-1 cursor-pointer outline-none mt-1">

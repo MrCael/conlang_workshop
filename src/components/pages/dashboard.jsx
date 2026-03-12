@@ -3,11 +3,14 @@ import React from "react";
 /* External Components */
 import { ArrowRight, SquarePen, Share, Plus, EllipsisVertical } from "lucide-react";
 
+/* Internal Functions */
+import { setAllowScroll } from "../../functions/utils";
+
 /* Internal Components */
 import { Button } from "../ui/button";
-import { Link as InlineLink } from "../ui/links/inline";
 import { Card } from "../ui/card";
 import { ProgressBar } from "../ui/progressBar";
+import { Link as UILink } from "../ui/link";
 
 function LanguageCard({ language, ...props }) {
     return (
@@ -77,12 +80,14 @@ export function Dashboard() {
         },
     ];
 
+    setAllowScroll(false);
+
     return (
         <div className="flex flex-col flex-1 justify-between">
             <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-100 rounded-4xl border border-violet-200">
                 <div className="flex flex-col text-start items-start">
                     <h1 className="font-bold text-2xl mb-3">
-                        Continue Editing <InlineLink to="#" variant="default" className="text-violet-400">Taqva-miir</InlineLink>
+                        Continue Editing <UILink to="#" variant="inline" className="text-violet-400">Taqva-miir</UILink>
                     </h1>
                     <p className="flex flex-row text-slate-500 gap-2">
                         Last worked on: <span className="flex flex-row items-center text-slate-800 gap-2">Grammar <ArrowRight size={20} /> Verb Agreement</span>

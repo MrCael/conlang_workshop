@@ -2,9 +2,11 @@ import React from "react";
 
 /* External Components */
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { createContext, useState } from "react";
 
 /* Internal Functions */
 import { useAuth } from "./functions/hooks";
+import { cn } from "./functions/utils";
 
 /* Internal Components */
 import { Header } from "./components/ui/header/header";
@@ -20,17 +22,20 @@ import { Languages } from "./components/pages/languages";
 
 import "./app.css";
 
-function ProtectedRoute({ Component }) {
+export const ScrollContext = createContext();
+
+function ProtectedRoute({ element }) {
     const { userSession } = useAuth();
 
     if (!userSession.user && !userSession.loading) {
         return <Navigate to="/login" replace />
     }
 
-    return Component
+    return element
 }
 
 export default function App() {
+    const [allowScroll, setAllowScroll] = useState(true);
 
     const handleLinkClick = (e) => {
         const clickable = e.target.closest("a, button");
@@ -40,30 +45,34 @@ export default function App() {
     };
 
     return (
-        <UserProvider>
-            <BrowserRouter>
-                <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-slate-200 to-violet-50 text-slate-800" onClick={handleLinkClick}>
-                    <div className="h-screen flex flex-col" > {/* This wrapper allow scrolling to happen inside */}
-                        <Header />
-                        <main className="flex flex-col flex-1 min-h-0">
-                            <Routes>
-                                <Route path="/" element={<Homepage />} exact />
-                                <Route path="/signup" element={<Signup />} />
-                                <Route path="/login" element={<Login />} />
-                                <Route element={<GlobalLayout />}>
-                                    <Route path="/dashboard" element={<ProtectedRoute Component={<Dashboard />} />} />
-                                    <Route element={<ToolLayout />}>
-                                        <Route path="/editor" element={<ProtectedRoute Component={<></>} />} />
+        <ScrollContext.Provider value={{ allowScroll, setAllowScroll }}>
+            <UserProvider>
+                <BrowserRouter>
+                    <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-slate-200 to-violet-50 text-slate-800" onClick={handleLinkClick}>
+                        {/* This wrapper allow scrolling to happen inside only on the pages it is necessary */}
+                        {/* It may be slightly buggy, but I don't know yet */}
+                        <div className={cn(allowScroll ? "h-screen" : "flex-1", "flex flex-col")}>
+                            <Header />
+                            <main className="flex flex-col flex-1 min-h-0">
+                                <Routes>
+                                    <Route path="/" element={<Homepage />} exact />
+                                    <Route path="/signup" element={<Signup />} />
+                                    <Route path="/login" element={<Login />} />
+                                    <Route element={<GlobalLayout />}>
+                                        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
+                                        <Route element={<ToolLayout />}>
+                                            <Route path="/editor" element={<ProtectedRoute element={<></>} />} />
+                                        </Route>
+                                        <Route path="/languages" element={<ProtectedRoute element={<Languages />} />} />
                                     </Route>
-                                    <Route path="/languages" element={<ProtectedRoute Component={<Languages />} />} />
-                                </Route>
-                            </Routes>
-                        </main>
+                                </Routes>
+                            </main>
+                        </div>
                     </div>
-                </div>
-                <Footer />
-            </BrowserRouter>
-        </UserProvider>
+                    <Footer />
+                </BrowserRouter>
+            </UserProvider>
+        </ScrollContext.Provider>
     );
 }
 

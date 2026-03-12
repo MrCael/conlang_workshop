@@ -6,13 +6,14 @@ import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
 import { useAuth } from "../../functions/hooks";
+import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
-import { Link as InlineLink } from "../ui/links/inline";
 import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input";
+import { Link as UILink } from "../ui/link";
 
 export function Login() {
     const navigate = useNavigate();
@@ -61,6 +62,8 @@ export function Login() {
         }
     }
 
+    setAllowScroll(false);
+
     return (
         <main>
             <Section className="py-8">
@@ -76,10 +79,10 @@ export function Login() {
                         Log In
                     </Button>
                     <p className="text-slate-600">
-                        Don't have an account? <InlineLink to="/signup" className="text-violet-400 font-semibold">Sign Up</InlineLink>
+                        Don't have an account? <UILink to="/signup" variant="inline" className="text-violet-400 font-semibold">Sign Up</UILink>
                     </p>
                     <p className="text-slate-600">
-                        Forgot your password? <InlineLink to="/reset-password" className="text-violet-400 font-semibold">Reset Password</InlineLink>
+                        Forgot your password? <UILink to="/reset-password" variant="inline" className="text-violet-400 font-semibold">Reset Password</UILink>
                     </p>
                 </Card>
             </Section>

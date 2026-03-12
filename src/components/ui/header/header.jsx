@@ -4,24 +4,20 @@ import React from "react";
 import { useAuth } from "../../../functions/hooks";
 
 /* Internal Components */
-import { Link as HeaderLink } from "../links/header";
+import { Link as UILink } from "../link";
 import { LoggedOutNav } from "./variants/loggedOut";
 import { LoggedInNav } from "./variants/loggedIn";
 
 export function Header() {
     const { userSession } = useAuth();
 
-    /*
-        I don't know how much I really like this structure. I want to revisit the header layout and revise it at some point
-    */
-    const NavLinks = userSession.user === null ? LoggedOutNav : LoggedInNav;
-
     return (
         <header className="flex items-center justify-between px-4 py-2 border-b border-slate-300 bg-slate-200">
-            <HeaderLink to="/" color="black" size="lg">
+            <UILink to="/" variant="header" color="dull" size="lg">
                 Conlang Workshop
-            </HeaderLink>
-            <NavLinks />
+            </UILink>
+            {/* I don't know how much I really like this structure. I want to revisit the header layout and revise it at some point */}
+            {userSession.user === null ? <LoggedOutNav /> : <LoggedInNav />}
         </header>
     );
 }

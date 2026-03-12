@@ -1,8 +1,7 @@
 import React from "react";
 
 /* Internal Components */
-import { Link as InlineLink } from "./links/inline";
-import { Link as HeaderLink } from "./links/header";
+import { Link as UILink } from "./link";
 
 const footerLists = [
     {
@@ -51,31 +50,31 @@ export function Footer() {
         <footer className="flex flex-col justify-center bg-violet-50 border border-transparent border-t-violet-200 text-violet-dull">
             <div className="flex flex-row justify-between ml-5 mr-10 mt-10">
                 <div className="flex flex-col justify-center w-170 gap-4">
-                    <HeaderLink to="/" color="violet" size="lg">
+                    <UILink to="/" variant="header" color="violet" size="lg">
                         Conlang Workshop
-                    </HeaderLink>
+                    </UILink>
                     <p>
                         Some description text here, maybe a mission statement or something. Maybe some links to social media or a newsletter signup form. Who knows!
                     </p>
                 </div>
                 {footerLists.map((list, index) => (
                     <div key={index} className="flex flex-col gap-1">
-                        <HeaderLink to="#" color="violet" size="sm">
+                        <UILink to="#" variant="header" color="violet">
                             {list.title}
-                        </HeaderLink>
+                        </UILink>
                         {list.items.map((item, itemIndex) => (
-                            <InlineLink href="/" variant="default" key={itemIndex}>
+                            <UILink key={itemIndex} to="/" variant="inline" >
                                 {item}
-                            </InlineLink>
+                            </UILink>
                         ))}
                     </div>
                 ))}
             </div>
-            <div className="flex mx-5 mt-10 justify-between">
+            <div className="flex mx-5 mt-10 mb-3 justify-between">
                 <p>© 2026 Conlang Workshop. All rights reserved.</p>
                 <div className="flex flex-row gap-5">
-                    <InlineLink to="#" variant="default">Privacy Policy</InlineLink>
-                    <InlineLink to="#" variant="default">Terms of Service</InlineLink>
+                    <UILink to="#" variant="inline">Privacy Policy</UILink>
+                    <UILink to="#" variant="inline">Terms of Service</UILink>
                 </div>
             </div>
         </footer>

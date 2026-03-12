@@ -3,6 +3,9 @@ import React from "react";
 /* External Components */
 import { EllipsisVertical, Star } from "lucide-react";
 
+/* Internal Functions */
+import { setAllowScroll } from "../../functions/utils";
+
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
 
@@ -114,6 +117,8 @@ export function Languages() {
             createdUser: "Biblaridion"
         }
     ];
+
+    setAllowScroll(true);
 
     return (
         <div className="flex-1 flex flex-col min-h-0 bg-slate-50 rounded-4xl border border-slate-200">
