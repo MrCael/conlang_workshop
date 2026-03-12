@@ -9,7 +9,7 @@ import { Icon as IconButton } from "./icon";
 /* Internal Functions */
 import { useOnClickOutside } from "../../functions/hooks";
 
-export function PopoverButton({ data, ...props }) {
+export function Popover({ data, ...props }) {
     const ref = useOnClickOutside(() => {
         data.menu.setShown(false);
     });

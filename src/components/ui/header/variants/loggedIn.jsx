@@ -13,7 +13,7 @@ import { useAuth } from "../../../../functions/hooks";
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
 import { InputBox } from "../../input/inputBox";
-import { PopoverButton } from "../../popoverButton";
+import { Popover } from "../../popover";
 import { UnreadDot } from "../../unreadDot";
 import { Link as UILink } from "../../link";
 
@@ -170,7 +170,7 @@ export function LoggedInNav() {
             <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
             <div className="flex gap-3 items-center">
                 {popovers.map((data, index) => (
-                    <PopoverButton key={index} data={data} />
+                    <Popover key={index} data={data} />
                 ))}
             </div>
         </>
