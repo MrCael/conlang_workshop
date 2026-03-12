@@ -1,0 +1,45 @@
+import React from "react";
+
+/* External Functions */
+import { useState, forwardRef } from "react";
+
+/* External Components */
+import { Eye, EyeOff } from "lucide-react";
+
+/* Internal Components */
+import { Error } from "../error";
+import { Icon as IconButton } from "../icon";
+import { InputBox } from "./inputBox";
+
+export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
+    const [functionalType, setFunctionalType] = useState(type);
+
+    /*   
+        This component displays the correct show/hide icon if the input type is password,
+        and defines the onClick event to handle the toggle.
+        
+        Otherwise it displays nothing.
+     */
+    function ShowHideIcon() {
+        if (type !== "password") return null;
+
+        return (
+            <IconButton
+                Source={functionalType === "text" ? EyeOff : Eye}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setFunctionalType((prev) => prev === "text" ? "password" : "text")}
+            />
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-2">
+            <p>
+                {title}
+            </p>
+            <InputBox ref={ref} type={functionalType} placeholder={placeholder} width={100} onChange={onChange} CondIcon={ShowHideIcon} className="peer" />
+            <Error message={error} />
+            {children}
+        </div>
+    );
+});

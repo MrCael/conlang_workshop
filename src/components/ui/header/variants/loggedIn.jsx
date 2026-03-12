@@ -12,7 +12,7 @@ import { useAuth } from "../../../../functions/hooks";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
-import { InputBox } from "../../input";
+import { InputBox } from "../../input/inputBox";
 import { PopoverButton } from "../../popoverButton";
 import { UnreadDot } from "../../unreadDot";
 import { Link as UILink } from "../../link";

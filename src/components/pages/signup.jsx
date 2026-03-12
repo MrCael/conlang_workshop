@@ -16,7 +16,7 @@ import { setAllowScroll } from "../../functions/utils";
 import { Section } from "../ui/section";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { Input as UIInput } from "../ui/input";
+import { Input as UIInput } from "../ui/input/formInput";
 import { Link as UILink } from "../ui/link";
 
 export function Signup() {
