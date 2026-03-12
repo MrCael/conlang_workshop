@@ -5,14 +5,15 @@ import { Outlet } from "react-router-dom";
 import { useState, createContext, useEffect } from "react";
 
 /* Internal Functions */
-import { ToolSidebar } from "../sidebars/toolSidebar";
 import { useGlobalLayout } from "../../../functions/hooks";
+
+/* Internal Components */
+import { ToolSidebar } from "../sidebars/toolSidebar";
+import { ToolLayoutProvider } from "../../contextProviders/toolLayoutProvider";
 
 export const ToolLayoutContext = createContext();
 
 export function ToolLayout() {
-    const [isToolSidebarCollapsed, setIsToolSidebarCollapsed] = useState(false);
-
     const { setIsGlobalSidebarCollapsed } = useGlobalLayout();
 
     useEffect(() => {
@@ -20,11 +21,11 @@ export function ToolLayout() {
     }, []);
     
     return (
-        <ToolLayoutContext.Provider value={{ isToolSidebarCollapsed, setIsToolSidebarCollapsed }}>
+        <ToolLayoutProvider>
             <div className="flex-1 flex flex-row rounded-4xl border-3 border-violet-400">
                 <ToolSidebar />
                 <Outlet />
             </div>
-        </ToolLayoutContext.Provider>
+        </ToolLayoutProvider>
     );
 }

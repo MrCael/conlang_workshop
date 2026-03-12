@@ -5,7 +5,7 @@ import { Outlet } from "react-router-dom";
 
 /* Internal Components */
 import { GlobalSidebar } from "../sidebars/globalSidebar"
-import { GlobalLayoutProvider } from "../../contexts/globalLayoutProvider";
+import { GlobalLayoutProvider } from "../../contextProviders/globalLayoutProvider";
 
 export function GlobalLayout() {
     return (

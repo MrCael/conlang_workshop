@@ -16,10 +16,10 @@ import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
 import { GlobalLayout } from "./components/ui/layouts/globalLayout";
 import { Dashboard } from "./components/pages/dashboard";
-import { UserProvider } from "./components/contexts/userProvider";
+import { UserProvider } from "./components/contextProviders/userProvider";
 import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
-import { ScrollProvider } from "./components/contexts/scrollProvider";
+import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 
 import "./app.css";
 
