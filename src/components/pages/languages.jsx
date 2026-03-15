@@ -11,12 +11,24 @@ import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
+import { Icon as IconButton } from "../ui/icon";
+
+function LanguageLinks() {
+    return (
+        <div>
+            <p>Open</p> {/* I need to find better words for these first two links so the uses are clear */}
+            <p>View</p>
+            <p>Duplicate</p>
+            <p>Delete</p>
+        </div>
+    );
+}
 
 function LanguageListItem({ language, ...props }) {
     const progressData = language.progressData;
 
     return (
-        <div className="flex flex-col rounded-3xl bg-slate-50 border border-violet-200 pl-3 pr-2 py-2 gap-2" {...props}>
+        <div className="flex flex-col rounded-3xl bg-slate-50 border border-violet-200 p-4 pt-3 pr-2.25 gap-2" {...props}>
             <div className="flex flex-row justify-between">
                 <div className="flex flex-row gap-2 items-center">
                     <h2 className="text-lg font-semibold h-fit">{language.name}</h2>
@@ -25,9 +37,7 @@ function LanguageListItem({ language, ...props }) {
                     </p>
                 </div>
                 <div>
-                    <button className="group outline-none align-middle">
-                        <EllipsisVertical size={20} className="p-1 w-fit h-fit text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white group-focus:bg-violet-400 group-focus:text-white" />
-                    </button>
+                    <IconButton variant="options" Source={EllipsisVertical} size={20} />
                 </div>
             </div>
             <div>

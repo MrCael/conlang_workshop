@@ -26,7 +26,7 @@
     --color-stone-dull: #; /* stone-400: #a6a09b */
 }
 
-.show-notifications circle {
+.notifications circle {
     color: var(--color-violet-400);
     fill: var(--color-violet-400);
 }

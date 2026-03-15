@@ -26,8 +26,8 @@ export const Input = forwardRef(function Input({ type = "text", title, placehold
         return (
             <IconButton
                 Source={functionalType === "text" ? EyeOff : Eye}
-                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setFunctionalType((prev) => prev === "text" ? "password" : "text")}
+                onMouseDown={(e) => e.preventDefault()}
             />
         );
     }

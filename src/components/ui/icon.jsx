@@ -2,14 +2,52 @@ import React from "react";
 
 /* External Functions */
 import { forwardRef } from "react";
+import { cva } from "class-variance-authority";
 
 /* Internal Functions */
 import { cn } from "../../functions/utils";
 
-export const Icon = forwardRef(function Icon({ Source, className = "", sourceClass = "", size, strokeWidth, ...props }, ref) {
+const buttonVariants = cva(
+    "group outline-none",
+    {
+        variants: {
+            variant: {
+                default: "m-2",
+                options: "align-middle"
+            }
+        },
+        defaultVariants: {
+            variant: "default"
+        }
+    }
+);
+
+const sourceVariants = cva(
+    "cursor-pointer w-fit h-fit",
+    {
+        variants: {
+            variant: {
+                default: "hover:text-violet-400 group-focus:text-violet-400",
+                options: "p-1 text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-white group-focus:bg-violet-400 group-focus:text-white"
+            }
+        },
+        compoundVariants: [
+            {
+                variant: "default",
+                notifications: true,
+                className: "notifications"
+            }
+        ],
+        defaultVariants: {
+            variant: "default"
+        }
+    }
+);
+
+export const Icon = forwardRef(function Icon({ variant, Source, onClick, notifications = false, size = 24, strokeWidth = 2, ...props }, ref) {    
     return (
-        <button ref={ref} className={cn("m-2 outline-none focus:text-violet-400", className)} {...props}>
-            <Source className={cn("cursor-pointer w-fit h-fit hover:text-violet-400", sourceClass)} size={size} strokeWidth={strokeWidth} />
+        <button ref={ref} className={cn(buttonVariants({ variant }))} onClick={onClick} {...props}>
+            <Source className={cn(sourceVariants({ variant, notifications }))} size={size} strokeWidth={strokeWidth} />
         </button>
     );
 });
