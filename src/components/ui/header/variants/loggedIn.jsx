@@ -4,11 +4,15 @@ import React from "react";
 import { useRef, useState } from "react";
 
 /* External Components */
-import { Bell, BellDot, CircleUserRound, CircleX, LogOut } from "lucide-react";
+import { CircleUserRound, CircleX, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+/* Internal Constants */
+import { notifications } from "../../../../functions/utils";
 
 /* Internal Functions */
 import { useAuth } from "../../../../functions/hooks";
+import { getHeaderPopoverItems } from "../../../../functions/utils";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
@@ -106,60 +110,21 @@ function UserMenu() {
 }
 
 export function LoggedInNav() {
+    const [haveUnread, setHaveUnread] = useState(notifications.some(notification => notification.isRead == false));
     const [notificationsShown, setNotificationsShown] = useState(false);
     const [userMenuShown, setUserMenuShown] = useState(false);
 
     const searchRef = useRef(null);
 
-    const notifications = [
-        {
-            actor: "Abigail",
-            message: "Abigail commented on Taqva-miir",
-            timestamp: "5 minutes ago",
-            isRead: false
-        },
-        {
-            actor: "Cael",
-            message: "Cael mentioned you in [article name]",
-            timestamp: "10 hours ago",
-            isRead: false
-        },
-        {
-            actor: "Artifexian",
-            message: "Artifexian edited Ilothwi",
-            timestamp: "Yesterday",
-            isRead: true
-        },
-        {
-            actor: "Agma Schwa",
-            message: "Agma Schwa invited you to collaborate on Arodjun",
-            timestamp: "2 days ago",
-            isRead: true
-        }
-    ];
-
-    const [haveUnread, setHaveUnread] = useState(notifications.some(notification => notification.isRead == false));
-
-    const popovers = [
-        {
-            Source: haveUnread ? BellDot : Bell,
-            sourceClass: haveUnread ? "show-notifications" : "",
-            menu: {
-                shown: notificationsShown,
-                setShown: setNotificationsShown,
-                content: <NotificationMenu notifications={notifications} />
-            }
-        },
-        {
-            Source: CircleUserRound,
-            sourceClass: "",
-            menu: {
-                shown: userMenuShown,
-                setShown: setUserMenuShown,
-                content: <UserMenu />
-            }
-        }
-    ];
+    const popovers = getHeaderPopoverItems(
+        haveUnread,
+        notificationsShown,
+        setNotificationsShown,
+        <NotificationMenu notifications={notifications} />,
+        userMenuShown,
+        setUserMenuShown,
+        <UserMenu />
+    );
 
     function ClearSearchButton() {
         return <IconButton Source={CircleX} onClick={() => { searchRef.current.value = ""; searchRef.current.focus(); }} />;

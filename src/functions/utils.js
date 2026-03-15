@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { useEffect } from "react";
 
 /* External Components */
-import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound } from "lucide-react";
 
 /* Internal functions */
 import { useScroll } from "./hooks";
@@ -103,3 +103,59 @@ export function getToolsSidebarItems(isCollapsed, setIsCollapsed, navigate) {
         }
     ];
 }
+
+/*
+    This function returns all logged in header popover items
+*/
+export function getHeaderPopoverItems(haveUnread, notificationsShown, setNotificationsShown, notificationMenu, userMenuShown, setUserMenuShown, userMenu) {
+    return [
+        {
+            Source: haveUnread ? BellDot : Bell,
+            sourceClass: haveUnread ? "show-notifications" : "",
+            menu: {
+                shown: notificationsShown,
+                setShown: setNotificationsShown,
+                content: notificationMenu
+            }
+        },
+        {
+            Source: CircleUserRound,
+            sourceClass: "",
+            menu: {
+                shown: userMenuShown,
+                setShown: setUserMenuShown,
+                content: userMenu
+            }
+        }
+    ];
+}
+
+/*
+    This constant holds all placeholder notifications
+*/
+export const notifications = [
+    {
+        actor: "Abigail",
+        message: "Abigail commented on Taqva-miir",
+        timestamp: "5 minutes ago",
+        isRead: false
+    },
+    {
+        actor: "Cael",
+        message: "Cael mentioned you in [article name]",
+        timestamp: "10 hours ago",
+        isRead: false
+    },
+    {
+        actor: "Artifexian",
+        message: "Artifexian edited Ilothwi",
+        timestamp: "Yesterday",
+        isRead: true
+    },
+    {
+        actor: "Agma Schwa",
+        message: "Agma Schwa invited you to collaborate on Arodjun",
+        timestamp: "2 days ago",
+        isRead: true
+    }
+];
