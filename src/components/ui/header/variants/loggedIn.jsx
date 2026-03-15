@@ -142,7 +142,7 @@ export function LoggedInNav() {
 
     const popovers = [
         {
-            Icon: haveUnread ? BellDot : Bell,
+            Source: haveUnread ? BellDot : Bell,
             sourceClass: haveUnread ? "show-notifications" : "",
             menu: {
                 shown: notificationsShown,
@@ -151,7 +151,7 @@ export function LoggedInNav() {
             }
         },
         {
-            Icon: CircleUserRound,
+            Source: CircleUserRound,
             sourceClass: "",
             menu: {
                 shown: userMenuShown,

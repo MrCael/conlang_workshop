@@ -26,7 +26,12 @@ import "./app.css";
 function ProtectedRoute({ element }) {
     const { userSession } = useAuth();
 
+    /*
+        Check the /me api endpoint here
+    */
+
     if (!userSession.user && !userSession.loading) {
+        console.log("unauthorized");
         return <Navigate to="/login" replace />
     }
 
@@ -57,10 +62,15 @@ function AppContent() {
                             <Route path="/login" element={<Login />} />
                             <Route element={<GlobalLayout />}>
                                 <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
-                                <Route element={<ToolLayout />}>
-                                    <Route path="/editor" element={<ProtectedRoute element={<></>} />} />
-                                </Route>
                                 <Route path="/languages" element={<ProtectedRoute element={<Languages />} />} />
+                                <Route path="/tools" element={<ProtectedRoute element={<>Tools</>} />} />
+                                <Route path="/docs" element={<ProtectedRoute element={<>Documentation</>} />} />
+                                <Route path="/resources" element={<ProtectedRoute element={<>Resources</>} />} />
+                                <Route path="/community" element={<ProtectedRoute element={<>Community</>} />} />
+                                <Route path="/config" element={<ProtectedRoute element={<>Configuration</>} />} />
+                                <Route element={<ToolLayout />}>
+                                    <Route path="/editor" element={<ProtectedRoute element={<>Editor</>} />} />
+                                </Route>
                             </Route>
                         </Routes>
                     </main>

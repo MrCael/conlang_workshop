@@ -3,9 +3,21 @@ import React from "react";
 /* External Functions */
 import { Outlet } from "react-router-dom";
 
+/* Internal Functions */
+import { useGlobalLayout } from "../../../functions/hooks";
+import { getGlobalSidebarItems } from "../../../functions/utils";
+
 /* Internal Components */
-import { GlobalSidebar } from "../sidebars/globalSidebar"
 import { GlobalLayoutProvider } from "../../contextProviders/globalLayoutProvider";
+import { Sidebar } from "../sidebars/sidebar";
+
+function GlobalSidebar() {
+    const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
+
+    return (
+        <Sidebar getSidebarItems={getGlobalSidebarItems} isCollapsed={isGlobalSidebarCollapsed} setIsCollapsed={setIsGlobalSidebarCollapsed} />
+    );
+}
 
 export function GlobalLayout() {
     return (
