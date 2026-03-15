@@ -159,3 +159,73 @@ export const notifications = [
         isRead: true
     }
 ];
+
+/*
+    This constant holds all placeholder language data for the language display page
+*/
+export const languages = [
+    {
+        name: "Taqva-miir",
+        description: "A language created for Biblaridion's Conlang Case Study YouTube series",
+        progressData: {
+            phonemes: 25,
+            words: 137,
+            soundChanges: 105,
+            stages: 3,
+            progress: 45
+        },
+        collaborators: [],
+        lastEditedTime: "Today",
+        lastEditedUser: "Biblaridion",
+        createdDate: "Nov. 4, 2019",
+        createdUser: "Biblaridion"
+    },
+    {
+        name: "Ilothwi",
+        description: "A language created for Biblaridion's conworld The Refugium",
+        progressData: {
+            phonemes: 25,
+            words: 137,
+            soundChanges: 105,
+            stages: 3,
+            progress: 45
+        },
+        collaborators: ["Artifexian"],
+        lastEditedTime: "Today",
+        lastEditedUser: "Biblaridion",
+        createdDate: "Jun. 9, 2020",
+        createdUser: "Biblaridion"
+    },
+    {
+        name: "Nekachti",
+        description: "A language created for Biblaridion's conworld The Refugium",
+        progressData: {
+            phonemes: 25,
+            words: 137,
+            soundChanges: 105,
+            stages: 3,
+            progress: 45
+        },
+        collaborators: ["Agma Schwa", "Artifexian", "MrCael"],
+        lastEditedTime: "Today",
+        lastEditedUser: "Biblaridion",
+        createdDate: "May 31, 2019",
+        createdUser: "Biblaridion"
+    },
+    {
+        name: "Edun",
+        description: "A language created for Biblaridion's conworld The Refugium",
+        progressData: {
+            phonemes: 25,
+            words: 137,
+            soundChanges: 105,
+            stages: 3,
+            progress: 45
+        },
+        collaborators: [],
+        lastEditedTime: "Today",
+        lastEditedUser: "Biblaridion",
+        createdDate: "Nov. 30, 2019",
+        createdUser: "Biblaridion"
+    }
+];
