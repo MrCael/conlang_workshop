@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 
 /* External Components */
 import { ArrowRight } from "lucide-react";
+import { Link } from "../../../ui/link";
 
 /* Internal Components */
 import { Button } from "../../../ui/button";
@@ -36,9 +37,9 @@ export function Hero() {
                         </a>
                     </Button>
                     <Button variant="solid" size="lg" className="shadow-2xl inline-flex items-center gap-2" asChild>
-                        <a href="/create">
+                        <Link to="/dashboard">
                             Start Conlanging <ArrowRight />
-                        </a>
+                        </Link>
                     </Button>
                 </div>
             </motion.div>

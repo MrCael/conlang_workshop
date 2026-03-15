@@ -35,7 +35,7 @@ export function useOnClickOutside(callback) {
 /*
     This hook uses the UserContext to pull in relevant user session data
 */
-export function useAuth() {
+export function useUser() {
     return useContext(UserContext);
 }
 

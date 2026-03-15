@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { notifications } from "../../../../functions/utils";
 
 /* Internal Functions */
-import { useAuth } from "../../../../functions/hooks";
+import { useUser } from "../../../../functions/hooks";
 import { getHeaderPopoverItems } from "../../../../functions/utils";
 
 /* Internal Components */
@@ -68,7 +68,7 @@ function NotificationMenu({ notifications }) {
 }
 
 function UserMenu() {
-    const { userSession, logout } = useAuth();
+    const { userSession, logout } = useUser();
     const navigate = useNavigate();
 
     const links = [

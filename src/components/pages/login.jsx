@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
-import { useAuth } from "../../functions/hooks";
+import { useUser } from "../../functions/hooks";
 import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
@@ -16,7 +16,7 @@ import { Link as UILink } from "../ui/link";
 
 export function Login() {
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const { login } = useUser();
 
     const [username, setUsername] = useState(null);
     const [password, setPassword] = useState(null);

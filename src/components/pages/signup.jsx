@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, X } from "lucide-react";
 
 /* Internal Functions */
-import { useAuth } from "../../functions/hooks";
+import { useUser } from "../../functions/hooks";
 import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
@@ -20,7 +20,7 @@ import { Link as UILink } from "../ui/link";
 
 export function Signup() {
     const navigate = useNavigate();
-    const { signup } = useAuth();
+    const { signup } = useUser();
 
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");

@@ -1,10 +1,10 @@
 import React from "react";
 
 /* External Components */
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 
 /* Internal Functions */
-import { useAuth } from "./functions/hooks";
+import { useUser } from "./functions/hooks";
 import { cn } from "./functions/utils";
 import { useScroll } from "./functions/hooks";
 
@@ -23,19 +23,17 @@ import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 
 import "./app.css";
 
-function ProtectedRoute({ element }) {
-    const { userSession } = useAuth();
+function ProtectedRouteWrapper() {
+    const { userSession } = useUser();
 
-    /*
-        Check the /me api endpoint here
-    */
-
-    if (!userSession.user && !userSession.loading) {
+    if (userSession.loading) {
+        return null; // Possibly change this to some kind of loading page in the future.
+    } else if (!userSession.user) {
         console.log("unauthorized");
         return <Navigate to="/login" replace />
     }
 
-    return element
+    return <Outlet />
 }
 
 function AppContent() {
@@ -60,16 +58,18 @@ function AppContent() {
                             <Route path="/" element={<Homepage />} exact />
                             <Route path="/signup" element={<Signup />} />
                             <Route path="/login" element={<Login />} />
-                            <Route element={<GlobalLayout />}>
-                                <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} />} />
-                                <Route path="/languages" element={<ProtectedRoute element={<Languages />} />} />
-                                <Route path="/tools" element={<ProtectedRoute element={<>Tools</>} />} />
-                                <Route path="/docs" element={<ProtectedRoute element={<>Documentation</>} />} />
-                                <Route path="/resources" element={<ProtectedRoute element={<>Resources</>} />} />
-                                <Route path="/community" element={<ProtectedRoute element={<>Community</>} />} />
-                                <Route path="/config" element={<ProtectedRoute element={<>Configuration</>} />} />
-                                <Route element={<ToolLayout />}>
-                                    <Route path="/editor" element={<ProtectedRoute element={<>Editor</>} />} />
+                            <Route element={<ProtectedRouteWrapper />}>
+                                <Route element={<GlobalLayout />}>
+                                    <Route path="/dashboard" element={<Dashboard />} />
+                                    <Route path="/languages" element={<Languages />} />
+                                    <Route path="/tools" element={<>Tools</>} />
+                                    <Route path="/docs" element={<>Documentation</>} />
+                                    <Route path="/resources" element={<>Resources</>} />
+                                    <Route path="/community" element={<>Community</>} />
+                                    <Route path="/config" element={<>Configuration</>} />
+                                    <Route element={<ToolLayout />}>
+                                        <Route path="/editor" element={<>Editor</>} />
+                                    </Route>
                                 </Route>
                             </Route>
                         </Routes>
