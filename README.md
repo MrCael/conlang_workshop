@@ -5,16 +5,14 @@ A site with everything a conlanger could ever need
 
 ## Tools
 
-These are some potential tools I want to add:
+These are some potential tools/features I want to add:
 - To-Do List
 
 ## UX/UI
 
 These are some potential UX/UI fixes/features to add:
-- Focus styles for logo and other similar links
-- Make cursor the default cursor when hovering over text elements
 - Fix progress bar for low percentages
-- Fix popover header links highlighting
+- Set screen to top when using the Explore Tools link on the homepage
 
 ## Implimentation
 
