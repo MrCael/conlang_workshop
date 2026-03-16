@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { useEffect } from "react";
 
 /* External Components */
-import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
 
 /* Internal functions */
 import { useScroll } from "./hooks";
@@ -225,4 +225,58 @@ export const languages = [
         createdDate: "Nov. 30, 2019",
         createdUser: "Biblaridion"
     }
+];
+
+/*
+    This constant holds all placeholder ecosystem data for main dashboard cards
+*/
+export const ecosystems = [
+    {
+        name: "The Refugium",
+        families: 2,
+        languages: 12,
+        collaborators: [
+            { Source: CircleUserRound },
+            { Source: CircleUserRound }
+        ],
+        lastEditedTimestamp: "Today",
+        lastEditedUser: "Biblaridion"
+    },
+    {
+        name: "Project Hermes",
+        families: 2,
+        languages: 3,
+        collaborators: [],
+        lastEditedTimestamp: "2 days ago",
+        lastEditedUser: "Biblaridion"
+    }
+];
+
+/*
+    This constant holds all placeholder quick Links for the main dashboard
+*/
+export const quickLinks = [
+    {
+        title: "Create New Ecosystem",
+        Source: Plus
+    },
+    {
+        title: "Create New Family",
+        Source: Plus
+    },
+    {
+        title: "Create New Language",
+        Source: Plus
+    },
+];
+
+/*
+    This constant holds all option links for options popovers
+*/
+export const options = [
+    "Open", /* I need to find better words for these first two links so the uses are clear */
+    "View",
+    "Duplicate",
+    "Share",
+    "Delete"
 ];

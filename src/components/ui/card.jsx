@@ -13,8 +13,8 @@ const cardVariants = cva(
             variant: {
                 feature: "border border-violet-200 bg-violet-100 transition-all duration-400 ease-in-out hover:shadow-lg hover:scale-105 p-6 h-50 rounded-lg",
                 form: "bg-slate-50 shadow-md items-center w-fit mx-auto p-10 rounded-[3rem]",
-                language: "justify-center bg-slate-50 border border-violet-200 rounded-3xl p-4 gap-1 h-48",
-                quickLink: "justify-center bg-slate-50 border border-violet-200 rounded-3xl p-4 gap-1 items-center group-hover:bg-violet-400 group-focus:bg-violet-400 cursor-pointer h-48"
+                ecosystem: "bg-slate-50 border border-violet-200 rounded-3xl p-4 gap-2",
+                quickLink: "bg-slate-50 border border-violet-200 rounded-3xl p-4 gap-0 group-hover:bg-violet-400 group-focus:bg-violet-400 cursor-pointer h-48 w-[210px]"
             }
         }
     }

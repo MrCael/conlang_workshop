@@ -4,7 +4,7 @@ import React from "react";
 import { useState } from "react";
 
 /* External Components */
-import { EllipsisVertical, Star } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 
 /* Internal Constants */
 import { languages } from "../../functions/utils";
@@ -14,25 +14,8 @@ import { setAllowScroll } from "../../functions/utils";
 
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
-import { Icon as IconButton } from "../ui/icon";
 import { Popover } from "../ui/popover";
-
-function LanguageLinks() {
-    const options = [
-        "Open", /* I need to find better words for these first two links so the uses are clear */
-        "View",
-        "Duplicate",
-        "Delete"
-    ];
-
-    return (
-        <div>
-            {options.map((option, index) => (
-                <p key={index} className="w-fit h-fit">{option}</p>
-            ))}
-        </div>
-    );
-}
+import { Options } from "../ui/options";
 
 function LanguageListItem({ language, ...props }) {
     const [optionsShown, setOptionsShown] = useState(false);
@@ -44,7 +27,7 @@ function LanguageListItem({ language, ...props }) {
         size: 20,
         popoverShown: optionsShown,
         setPopoverShown: setOptionsShown,
-        content: <LanguageLinks />
+        content: <Options />
     };
 
     return (
@@ -56,7 +39,7 @@ function LanguageListItem({ language, ...props }) {
                         Badge
                     </p>
                 </div>
-                <Popover data={popoverData} />
+                <Popover data={popoverData} borderColor="violet" />
             </div>
             <div>
                 <p>{language.description}</p>
