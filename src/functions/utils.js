@@ -112,12 +112,14 @@ export function getHeaderPopoverItems(haveUnread, notificationsShown, setNotific
         {
             Source: haveUnread ? BellDot : Bell,
             notifications: haveUnread,
+            size: 30,
             popoverShown: notificationsShown,
             setPopoverShown: setNotificationsShown,
             content: notificationMenu
         },
         {
             Source: CircleUserRound,
+            size: 30,
             popoverShown: userMenuShown,
             setPopoverShown: setUserMenuShown,
             content: userMenu

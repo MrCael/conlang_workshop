@@ -17,7 +17,7 @@ export function Popover({ data, ...props }) {
 
     return (
         <div className="relative" {...props}>
-            <IconButton ref={ref} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={30} strokeWidth={1.75} />
+            <IconButton ref={ref} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
             <motion.div
                 className="absolute top-[88%] right-1 rounded-3xl bg-slate-50 border border-slate-200 px-4 py-3 whitespace-nowrap overflow-hidden"
                 initial={false}

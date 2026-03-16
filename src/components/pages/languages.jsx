@@ -1,5 +1,8 @@
 import React from "react";
 
+/* External Functions */
+import { useState } from "react";
+
 /* External Components */
 import { EllipsisVertical, Star } from "lucide-react";
 
@@ -12,20 +15,37 @@ import { setAllowScroll } from "../../functions/utils";
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
 import { Icon as IconButton } from "../ui/icon";
+import { Popover } from "../ui/popover";
 
 function LanguageLinks() {
+    const options = [
+        "Open", /* I need to find better words for these first two links so the uses are clear */
+        "View",
+        "Duplicate",
+        "Delete"
+    ];
+
     return (
         <div>
-            <p>Open</p> {/* I need to find better words for these first two links so the uses are clear */}
-            <p>View</p>
-            <p>Duplicate</p>
-            <p>Delete</p>
+            {options.map((option, index) => (
+                <p key={index} className="w-fit h-fit">{option}</p>
+            ))}
         </div>
     );
 }
 
 function LanguageListItem({ language, ...props }) {
+    const [optionsShown, setOptionsShown] = useState(false);
     const progressData = language.progressData;
+
+    const popoverData = {
+        variant: "options",
+        Source: EllipsisVertical,
+        size: 20,
+        popoverShown: optionsShown,
+        setPopoverShown: setOptionsShown,
+        content: <LanguageLinks />
+    };
 
     return (
         <div className="flex flex-col rounded-3xl bg-slate-50 border border-violet-200 p-4 pt-3 pr-2.25 gap-2" {...props}>
@@ -36,9 +56,7 @@ function LanguageListItem({ language, ...props }) {
                         Badge
                     </p>
                 </div>
-                <div>
-                    <IconButton variant="options" Source={EllipsisVertical} size={20} />
-                </div>
+                <Popover data={popoverData} />
             </div>
             <div>
                 <p>{language.description}</p>
