@@ -274,7 +274,6 @@ export const quickLinks = [
     This constant holds all option links for options popovers
 */
 export const options = [
-    "Open", /* I need to find better words for these first two links so the uses are clear */
     "View",
     "Duplicate",
     "Share",

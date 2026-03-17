@@ -27,7 +27,7 @@ export function SidebarItem({ title, tooltipTitle = title, onClick, Source, isCo
                 <SidebarIcon isCollapsed={isCollapsed} animate={animate}>
                     <Source />
                 </SidebarIcon>
-                <motion.span
+                <motion.h2
                     animate={{
                         opacity: isCollapsed ? 0 : 1,
                         pointerEvents: isCollapsed ? "none" : "auto"
@@ -35,7 +35,7 @@ export function SidebarItem({ title, tooltipTitle = title, onClick, Source, isCo
                     className="ml-3 whitespace-nowrap font-semibold"
                 >
                     {title}
-                </motion.span>
+                </motion.h2>
             </button>
             <Tooltip title={tooltipTitle} isCollapsed={isCollapsed} />
         </div>
