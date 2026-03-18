@@ -20,6 +20,7 @@ import { UserProvider } from "./components/contextProviders/userProvider";
 import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
+import { Project } from "./components/pages/project";
 
 import "./app.css";
 
@@ -61,7 +62,8 @@ function AppContent() {
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/dashboard" element={<Dashboard />} />
-                                    <Route path="/languages" element={<Languages />} />
+                                    <Route path="/project" element={<Project />} />
+                                    <Route path="/languages" element={<Languages />} /> {/* This page may not be staying */}
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />

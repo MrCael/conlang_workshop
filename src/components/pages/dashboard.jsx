@@ -1,5 +1,8 @@
 import React from "react";
 
+/* External Functions */
+import { useNavigate } from "react-router-dom";
+
 /* External Components */
 import { Plus, EllipsisVertical } from "lucide-react";
 
@@ -7,6 +10,8 @@ import { Plus, EllipsisVertical } from "lucide-react";
 import { setAllowScroll } from "../../functions/utils";
 
 export function Dashboard() {
+    const navigate = useNavigate();
+
     setAllowScroll(true);
 
     return (
@@ -27,32 +32,32 @@ export function Dashboard() {
                     <Button variant="solid" size="md" className="">Resume Editing</Button>
                 </div>
             </div> */}
+            {/* <div className="flex-1 flex flex-col"> */}
+            <div className="flex flex-row m-2 justify-between">
+                <h1 className="font-bold text-4xl">
+                    Your Projects
+                </h1>
+                <button className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
+                    <Plus /> Create
+                </button>
+            </div>
             <div className="flex-1 flex flex-col">
-                <div className="flex flex-row m-2 justify-between">
-                    <h1 className="font-bold text-4xl">
-                        Your Projects
-                    </h1>
-                    <button className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
-                        <Plus /> Create
+                {/* This container (v) is conditionally rendered based on if the user has current projects or not */}
+                <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
+                    <div className="flex flex-col gap-2">
+                        <p>
+                            You don't have any projects yet,
+                        </p>
+                        <p>
+                            Create one now!
+                        </p>
+                    </div>
+                    <button onClick={() => navigate("/project")} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
+                        <Plus size={40} /> Create Project
                     </button>
                 </div>
-                <div className="flex-1 flex flex-col">
-                    {/* This container (v) is conditionally rendered based on if the user has current projects or not */}
-                    <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
-                        <div className="flex flex-col gap-2">
-                            <p>
-                                You don't have any projects yet,
-                            </p>
-                            <p>
-                                Create one now!
-                            </p>
-                        </div>
-                        <button className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
-                            <Plus size={40} /> Create Project
-                        </button>
-                    </div>
-                </div>
             </div>
+            {/* </div> */}
         </div>
     );
 }

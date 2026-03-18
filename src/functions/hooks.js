@@ -12,9 +12,7 @@ import { ScrollContext } from "../components/contextProviders/scrollProvider";
 /*
     This hook detects clicks outside the component it is attached to
 */
-export function useOnClickOutside(callback) {
-    const ref = useRef();
-
+export function useOnClickOutside(callback, ref = useRef()) {
     useEffect(() => {
         const handleClick = (e) => {
             if (ref.current && !ref.current.contains(e.target)) {
@@ -58,4 +56,25 @@ export function useToolLayout() {
 */
 export function useScroll() {
     return useContext(ScrollContext);
+}
+
+/*
+    This hook executes a function any key from a defined list is pressed
+*/
+export function useOnKeyPressed(callback, keyList, detectingPress, ref = useState()) {
+    useEffect(() => {
+        const handleKeyPress = (e) => {
+            if (ref.current && keyList.some(key => e.code === key)) {
+                callback();
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyPress);
+
+        return () => {
+            document.removeEventListener("keydown", handleKeyPress);
+        }
+    }, [ref, detectingPress]);
+
+    return ref;
 }
