@@ -228,49 +228,6 @@ export const languages = [
 ];
 
 /*
-    This constant holds all placeholder ecosystem data for main dashboard cards
-*/
-export const ecosystems = [
-    {
-        name: "The Refugium",
-        families: 2,
-        languages: 12,
-        collaborators: [
-            { Source: CircleUserRound },
-            { Source: CircleUserRound }
-        ],
-        lastEditedTimestamp: "Today",
-        lastEditedUser: "Biblaridion"
-    },
-    {
-        name: "Project Hermes",
-        families: 2,
-        languages: 3,
-        collaborators: [],
-        lastEditedTimestamp: "2 days ago",
-        lastEditedUser: "Biblaridion"
-    }
-];
-
-/*
-    This constant holds all placeholder quick Links for the main dashboard
-*/
-export const quickLinks = [
-    {
-        title: "Create New Ecosystem",
-        Source: Plus
-    },
-    {
-        title: "Create New Family",
-        Source: Plus
-    },
-    {
-        title: "Create New Language",
-        Source: Plus
-    },
-];
-
-/*
     This constant holds all option links for options popovers
 */
 export const options = [
