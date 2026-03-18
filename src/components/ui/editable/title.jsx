@@ -13,7 +13,7 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
 
-export function Title({ defaultTitle, className, ...props }) {
+export function Title({ defaultTitle, className }) {
     const [title, setTitle] = useState(defaultTitle);
     const [editing, setEditing] = useState(false);
 
@@ -39,17 +39,11 @@ export function Title({ defaultTitle, className, ...props }) {
         }
 
         return (
-            <input
-                ref={ref}
-                type="text"
-                defaultValue={title}
-                onBlur={(e) => onBlur(e)}
-                className={cn(className, "rounded-4xl px-4 py-2 border border-slate-300 focus:border-violet-400 outline-none")}
-            />
+            <input ref={ref} type="text" defaultValue={title} onBlur={(e) => onBlur(e)} className={cn(className, "bg-slate-50 outline-none")} />
         );
     } else {
         return (
-            <div ref={ref} className="flex flex-row items-center border border-slate-200 px-4 py-2 gap-3">
+            <div ref={ref} className="flex flex-row items-center">
                 <h1 className={className}>
                     {title}
                 </h1>
