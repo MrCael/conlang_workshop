@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 /* External Components */
 import { SquarePen } from "lucide-react";
@@ -39,7 +39,7 @@ export function Title({ defaultTitle, className }) {
         }
 
         return (
-            <input ref={ref} type="text" defaultValue={title} onBlur={(e) => onBlur(e)} className={cn(className, "bg-slate-50 outline-none")} />
+            <input ref={ref} type="text" defaultValue={title} onBlur={onBlur} className={cn(className, "bg-slate-50 outline-none")} />
         );
     } else {
         return (
@@ -47,7 +47,7 @@ export function Title({ defaultTitle, className }) {
                 <h1 className={className}>
                     {title}
                 </h1>
-                <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} />
+                <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="-ml-2" />
             </div>
         );
     }

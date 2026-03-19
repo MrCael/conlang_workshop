@@ -236,3 +236,8 @@ export const options = [
     "Share",
     "Delete"
 ];
+
+/*
+    This constant holds one paragraph of Lorem Ipsum text
+*/
+export const oneParaFiller = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla pretium augue ut enim posuere rutrum. Proin fermentum in nisl sed consequat. Mauris dolor risus, molestie id aliquet sit amet, rutrum sed sem. Praesent imperdiet accumsan tempor. Praesent ullamcorper felis dui, suscipit condimentum est consequat sed. Proin sollicitudin dolor at est condimentum, vel luctus neque finibus. Mauris nulla ex, sagittis id ullamcorper id, vestibulum et felis. Fusce facilisis mi sapien, a efficitur enim ullamcorper nec. Quisque magna risus, ornare sed varius vel, luctus id sapien. Nulla in mollis tellus, quis tempus mauris. Fusce elementum, metus a vestibulum iaculis, sem lacus finibus velit, a molestie lacus ligula eget urna. Fusce dapibus varius ex, ac porttitor neque dapibus ut. Pellentesque condimentum condimentum molestie. Donec imperdiet lacinia velit, a dignissim sem varius vitae. Pellentesque vulputate, mauris et dignissim tempor, nunc augue consequat nisl, at efficitur arcu arcu eget mauris.";

@@ -8,6 +8,7 @@ import { UserContext } from "../components/contextProviders/userProvider";
 import { GlobalLayoutContext } from "../components/contextProviders/globalLayoutProvider";
 import { ToolLayoutContext } from "../components/contextProviders/toolLayoutProvider";
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
+import { EditableTextContext } from "../components/contextProviders/editableTextProvider";
 
 /*
     This hook detects clicks outside the component it is attached to
@@ -77,4 +78,12 @@ export function useOnKeyPressed(callback, keyList, detectingPress, ref = useStat
     }, [ref, detectingPress]);
 
     return ref;
+}
+
+/*
+    This hook uses the EditableTextContext to allow a editable text field to access a state variable holding
+    a boolean value determining whether or not the field is being edited
+*/
+export function useEditableText() {
+    return useContext(EditableTextContext);
 }
