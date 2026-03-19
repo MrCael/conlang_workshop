@@ -61,9 +61,9 @@ function FieldContent({ defaultText }) {
         }
 
         return (
-            <div ref={ref} className="self-start rounded-4xl bg-slate-50 px-6 py-4">
+            <div ref={ref} className="flex flex-col self-start rounded-4xl bg-slate-50 px-6 py-4 gap-2">
                 {shownDesc}
-                <p onClick={toggleDescriptionLength} className="underline hover:text-violet-400 hover:decoration-violet-400 w-fit">
+                <p onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit">
                     read {fullShown ? "less" : "more"}
                 </p>
             </div>
