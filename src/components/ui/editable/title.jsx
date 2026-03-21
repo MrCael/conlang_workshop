@@ -39,12 +39,12 @@ export function Title({ defaultTitle, className }) {
         }
 
         return (
-            <input ref={ref} type="text" defaultValue={title} onBlur={onBlur} className={cn(className, "bg-slate-50 outline-none")} />
+            <input ref={ref} type="text" defaultValue={title} onBlur={onBlur} className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)} />
         );
     } else {
         return (
             <div ref={ref} className="flex flex-row items-center">
-                <h1 className={className}>
+                <h1 className={cn("font-bold", className)}>
                     {title}
                 </h1>
                 <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="-ml-2" />

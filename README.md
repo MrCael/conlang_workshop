@@ -14,6 +14,7 @@ These are some potential UX/UI fixes/features to add:
 - Fix progress bar for low percentages
 - Set screen to top when using the Explore Tools link on the homepage
 - Add a Quick Links feature, but instead of having the links do basic creation/management tasks, have them link the user directly to a ecosystem/project, family, or language!
+- Fix small glitch when editing text in the editable field component
 
 ## Implimentation
 
