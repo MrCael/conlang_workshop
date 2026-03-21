@@ -84,7 +84,7 @@ export function Field({ title, parentRef, className = "" }) {
 
     return (
         <div ref={ref} onClick={() => setPositionToParentTop(parentRef, ref)} className={cn("flex flex-col gap-2", className)}>
-            <div className="flex flex-row items-center gap-2 mt-2" onClick={stopPropagationOnCurrent}>
+            <div className="flex flex-row items-center gap-2" onClick={stopPropagationOnCurrent}>
                 <h2 className="font-semibold text-2xl ml-6 cursor-pointer">
                     <a className="cursor-pointer">{title}</a>
                 </h2>

@@ -47,7 +47,7 @@ const footerLists = [
 
 export function Footer() {
     return (
-        <footer className="flex flex-col justify-center bg-violet-100 border border-transparent border-t-violet-200 text-violet-dull">
+        <footer className="flex flex-col justify-center bg-violet-200 border border-transparent border-t-violet-200 text-violet-dull">
             <div className="flex flex-row justify-between ml-5 mr-10 mt-10">
                 <div className="flex flex-col justify-center w-170 gap-4">
                     <UILink to="/" variant="header" color="violet" size="lg">

@@ -42,19 +42,21 @@ export function Dashboard() {
                 </button>
             </div>
             <div className="flex-1 flex flex-col">
-                {/* This container (v) is conditionally rendered based on if the user has current projects or not */}
-                <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
-                    <div className="flex flex-col gap-2">
-                        <p>
-                            You don't have any projects yet,
-                        </p>
-                        <p>
-                            Create one now!
-                        </p>
+                <div className="flex-1 flex flex-col bg-violet-200 rounded-4xl">
+                    {/* This container (v) is conditionally rendered based on if the user has current projects or not */}
+                    <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
+                        <div className="flex flex-col gap-2">
+                            <p>
+                                You don't have any projects yet.
+                            </p>
+                            <p>
+                                Create one now!
+                            </p>
+                        </div>
+                        <button onClick={() => navigate("/project")} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
+                            <Plus size={40} /> Create Project
+                        </button>
                     </div>
-                    <button onClick={() => navigate("/project")} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
-                        <Plus size={40} /> Create Project
-                    </button>
                 </div>
             </div>
             {/* </div> */}

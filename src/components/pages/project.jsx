@@ -14,10 +14,10 @@ export function Project() {
     const scrollRef = useRef();
 
     return (
-        <div className="flex-1 flex flex-col mx-2 gap-4">
+        <div className="flex-1 flex flex-col gap-2">
             <EditableTitle defaultTitle="New Project" className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
-            <div ref={scrollRef} className="flex-1 flex flex-col gap-4 rounded-4xl overflow-y-auto pr-4 -mr-4">
-                <EditableField title="Description" parentRef={scrollRef} className="-mt-2" />
+            <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-200 p-2 overflow-y-scroll pr-4">
+                <EditableField title="Description" parentRef={scrollRef} />
                 <div className="flex flex-col gap-2">
                     <div className="flex fles-row justify-between items-center">
                         <h2 className="font-semibold text-2xl ml-6">
@@ -30,7 +30,7 @@ export function Project() {
                     <div className="flex-1 flex flex-col">
                         <div className="flex flex-col bg-slate-50 rounded-4xl px-6 py-4 gap-4 text-center items-center text-lg">
                             <div className="flex flex-col leading-6">
-                                <p>You don't have any Families in this project yet,</p>
+                                <p>You don't have any Families in this project yet.</p>
                                 <p>Create one now!</p>
                             </div>
                             <button className="flex flex-row gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
@@ -51,7 +51,7 @@ export function Project() {
                     <div className="flex-1 flex flex-col">
                         <div className="flex flex-col bg-slate-50 rounded-4xl px-6 py-4 gap-4 text-center items-center text-lg">
                             <div className="flex flex-col leading-6">
-                                <p>You don't have any goals for this project yet,</p>
+                                <p>You don't have any goals for this project yet.</p>
                                 <p>Create one now!</p>
                             </div>
                             <button className="flex flex-row gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
