@@ -1,41 +1,43 @@
 import React, { useEffect } from "react";
 
 /* External Functions */
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 /* External Components */
 import { SquarePen } from "lucide-react";
 
 /* Internal Functions */
-import { oneParaFiller, cn, shortenText } from "../../../functions/utils";
+import { oneParaFiller, cn, shortenText, setPositionToParentTop, stopPropagationOnCurrent } from "../../../functions/utils";
 
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
 import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
-export function Field({ title, className = "" }) {
+export function Field({ title, parentRef, className = "" }) {
     const [editing, setEditing] = useState(false);
     const [description, setDescription] = useState(oneParaFiller);
     const [shownDesc, setShownDesc] = useState(shortenText(description, 128));
     const [fullShown, setFullShown] = useState(false);
+    const ref = useRef();
 
     let component;
+    let textRef;
 
     // Blur element when click outside is detected
-    let ref = useOnClickOutside(() => {
-        if (editing) ref.current.blur();
-    });
+    textRef = useOnClickOutside(() => {
+        if (editing) textRef.current.blur();
+    }, textRef);
 
     // Blur element when enter key is pressed
-    ref = useOnKeyPressed(() => {
-        if (editing) ref.current.blur();
-    }, ["Enter", "NumpadEnter"], editing, ref);
+    textRef = useOnKeyPressed(() => {
+        if (editing) textRef.current.blur();
+    }, ["Enter", "NumpadEnter"], editing, textRef);
 
     // Focus element when edit button is pressed and set cursor to the end of the text
     useEffect(() => {
         if (editing) {
-            ref.current.focus();
-            ref.current.selectionStart = ref.current.value.length;
+            textRef.current.focus();
+            textRef.current.selectionStart = textRef.current.value.length;
         }
     }, [editing]);
 
@@ -51,7 +53,13 @@ export function Field({ title, className = "" }) {
         };
 
         component = (
-            <textarea ref={ref} spellCheck="false" onBlur={onBlur} defaultValue={description} className="self-start field-sizing-content rounded-4xl bg-slate-50 px-6 py-4 outline-none resize-none" />
+            <textarea
+                ref={textRef}
+                spellCheck="false"
+                onBlur={onBlur}
+                defaultValue={description}
+                className="self-start field-sizing-content rounded-4xl bg-slate-50 px-6 py-4 outline-none resize-none"
+            />
         );
     } else {
         function toggleDescriptionLength() {
@@ -65,20 +73,20 @@ export function Field({ title, className = "" }) {
         }
 
         component = (
-            <div ref={ref} className="flex flex-col self-start rounded-4xl bg-slate-50 px-6 py-4 gap-2">
+            <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-50 px-6 py-4 min-w-full gap-2">
                 {shownDesc}
-                <p onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit">
+                <button onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
                     read {fullShown ? "less" : "more"}
-                </p>
+                </button>
             </div>
         );
     }
 
     return (
-        <div className={cn("flex flex-col gap-2", className)}>
-            <div className="flex flex-row items-center gap-2 mt-2">
-                <h2 className="font-semibold text-2xl ml-6">
-                    {title}
+        <div ref={ref} onClick={() => setPositionToParentTop(parentRef, ref)} className={cn("flex flex-col gap-2", className)}>
+            <div className="flex flex-row items-center gap-2 mt-2" onClick={stopPropagationOnCurrent}>
+                <h2 className="font-semibold text-2xl ml-6 cursor-pointer">
+                    <a className="cursor-pointer">{title}</a>
                 </h2>
                 {!editing && <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="m-1" />}
             </div>

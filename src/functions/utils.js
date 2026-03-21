@@ -248,3 +248,18 @@ export const oneParaFiller = "Lorem ipsum dolor sit amet, consectetur adipiscing
 export function shortenText(text, length) {
     return `${text.slice(0, length)}...`;
 }
+
+/*
+    This function scrolls a child that is being edited to the top of it's parent when editing is initiated
+*/
+export function setPositionToParentTop(parentRef, childRef) {
+    parentRef.current.scrollTop = childRef.current.offsetTop - parentRef.current.offsetTop;
+}
+
+/*
+    This function stops event propagation only if this function is attached to was clicked
+    This allows a child to stop event propogation, while allowing a grandchild to pass events through
+*/
+export function stopPropagationOnCurrent(e) {
+    if (e.target === e.currentTarget) e.stopPropagation();
+}

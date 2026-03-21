@@ -49,7 +49,7 @@ function AppContent() {
 
     return (
         <BrowserRouter>
-            <div className="flex flex-col min-h-screen bg-linear-to-b from-slate-200 via-slate-200 to-violet-50 text-slate-800" onClick={handleLinkClick}>
+            <div className="flex flex-col min-h-screen bg-slate-200 text-slate-800" onClick={handleLinkClick}>
                 {/* This wrapper allow scrolling to happen inside only on the pages it is necessary */}
                 {/* It may be slightly buggy, but I don't know yet */}
                 <div className={cn(allowScroll ? "h-screen" : "flex-1", "flex flex-col")}>
