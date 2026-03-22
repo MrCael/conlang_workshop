@@ -10,20 +10,23 @@ import { Plus } from "lucide-react";
 import { Title as EditableTitle } from "../ui/editable/title";
 import { Field as EditableField } from "../ui/editable/field";
 
+import { setPositionToParentTop, stopPropagationOnCurrent } from "../../functions/utils";
+
 export function Project() {
     const scrollRef = useRef();
+    const titleRef = useRef();
 
     return (
         <div className="flex-1 flex flex-col gap-2">
             <EditableTitle defaultTitle="New Project" className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
-            <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 overflow-y-scroll pr-4">
+            <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-4 overflow-y-scroll">
                 <EditableField title="Description" parentRef={scrollRef} />
-                <div className="flex flex-col gap-2">
+                <div ref={titleRef} className="flex flex-col gap-2">
                     <div className="flex fles-row justify-between items-center">
-                        <h2 className="font-semibold text-2xl ml-6">
-                            Families
+                        <h2 className="font-semibold text-2xl ml-6" onClick={() => setPositionToParentTop(scrollRef, titleRef)}>
+                            <a className="cursor-pointer">Families</a>
                         </h2>
-                        <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                        <button onClick={() => setPositionToParentTop(scrollRef, titleRef)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                             <Plus /> <p>Create</p>
                         </button>
                     </div>
@@ -33,7 +36,7 @@ export function Project() {
                                 <p>You don't have any Families in this project yet.</p>
                                 <p>Create one now!</p>
                             </div>
-                            <button className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
+                            <button onClick={() => setPositionToParentTop(scrollRef, titleRef)} className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
                                 <Plus /> Create Family
                             </button>
                         </div>

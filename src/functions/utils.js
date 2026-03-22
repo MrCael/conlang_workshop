@@ -242,7 +242,7 @@ export const options = [
 */
 export function shortenText(text, length) {
     if (text.length <= length) return text;
-    
+
     return `${text.slice(0, length)}...`;
 }
 
@@ -250,7 +250,7 @@ export function shortenText(text, length) {
     This function scrolls a child that is being edited to the top of it's parent when editing is initiated
 */
 export function setPositionToParentTop(parentRef, childRef) {
-    parentRef.current.scrollTop = childRef.current.offsetTop - parentRef.current.offsetTop;
+    parentRef.current.scrollTop = childRef.current.offsetTop - parentRef.current.offsetTop - 8;
 }
 
 /*
