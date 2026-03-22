@@ -7,7 +7,7 @@ import { useState, useRef } from "react";
 import { SquarePen } from "lucide-react";
 
 /* Internal Functions */
-import { oneParaFiller, cn, shortenText, setPositionToParentTop, stopPropagationOnCurrent } from "../../../functions/utils";
+import { cn, shortenText, setPositionToParentTop, stopPropagationOnCurrent } from "../../../functions/utils";
 
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
@@ -15,7 +15,7 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
 export function Field({ title, parentRef, className = "" }) {
     const [editing, setEditing] = useState(false);
-    const [description, setDescription] = useState(oneParaFiller);
+    const [description, setDescription] = useState("Created on Mar. 21, 2026 by Cael Erickson");
     const [shownDesc, setShownDesc] = useState(shortenText(description, 128));
     const [fullShown, setFullShown] = useState(false);
     const ref = useRef();
@@ -75,9 +75,9 @@ export function Field({ title, parentRef, className = "" }) {
         component = (
             <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-200 px-6 py-4 min-w-full gap-2">
                 {shownDesc}
-                <button onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
+                {description.length > 128 && <button onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
                     read {fullShown ? "less" : "more"}
-                </button>
+                </button>}
             </div>
         );
     }

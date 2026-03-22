@@ -15,6 +15,7 @@ These are some potential UX/UI fixes/features to add:
 - Set screen to top when using the Explore Tools link on the homepage
 - Add a Quick Links feature, but instead of having the links do basic creation/management tasks, have them link the user directly to a ecosystem/project, family, or language!
 - Fix small glitch when editing text in the editable field component
+- Fix where scroll content snaps to when content is edited on project view page
 
 ## Implimentation
 

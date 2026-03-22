@@ -77,19 +77,9 @@ export function Project() {
                         <h2 className="font-semibold text-2xl ml-6">
                             Notes
                         </h2>
-                        {/* <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
-                            <Plus /> <p>Create</p>
-                        </button> */}
                     </div>
                     <div className="flex-1 flex flex-col">
                         <div className="flex flex-col bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg">
-                            {/* <div className="flex flex-col leading-6">
-                                <p>This project doesn't have any Families yet,</p>
-                                <p>Create one now!</p>
-                            </div>
-                            <button className="flex flex-row gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
-                                <Plus /> Create Family
-                            </button> */}
                             <p className="text-center self-center">You currently have no notes on this project</p>
                         </div>
                     </div>
@@ -99,19 +89,9 @@ export function Project() {
                         <h2 className="font-semibold text-2xl ml-6">
                             Comments
                         </h2>
-                        {/* <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
-                            <Plus /> <p>Create</p>
-                        </button> */}
                     </div>
                     <div className="flex-1 flex flex-col">
                         <div className="flex flex-col bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg">
-                            {/* <div className="flex flex-col leading-6">
-                                <p>This project doesn't have any Families yet,</p>
-                                <p>Create one now!</p>
-                            </div>
-                            <button className="flex flex-row gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
-                                <Plus /> Create Family
-                            </button> */}
                             <p className="text-center self-center">You currently have no comments on this project</p>
                         </div>
                     </div>
