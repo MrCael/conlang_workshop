@@ -73,7 +73,7 @@ export function Field({ title, parentRef, className = "" }) {
         }
 
         component = (
-            <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-50 px-6 py-4 min-w-full gap-2">
+            <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-200 px-6 py-4 min-w-full gap-2">
                 {shownDesc}
                 <button onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
                     read {fullShown ? "less" : "more"}
