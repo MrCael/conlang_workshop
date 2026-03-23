@@ -69,6 +69,45 @@ Type: Index
 Name: 
 Function: 
 
+### cw_projects
+
+#### Columns
+
+- id: ID of the project
+- owner_id: ID of project owner
+- type: Defines what type of project (Project, family, language, or dialect. Represented by integers 1, 2, 3, and 4 respectively. Defaults to 1.)
+- parent_id: ID of parent project (Only applies to families, languages, and dialects. Defaults to 1.)
+- title: Title of project
+- descriiption: Description of project
+- pinned: Defines whether or not the project is pinned (defaults to false)
+- visibility: Defines public visibility of project (Private, intive-only, or public. Represented by integers 1, 2, and 3 respectively. Defaults to 1.)
+- create_timestamp: The timestamp at which the project was created
+- created_by_id: The ID of the user who created the project
+- last_updated_timestamp: The timestamp at which the project was last updated
+- last_updated_by_id: The ID of the user who last updated the project
+- deleted: Defines whether or not the project is deleted (defaults to false)
+- deleted_timestamp: The timestamp at which the project was deleted (defaults to null)
+- deleted_by_id: The ID of the user who deleted the project (defaults to null)
+
+#### RLS Policies
+
+Policy Name: owner_is_active
+Condition: `owner_id = (current_setting('app.user_id'::text))::uuid`
+Backend Needs: Define current user
+
+#### Keys and Indexes
+
+Name: cw_projects_pkey
+Associated Column: id
+
+Name: cw_projects_owner_id_fkey
+Associated Column: owner_id
+
+#### Triggers
+
+Name: 
+Function: 
+
 
 
 
