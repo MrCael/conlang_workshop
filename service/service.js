@@ -15,8 +15,8 @@ import { hash, compare } from "bcryptjs";
 /* Default Internal Imports */
 import "./crons/crons.js";
 
-/* Internal Imports */
-import { pool } from "./database/db.js";
+/* Named Internal Imports */
+import { withDBAppUser } from "./database/db.js";
 
 const app = express();
 
@@ -45,12 +45,12 @@ function generateTokens(user_id, user_role) {
 /*
     This function hashes and stores a refresh token in the database
 */
-async function hashAndStoreRefreshToken(refreshToken, user_id) {
+async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
     const refreshTokenHash = hashToken(refreshToken);
 
-    await pool.query(
+    await client.query(
         `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
-        VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
+        VALUES ($1, $2, NOW() + INTERVAL '7 days');`,
         [user_id, refreshTokenHash]
     );
 }
@@ -83,9 +83,7 @@ function authenticateUser(req, res, next) {
     if (!token) return res.status(401).json({ error: "Unauthorized" });
 
     try {
-        const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
-        req.user = payload;
-
+        req.user = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
         next();
     } catch {
         return res.status(401).json({ error: "Invalid token" });
@@ -112,13 +110,19 @@ function authorizeRole(role) {
     };
 }
 
-// JSON body parsing using built-in middleware
+/*
+    This middleware enables JSON body parsing
+*/
 app.use(json());
 
-// Use the cookie parser middleware for tracking authentication tokens
+/*
+    This middleware automatically parses cookies sent from the browser
+*/
 app.use(cookieParser());
 
-// Serve up the front-end static content hosting
+/*
+    This middleware serves up front-end static content hosting
+*/
 app.use(static_("public"));
 
 /*
@@ -144,21 +148,22 @@ apiRouter.post("/signup", async (req, res) => {
     try {
         const passwordHash = await hash(password, 10);
 
-        await pool.query(
-            "INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3)",
-            [username, email, passwordHash]
-        );
-
-        return res.status(201).json({ message: "User created" });
-    } catch (err) {
-        if (err.code === "23505") {            
-            if (err.constraint === "cw_users_username_key") {
-                return res.status(400).json({ field: "username", error: "Username already taken" });
-            }
+        const user = await withDBAppUser(undefined, async (client) => {
+            const result = await client.query(
+                "INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, role;",
+                [username, email, passwordHash]
+            );
             
-            if (err.constraint == "cw_users_email_key") {
-                return res.status(400).json({ field: "email", error: "Email already registered" });
-            }
+            return result.rows[0];
+        });
+
+        return res.status(201).json(user);
+    } catch (err) {
+        console.log(err);
+
+        if (err.code === "23505") {            
+            if (err.constraint === "cw_users_username_key") return res.status(400).json({ field: "username", error: "Username already taken" });
+            if (err.constraint === "cw_users_email_key") return res.status(400).json({ field: "email", error: "Email already registered" });
         }
 
         return res.status(500).json({ error: "Server error" });
@@ -172,31 +177,36 @@ apiRouter.post("/login", async (req, res) => {
     const { username, password } = req.body;
 
     try {
-        const result = await pool.query(
-            "SELECT id, password_hash, role FROM cw_users WHERE username = $1",
-            [username]
-        );
+        const { accessToken, refreshToken, user } = await withDBAppUser(undefined, async (client) => {
+            const result = await client.query(
+                "SELECT id, username, password_hash, role FROM cw_users WHERE username = $1;",
+                [username]
+            );
 
-        if (result.rows.length === 0) {
             /* Don't tell user that username was incorrect, just that something was */
-            return res.status(401).json({ error: "Invalid credentials" });
-        }
+            if (result.rows.length === 0) throw new Error("INVALID_CREDENTIALS");
 
-        const user = result.rows[0];
-        const valid = await compare(password, user.password_hash);
+            const user = result.rows[0];
+            const valid = await compare(password, user.password_hash);
 
-        if (!valid) {
             /* Don't tell user that password was incorrect, just that something was */
-            return res.status(401).json({ error: "Invalid credentials" });
-        }
+            if (!valid) throw new Error("INVALID_CREDENTIALS");
 
-        const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+            const { accessToken, refreshToken } = generateTokens(user.id, user.role);
 
-        await hashAndStoreRefreshToken(refreshToken, user.id);
+            await hashAndStoreRefreshToken(client, refreshToken, user.id);
+
+            return { accessToken, refreshToken, user: { id: user.id, username: user.username, role: user.role} };
+        });
+        
         setTokens(res, accessToken, refreshToken);
 
-        return res.status(200).json({ message: "Login successful" });
+        return res.status(200).json(user);
     } catch (err) {
+        console.log(err);
+
+        if (err.message === "INVALID_CREDENTIALS") return res.status(401).json({ error: "Invalid credentials" });
+
         return res.status(500).json({ error: "Server error" });
     }
 });
@@ -206,10 +216,9 @@ apiRouter.post("/login", async (req, res) => {
 */
 apiRouter.post("/refresh", async (req, res) => {
     const token = req.cookies.refreshToken;
+    let payload;
 
     if (!token) return res.status(401).json({ error: "Unauthorized" });
-
-    let payload;
 
     try {
         payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
@@ -219,31 +228,38 @@ apiRouter.post("/refresh", async (req, res) => {
 
     const tokenHash = hashToken(token);
 
-    const result = await pool.query(
-        "SELECT * FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW()",
-        [tokenHash]
-    );
+    try {
+        const { accessToken, refreshToken } = await withDBAppUser(payload.user_id, async (client) => {
+            const deleteResult = await client.query(
+                "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW() RETURNING *;",
+                [tokenHash]
+            );
 
-    if (result.rows.length === 0) {
-        return res.status(401).json({ error: "Token reuse detected" });
+            if (deleteResult.rows.length === 0) throw new Error("TOKEN_REUSE");
+
+            const roleResult = await client.query(
+                "SELECT role FROM cw_users WHERE id = $1;",
+                [payload.user_id]
+            );
+            console.log(roleResult.rows);
+
+            const { accessToken, refreshToken } = generateTokens(payload.user_id, roleResult.rows[0].role, "user");
+
+            await hashAndStoreRefreshToken(client, refreshToken, payload.user_id);
+
+            return { accessToken, refreshToken };
+        });
+
+        setTokens(res, accessToken, refreshToken);
+
+        return res.status(200).json({ message: "Refresh completed" });
+    } catch (err) {
+        console.error(err);
+
+        if (err.message === "TOKEN_REUSE") return res.status(401).json({ error: "Token reuse detected" });
+
+        return res.status(500).json({ error: "Server error" });
     }
-
-    await pool.query(
-        "DELETE FROM cw_refresh_tokens WHERE token_hash = $1",
-        [tokenHash]
-    );
-
-    const role = await pool.query(
-        "SELECT role FROM cw_users WHERE id = $1",
-        [payload.user_id]
-    );
-
-    const { accessToken, refreshToken } = generateTokens(payload.user_id, role.rows[0].role);
-
-    await hashAndStoreRefreshToken(refreshToken, payload.user_id);
-    setTokens(res, accessToken, refreshToken);
-
-    return res.status(200).json({ message: "Refresh completed" });
 });
 
 /*
@@ -252,14 +268,22 @@ apiRouter.post("/refresh", async (req, res) => {
 apiRouter.post("/logout", async (req, res) => {
     const token = req.cookies.refreshToken;
 
-    if (!token) return res.status(204).json({ message: "Not logged in to begin with "}); /// I don't know how I feel about this message
+    /* Not sure how I feel about this message */
+    if (!token) return res.status(204).json({ message: "Not logged in to begin with "});
 
     const tokenHash = hashToken(token);
 
-    await pool.query(
-        "DELETE FROM cw_refresh_tokens WHERE token_hash = $1",
-        [tokenHash]
-    );
+    try {
+        await withDBAppUser(undefined, async (client) => {
+            const result = await client.query(
+                "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 RETURNING *;",
+                [tokenHash]
+            );
+        });
+    } catch (err) {
+        console.log(err);
+        return res.status(500).json({ error: "Server error" });
+    }
 
     res.clearCookie("accessToken");
     res.clearCookie("refreshToken");
@@ -270,22 +294,43 @@ apiRouter.post("/logout", async (req, res) => {
     This endpoint is run each time the app component is mounted and it checks if the user is currently logged in
 */
 apiRouter.get("/me", authenticateUser, async (req, res) => {
-    const result = await pool.query(
-        "SELECT id, username, role FROM cw_users WHERE id = $1",
-        [req.user.user_id]
-    );
+    const result = await withDBAppUser(req.user.user_id, async (client) => {
+        const result = await client.query(
+            "SELECT id, username, role FROM cw_users WHERE id = $1;",
+            [req.user.user_id]
+        );
 
-    if (result.rowCount === 0) {
+        return { rows: result.rowCount, user: result.rows[0] };
+    });
+
+    if (result.rows === 0) {
         return res.status(401).json({ error: "Unauthorized" });
     } else {
-        return res.status(200).json(result.rows[0]);
+        return res.status(200).json(result.user);
     }
+});
+
+/*
+    This endpoint creates a project
+*/
+apiRouter.post("/projects/create", authenticateUser, async (req, res) => {
+    // const result = await pool.query(
+    //     `INSERT INTO cw_projects (owner_id, title, description, created_by_id, last_updated_by_id)
+    //     VALUES (
+    //         $1,
+    //         'New Project',
+    //         CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'Month DD, YYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
+    //         $1,
+    //         $1
+    //     )`,
+    //     [req.user.user_id]
+    // );
 });
 
 /*
     This endpoint is a default error handler
 */
-app.use(function (err, _req, res, _next) {
+app.use((err, _req, res, _next) => {
     return res.status(500).send({ type: err.name, message: err.message });
 });
 

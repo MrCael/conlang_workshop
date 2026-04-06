@@ -1,10 +1,14 @@
-import { pool } from "../database/db.js";
+import { withDBServiceUser } from "../database/db.js";
 
 export async function deleteExpiredRefreshTokens() {
     try {
-        const result = await pool.query("DELETE FROM cw_refresh_tokens WHERE expires_at <= NOW()");
+        const rowsDeleted = await withDBServiceUser(async (client) => {
+            const result = await client.query("DELETE FROM cw_refresh_tokens WHERE expires_at <= NOW();");
+            
+            return result.rowCount;
+        });
 
-        console.log(`[CRON] Deleted ${result.rowCount} expired refresh tokens`);
+        console.log(`[CRON] Deleted ${rowsDeleted} expired refresh tokens`);
     } catch (err) {
         console.error("[CRON] Failed to delete expired tokens:", err);
     }

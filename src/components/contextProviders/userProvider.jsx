@@ -23,7 +23,7 @@ export function UserProvider({ children }) {
         const response = await loginApi(username, password);
 
         if (response.status === 200) {
-            await getMe();
+            setUserSession({ user: response.data, loading: false });
         }
 
         return response;
@@ -33,7 +33,7 @@ export function UserProvider({ children }) {
         const response = await signupApi(username, email, password);
 
         if (response.status === 201) {
-            await getMe();
+            setUserSession({ user: response.data, loading: false });
         }
 
         return response;
