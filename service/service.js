@@ -148,7 +148,7 @@ apiRouter.post("/signup", async (req, res) => {
     try {
         const passwordHash = await hash(password, 10);
 
-        const user = await withDBAppUser(undefined, async (client) => {
+        const user = await withDBAppUser(null, async (client) => {
             const result = await client.query(
                 "INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, role;",
                 [username, email, passwordHash]
@@ -177,7 +177,7 @@ apiRouter.post("/login", async (req, res) => {
     const { username, password } = req.body;
 
     try {
-        const { accessToken, refreshToken, user } = await withDBAppUser(undefined, async (client) => {
+        const { accessToken, refreshToken, user } = await withDBAppUser(null, async (client) => {
             const result = await client.query(
                 "SELECT id, username, password_hash, role FROM cw_users WHERE username = $1;",
                 [username]
@@ -274,7 +274,7 @@ apiRouter.post("/logout", async (req, res) => {
     const tokenHash = hashToken(token);
 
     try {
-        await withDBAppUser(undefined, async (client) => {
+        await withDBAppUser(null, async (client) => {
             const result = await client.query(
                 "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 RETURNING *;",
                 [tokenHash]

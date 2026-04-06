@@ -28,7 +28,7 @@ export async function withDBAppUser(userId, callback) {
         await client.query("BEGIN");
 
         if (userId) await client.query(
-            "SELECT set_config('app.user_id', $1, true);",
+            "SELECT set_config('app.current_user_id', $1, true);",
             [userId]
         );
 
