@@ -1,0 +1,135 @@
+/* Default External Imports */
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+import crypto from "crypto";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+dotenv.config();
+
+/* Named External Imports */
+import { json, static as static_ } from "express";
+
+/*
+    This function applies all necessary middleware to a given app
+*/
+export function useMiddleware(app) {
+    /* This middleware enables JSON body parsing */
+    app.use(json());
+
+    /* This middleware automatically parses cookies sent from the browser */
+    app.use(cookieParser());
+
+    /* This middleware serves up front-end static content hosting */
+    app.use(static_("public"));
+
+    /* This middleware enables cors to allow frontend to send cookies with axios */
+    app.use(cors({
+        origin: "http://localhost:5173", // Frontend url with port
+        credentials: true // Allow cookies to be sent
+    }));
+}
+
+/*
+    This export function generates an access token and a refresh token
+*/
+export function generateTokens(user_id, user_role) {
+    const accessToken = jwt.sign(
+        { user_id: user_id, role: user_role },
+        process.env.JWT_ACCESS_SECRET,
+        { expiresIn: "15m" }
+    );
+
+    const refreshToken = jwt.sign(
+        { user_id: user_id },
+        process.env.JWT_REFRESH_SECRET,
+        { expiresIn: "7d" }
+    );
+
+    return { accessToken, refreshToken };
+}
+
+/*
+    This export function hashes and stores a refresh token in the database
+*/
+export async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
+    const refreshTokenHash = hashToken(refreshToken);
+
+    await client.query(
+        `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
+        VALUES ($1, $2, NOW() + INTERVAL '7 days');`,
+        [user_id, refreshTokenHash]
+    );
+}
+
+/*
+    This export function sends an access token and a refresh token to the browser
+*/
+export function setTokens(res, accessToken, refreshToken) {
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+}
+
+/*
+    This export function uses the access token in the browser to authenticate the user
+*/
+export function authenticateUser(req, res, next) {
+    const token = req.cookies.accessToken;
+
+    if (!token) return res.status(401).json({ error: "Unauthorized" });
+
+    try {
+        req.user = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+        next();
+    } catch {
+        return res.status(401).json({ error: "Invalid token" });
+    }
+}
+
+/*
+    This export function returns a hashed token for storage
+*/
+export function hashToken(token) {
+    return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+/*
+    This export function takes an update object and converts it into a string for a database query
+*/
+export function parseUpdates(updates, allowedColumns) {
+    /* Convert the update object into a list */
+    const updateList = Object.entries(updates);
+
+    /* Filter the list based on allowed columns */
+    const filteredList = updateList.filter(([key, _]) => allowedColumns.includes(key));
+
+    /* Create a string of the form "column1 = $1, column2 = $2, ..." with the columns from the filtered list */
+    const setString = filteredList.map(([key, _], index) => `${key} = $${index + 1}`).join(", ");
+
+    /* Extract values from the filtered list */
+    const values = filteredList.map(([_, value]) => value);
+
+    return { setString, values };
+}
+
+/*
+    This export function validates that a user has a specific role
+*/
+export function authorizeRole(role) {
+    return (req, res, next) => {
+        if (req.user.role !== role) return res.status(401).json({ error: "Forbidden" });
+
+        next();
+    };
+}

@@ -71,6 +71,8 @@ Function:
 
 ### cw_projects
 
+I NEED TO UPDATE THIS SECTION TO REFLECT CHANGES IN THE DATABASE
+
 #### Columns
 
 - id: ID of the project

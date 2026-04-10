@@ -1,15 +1,12 @@
 /* Default External Imports */
-import cookieParser from "cookie-parser";
 import express from "express";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
-import cors from "cors";
 
 dotenv.config();
 
 /* Named External Imports */
-import { json, static as static_, Router } from "express";
+import { Router } from "express";
 import { hash, compare } from "bcryptjs";
 
 /* Default Internal Imports */
@@ -17,6 +14,7 @@ import "./crons/crons.js";
 
 /* Named Internal Imports */
 import { withDBAppUser } from "./database/db.js";
+import * as utils from "./utils.js";
 
 const app = express();
 
@@ -24,131 +22,9 @@ const app = express();
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 
 /*
-    This function generates an access token and a refresh token
+    This function applies all necessary middleware to the express app
 */
-function generateTokens(user_id, user_role) {
-    const accessToken = jwt.sign(
-        { user_id: user_id, role: user_role },
-        process.env.JWT_ACCESS_SECRET,
-        { expiresIn: "15m" }
-    );
-
-    const refreshToken = jwt.sign(
-        { user_id: user_id },
-        process.env.JWT_REFRESH_SECRET,
-        { expiresIn: "7d" }
-    );
-
-    return { accessToken, refreshToken };
-}
-
-/*
-    This function hashes and stores a refresh token in the database
-*/
-async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
-    const refreshTokenHash = hashToken(refreshToken);
-
-    await client.query(
-        `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
-        VALUES ($1, $2, NOW() + INTERVAL '7 days');`,
-        [user_id, refreshTokenHash]
-    );
-}
-
-/*
-    This function sends an access token and a refresh token to the browser
-*/
-function setTokens(res, accessToken, refreshToken) {
-    res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 15 * 60 * 1000,
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-}
-
-/*
-    This function uses the access token in the browser to authenticate the user
-*/
-function authenticateUser(req, res, next) {
-    const token = req.cookies.accessToken;
-
-    if (!token) return res.status(401).json({ error: "Unauthorized" });
-
-    try {
-        req.user = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
-        next();
-    } catch {
-        return res.status(401).json({ error: "Invalid token" });
-    }
-}
-
-/*
-    This function returns a hashed token for storage
-*/
-function hashToken(token) {
-    return crypto.createHash("sha256").update(token).digest("hex");
-}
-
-/*
-    This function takes an update object and converts it into a string for a database query
-*/
-function parseUpdates(updates, allowedColumns) {
-    /* Convert the update object into a list */
-    const updateList = Object.entries(updates);
-
-    /* Filter the list based on allowed columns */
-    const filteredList = updateList.filter(([key, _]) => allowedColumns.includes(key));
-
-    /* Create a string of the form "column1 = $1, column2 = $2, ..." with the columns from the filtered list */
-    const setString = filteredList.map(([key, _], index) => `${key} = $${index + 1}`).join(", ");
-
-    /* Extract values from the filtered list */
-    const values = filteredList.map(([_, value]) => value);
-
-    return { setString, values };
-}
-
-/*
-    This function validates that a user has a specific role
-*/
-function authorizeRole(role) {
-    return (req, res, next) => {
-        if (req.user.role !== role) return res.status(401).json({ error: "Forbidden" });
-
-        next();
-    };
-}
-
-/*
-    This middleware enables JSON body parsing
-*/
-app.use(json());
-
-/*
-    This middleware automatically parses cookies sent from the browser
-*/
-app.use(cookieParser());
-
-/*
-    This middleware serves up front-end static content hosting
-*/
-app.use(static_("public"));
-
-/*
-    This middleware enables cors to allow frontend to send cookies with axios
-*/
-app.use(cors({
-    origin: "http://localhost:5173", // Frontend url with port
-    credentials: true // Allow cookies to be sent
-}));
+utils.useMiddleware(app);
 
 /*
     Create router for service endpoints
@@ -209,14 +85,14 @@ apiRouter.post("/login", async (req, res) => {
             /* Don't tell user that password was incorrect, just that something was */
             if (!valid) throw new Error("INVALID_CREDENTIALS");
 
-            const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+            const { accessToken, refreshToken } = utils.generateTokens(user.id, user.role);
 
-            await hashAndStoreRefreshToken(client, refreshToken, user.id);
+            await utils.hashAndStoreRefreshToken(client, refreshToken, user.id);
 
             return { accessToken, refreshToken, user: { id: user.id, username: user.username, role: user.role} };
         });
         
-        setTokens(res, accessToken, refreshToken);
+        utils.setTokens(res, accessToken, refreshToken);
 
         return res.status(200).json(user);
     } catch (err) {
@@ -243,7 +119,7 @@ apiRouter.post("/refresh", async (req, res) => {
         return res.status(401).json({ error: "Invalid token" });
     }
 
-    const tokenHash = hashToken(token);
+    const tokenHash = utils.hashToken(token);
 
     try {
         const { accessToken, refreshToken } = await withDBAppUser(payload.user_id, async (client) => {
@@ -259,14 +135,14 @@ apiRouter.post("/refresh", async (req, res) => {
                 [payload.user_id]
             );
 
-            const { accessToken, refreshToken } = generateTokens(payload.user_id, roleResult.rows[0].role, "user");
+            const { accessToken, refreshToken } = utils.generateTokens(payload.user_id, roleResult.rows[0].role, "user");
 
-            await hashAndStoreRefreshToken(client, refreshToken, payload.user_id);
+            await utils.hashAndStoreRefreshToken(client, refreshToken, payload.user_id);
 
             return { accessToken, refreshToken };
         });
 
-        setTokens(res, accessToken, refreshToken);
+        utils.setTokens(res, accessToken, refreshToken);
 
         return res.status(200).json({ message: "Refresh completed" });
     } catch (err) {
@@ -287,7 +163,7 @@ apiRouter.post("/logout", async (req, res) => {
     /* Not sure how I feel about this message */
     if (!token) return res.status(204).json({ message: "Not logged in to begin with "});
 
-    const tokenHash = hashToken(token);
+    const tokenHash = utils.hashToken(token);
 
     try {
         await withDBAppUser(null, async (client) => {
@@ -309,7 +185,7 @@ apiRouter.post("/logout", async (req, res) => {
 /*
     This endpoint is run each time the app component is mounted and it checks if the user is currently logged in
 */
-apiRouter.get("/me", authenticateUser, async (req, res) => {
+apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     const result = await withDBAppUser(req.user.user_id, async (client) => {
         const result = await client.query(
             "SELECT id, username, role FROM cw_users WHERE id = $1;",
@@ -329,7 +205,7 @@ apiRouter.get("/me", authenticateUser, async (req, res) => {
 /*
     This endpoint creates a project
 */
-apiRouter.post("/project/create", authenticateUser, async (req, res) => {
+apiRouter.post("/project/create", utils.authenticateUser, async (req, res) => {
     try {
         const result = await withDBAppUser(req.user.user_id, async (client) => {
             const result = await client.query(
@@ -359,7 +235,7 @@ apiRouter.post("/project/create", authenticateUser, async (req, res) => {
 /*
     This endpoint fetches project data from the database given a project id
 */
-apiRouter.get("/project/:project_id", authenticateUser, async (req, res) => {
+apiRouter.get("/project/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
     
@@ -391,11 +267,11 @@ apiRouter.get("/project/:project_id", authenticateUser, async (req, res) => {
 /*
     This endpoint updates a project in the database given a project object
 */
-apiRouter.put("/project/:project_id/update", authenticateUser, async (req, res) => {
+apiRouter.put("/project/:project_id/update", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
 
-    const { setString, values } = parseUpdates(req.body, ["title", "description"]);
+    const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
     const numValues = values.length;
 
     try {
