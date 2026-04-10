@@ -98,13 +98,30 @@ function hashToken(token) {
 }
 
 /*
+    This function takes an update object and converts it into a string for a database query
+*/
+function parseUpdates(updates, allowedColumns) {
+    /* Convert the update object into a list */
+    const updateList = Object.entries(updates);
+
+    /* Filter the list based on allowed columns */
+    const filteredList = updateList.filter(([key, _]) => allowedColumns.includes(key));
+
+    /* Create a string of the form "column1 = $1, column2 = $2, ..." with the columns from the filtered list */
+    const setString = filteredList.map(([key, _], index) => `${key} = $${index + 1}`).join(", ");
+
+    /* Extract values from the filtered list */
+    const values = filteredList.map(([_, value]) => value);
+
+    return { setString, values };
+}
+
+/*
     This function validates that a user has a specific role
 */
 function authorizeRole(role) {
     return (req, res, next) => {
-        if (req.user.role !== role) {
-            return res.status(401).json({ error: "Forbidden" });
-        }
+        if (req.user.role !== role) return res.status(401).json({ error: "Forbidden" });
 
         next();
     };
@@ -241,7 +258,6 @@ apiRouter.post("/refresh", async (req, res) => {
                 "SELECT role FROM cw_users WHERE id = $1;",
                 [payload.user_id]
             );
-            console.log(roleResult.rows);
 
             const { accessToken, refreshToken } = generateTokens(payload.user_id, roleResult.rows[0].role, "user");
 
@@ -313,18 +329,93 @@ apiRouter.get("/me", authenticateUser, async (req, res) => {
 /*
     This endpoint creates a project
 */
-apiRouter.post("/projects/create", authenticateUser, async (req, res) => {
-    // const result = await pool.query(
-    //     `INSERT INTO cw_projects (owner_id, title, description, created_by_id, last_updated_by_id)
-    //     VALUES (
-    //         $1,
-    //         'New Project',
-    //         CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'Month DD, YYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
-    //         $1,
-    //         $1
-    //     )`,
-    //     [req.user.user_id]
-    // );
+apiRouter.post("/project/create", authenticateUser, async (req, res) => {
+    try {
+        const result = await withDBAppUser(req.user.user_id, async (client) => {
+            const result = await client.query(
+                `INSERT INTO cw_projects (owner_id, title, description, created_by_id, last_updated_by_id)
+                VALUES (
+                    $1,
+                    'New Project',
+                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'Month DD, YYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
+                    $1,
+                    $1
+                )
+                RETURNING *;`,
+                [req.user.user_id]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(201).json(result);
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/*
+    This endpoint fetches project data from the database given a project id
+*/
+apiRouter.get("/project/:project_id", authenticateUser, async (req, res) => {
+    const { project_id } = req.params;
+    const user_id = req.user.user_id;
+    
+    try {
+        const project = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query(
+                `SELECT * FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
+                [project_id, user_id]
+            );
+
+            /*
+                Query table that holds project permissions.
+                User may have permission to access project even if they aren't the owner.
+            */
+
+            return result.rows[0];
+        });
+
+        if (!project) return res.status(404).json({ error: "Project not found" });
+
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/*
+    This endpoint updates a project in the database given a project object
+*/
+apiRouter.put("/project/:project_id/update", authenticateUser, async (req, res) => {
+    const { project_id } = req.params;
+    const user_id = req.user.user_id;
+
+    const { setString, values } = parseUpdates(req.body, ["title", "description"]);
+    const numValues = values.length;
+
+    try {
+        const project = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query( /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
+                `UPDATE cw_projects SET ${setString}, last_updated_by_id = $${numValues + 1} WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1} RETURNING *;`,
+                [...values, user_id, project_id]
+            );
+
+            return result.rows[0];
+        });
+
+        if (!project) return res.status(404).json({ error: "Project not found" });
+
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
 });
 
 /*

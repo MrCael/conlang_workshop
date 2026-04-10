@@ -13,11 +13,11 @@ import { cn, shortenText, setPositionToParentTop, stopPropagationOnCurrent } fro
 import { Icon as IconButton } from "../icon";
 import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
-export function Field({ title, parentRef, className = "" }) {
+export function Field({ title, text, setText, parentRef, className = "" }) {
     const [editing, setEditing] = useState(false);
-    const [description, setDescription] = useState("Created on Mar. 21, 2026 by Cael Erickson");
-    const [shownDesc, setShownDesc] = useState(shortenText(description, 128));
+    const [shortText, setShortText] = useState(shortenText(text, 128));
     const [fullShown, setFullShown] = useState(false);
+
     const ref = useRef();
 
     let component;
@@ -41,15 +41,15 @@ export function Field({ title, parentRef, className = "" }) {
         }
     }, [editing]);
 
-    // Updates the shown description state variable when the description is edited
+    // Updates the shown text state variable when the text is edited
     useEffect(() => {
-        setShownDesc(fullShown ? description : shortenText(description, 128));
-    }, [description]);
+        if (text !== null) setShortText(shortenText(text, 128));
+    }, [text]);
 
     if (editing) {
         function onBlur(e) {
             setEditing(false);
-            setDescription(e.target.value);
+            setText(e.target.value);
         };
 
         component = (
@@ -57,25 +57,15 @@ export function Field({ title, parentRef, className = "" }) {
                 ref={textRef}
                 spellCheck="false"
                 onBlur={onBlur}
-                defaultValue={description}
+                defaultValue={text}
                 className="self-start field-sizing-content rounded-4xl bg-slate-50 px-6 py-4 outline-none resize-none"
             />
         );
     } else {
-        function toggleDescriptionLength() {
-            if (fullShown) {
-                setShownDesc(shortenText(description, 128));
-            } else {
-                setShownDesc(description);
-            }
-
-            setFullShown(prev => !prev);
-        }
-
         component = (
             <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-200 px-6 py-4 min-w-full gap-2">
-                {shownDesc}
-                {description.length > 128 && <button onClick={toggleDescriptionLength} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
+                {fullShown ? text : shortText}
+                {text.length > 128 && <button onClick={() => setFullShown(!fullShown)} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
                     read {fullShown ? "less" : "more"}
                 </button>}
             </div>

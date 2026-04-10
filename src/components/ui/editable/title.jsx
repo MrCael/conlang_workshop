@@ -13,8 +13,7 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
 
-export function Title({ defaultTitle, className }) {
-    const [title, setTitle] = useState(defaultTitle);
+export function Title({ title, setTitle, className }) {
     const [editing, setEditing] = useState(false);
 
     // Blur element when click outside is detected

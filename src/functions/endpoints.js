@@ -45,3 +45,27 @@ export function getMe() {
     */
     return callEndpoint(api.get, "/me");
 }
+
+export function createProject() {
+    /*
+        If successful, returns the status and a new project object
+        If unsuccessful, returns the status and a message
+    */
+    return callEndpoint(api.post, "/project/create");
+}
+
+export function getProject(project_id) {
+    /*
+        If successful, returns the status and the a project object
+        If unsuccessful, returns the status and a message
+    */
+    return callEndpoint(api.get, `/project/${project_id}`);
+}
+
+export function updateProject(project_id, updates) {
+    /*
+        If successful, returns the status and the updated project object
+        If unsuccessful, returns the status and a message
+    */
+    return callEndpoint(api.put, `/project/${project_id}/update`, updates);
+}

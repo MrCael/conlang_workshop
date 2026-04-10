@@ -4,15 +4,24 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 /* External Components */
-import { Plus, EllipsisVertical } from "lucide-react";
+import { Plus } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
+import { createProject } from "../../functions/endpoints";
 
 export function Dashboard() {
     const navigate = useNavigate();
 
     setAllowScroll(true);
+
+    async function handleCreateProject() {
+        const result = await createProject();
+        const project_id = result.data.project.id;
+
+        if (result.status === 201) navigate(`/project/${project_id}`);
+        else console.log("Error creating project:", result.data.error);
+    }
 
     return (
         <div className="flex flex-col flex-1 gap-2">
@@ -53,7 +62,7 @@ export function Dashboard() {
                                 Create one now!
                             </p>
                         </div>
-                        <button onClick={() => navigate("/project")} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
+                        <button onClick={handleCreateProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
                             <Plus size={40} /> Create Project
                         </button>
                     </div>
