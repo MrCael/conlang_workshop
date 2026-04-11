@@ -51,7 +51,7 @@ export function createProject() {
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, "/project/create");
+    return callEndpoint(api.post, "/projects");
 }
 
 export function getProject(project_id) {
@@ -59,7 +59,7 @@ export function getProject(project_id) {
         If successful, returns the status and the a project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.get, `/project/${project_id}`);
+    return callEndpoint(api.get, `/projects/${project_id}`);
 }
 
 export function updateProject(project_id, updates) {
@@ -67,5 +67,13 @@ export function updateProject(project_id, updates) {
         If successful, returns the status and the updated project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.put, `/project/${project_id}/update`, updates);
+    return callEndpoint(api.patch, `/projects/${project_id}`, updates);
+}
+
+export function getProjects() {
+    /*
+        If successful, returns the status and a list of project objects
+        If unsuccessful, returns the status and a message
+    */
+   return callEndpoint(api.get, "/projects");
 }

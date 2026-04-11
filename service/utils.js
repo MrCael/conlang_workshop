@@ -1,14 +1,13 @@
-/* Default External Imports */
+/* External Functions */
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
 import crypto from "crypto";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
-dotenv.config();
-
-/* Named External Imports */
 import { json, static as static_ } from "express";
+
+/* Internal Constants */
+import { env } from "./config/env.js";
 
 /*
     This function applies all necessary middleware to a given app
@@ -36,13 +35,13 @@ export function useMiddleware(app) {
 export function generateTokens(user_id, user_role) {
     const accessToken = jwt.sign(
         { user_id: user_id, role: user_role },
-        process.env.JWT_ACCESS_SECRET,
+        env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" }
     );
 
     const refreshToken = jwt.sign(
         { user_id: user_id },
-        process.env.JWT_REFRESH_SECRET,
+        env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" }
     );
 
@@ -68,14 +67,14 @@ export async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
 export function setTokens(res, accessToken, refreshToken) {
     res.cookie("accessToken", accessToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: env.NODE_ENV === "production",
         sameSite: "strict",
         maxAge: 15 * 60 * 1000,
     });
 
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: env.NODE_ENV === "production",
         sameSite: "strict",
         maxAge: 7 * 24 * 60 * 60 * 1000,
     });
@@ -90,7 +89,7 @@ export function authenticateUser(req, res, next) {
     if (!token) return res.status(401).json({ error: "Unauthorized" });
 
     try {
-        req.user = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+        req.user = verifyToken(token, "access");
         next();
     } catch {
         return res.status(401).json({ error: "Invalid token" });
@@ -132,4 +131,22 @@ export function authorizeRole(role) {
 
         next();
     };
+}
+
+/*
+    This function verifies a token and returns the payload if the token is valid, otherwise it throws an error
+*/
+export function verifyToken(token, type) {
+    try {
+        return jwt.verify(token, env[type === "access" ? "JWT_ACCESS_SECRET" : "JWT_REFRESH_SECRET"]);
+    } catch {
+        throw new Error("Invalid token");
+    }
+}
+
+/*
+    This funcion returns the port number the service should listen on
+*/
+export function getPort() {
+    return env.PORT;
 }

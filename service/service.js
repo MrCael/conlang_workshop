@@ -1,15 +1,11 @@
-/* Default External Imports */
+/* External Functions */
 import express from "express";
-import dotenv from "dotenv";
-import jwt from "jsonwebtoken";
 
-dotenv.config();
-
-/* Named External Imports */
 import { Router } from "express";
 import { hash, compare } from "bcryptjs";
 
 /* Default Internal Imports */
+import "./config/env.js";
 import "./crons/crons.js";
 
 /* Named Internal Imports */
@@ -19,7 +15,7 @@ import * as utils from "./utils.js";
 const app = express();
 
 // The service port. In production the front-end code is statically hosted by the service on the same port.
-const port = process.argv.length > 2 ? process.argv[2] : 4000;
+const port = utils.getPort();
 
 /*
     This function applies all necessary middleware to the express app
@@ -114,7 +110,7 @@ apiRouter.post("/refresh", async (req, res) => {
     if (!token) return res.status(401).json({ error: "Unauthorized" });
 
     try {
-        payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+        payload = utils.verifyToken(token, "refresh");
     } catch {
         return res.status(401).json({ error: "Invalid token" });
     }
@@ -205,9 +201,9 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 /*
     This endpoint creates a project
 */
-apiRouter.post("/project/create", utils.authenticateUser, async (req, res) => {
+apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     try {
-        const result = await withDBAppUser(req.user.user_id, async (client) => {
+        const project = await withDBAppUser(req.user.user_id, async (client) => {
             const result = await client.query(
                 `INSERT INTO cw_projects (owner_id, title, description, created_by_id, last_updated_by_id)
                 VALUES (
@@ -224,7 +220,7 @@ apiRouter.post("/project/create", utils.authenticateUser, async (req, res) => {
             return result.rows[0];
         });
 
-        return res.status(201).json(result);
+        return res.status(201).json({ project });
     } catch (err) {
         console.log(err);
 
@@ -235,7 +231,7 @@ apiRouter.post("/project/create", utils.authenticateUser, async (req, res) => {
 /*
     This endpoint fetches project data from the database given a project id
 */
-apiRouter.get("/project/:project_id", utils.authenticateUser, async (req, res) => {
+apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
     
@@ -267,7 +263,7 @@ apiRouter.get("/project/:project_id", utils.authenticateUser, async (req, res) =
 /*
     This endpoint updates a project in the database given a project object
 */
-apiRouter.put("/project/:project_id/update", utils.authenticateUser, async (req, res) => {
+apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
 
@@ -287,6 +283,35 @@ apiRouter.put("/project/:project_id/update", utils.authenticateUser, async (req,
         if (!project) return res.status(404).json({ error: "Project not found" });
 
         return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/*
+    This endpoint gets all projects for the dashboard page
+*/
+apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
+    const user_id = req.user.user_id;
+
+    try {
+        const projects = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query(
+                `SELECT id, title, description, pinned, visibility FROM cw_projects WHERE type = 1 AND deleted = false AND owner_id = $1;`,
+                [user_id]
+            );
+
+            /*
+                Later I'll need to query all projects the user has access to.
+                I'll have to append this list with th projects the user owns and filter them somehow.
+            */
+
+            return result.rows;
+        });
+
+        return res.status(200).json({ projects });
     } catch (err) {
         console.log(err);
 

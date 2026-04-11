@@ -2,13 +2,14 @@ import React from "react";
 
 /* External Functions */
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 /* External Components */
 import { Plus } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { createProject } from "../../functions/endpoints";
+import { createProject, getProjects as getProjectsApi } from "../../functions/endpoints";
 
 export function Dashboard() {
     const navigate = useNavigate();
@@ -22,6 +23,14 @@ export function Dashboard() {
         if (result.status === 201) navigate(`/project/${project_id}`);
         else console.log("Error creating project:", result.data.error);
     }
+
+    useEffect(() => {
+        async function getProjects() {
+            const projects = await getProjectsApi();
+        }
+        
+        getProjects();
+    }, []);
 
     return (
         <div className="flex flex-col flex-1 gap-2">

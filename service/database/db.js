@@ -1,25 +1,14 @@
+/* External Imports */
 import pkg from "pg";
-import dotenv from "dotenv";
 
-dotenv.config();
+/* Internal Imports */
+import { env } from "../config/env.js";
 
 const { Pool } = pkg;
 
-const appPool = new Pool({
-    host: process.env.DB_HOST,
-    port: 5432,
-    user: process.env.DB_APP_USER,
-    password: process.env.DB_APP_PASSWORD,
-    database: process.env.DB_NAME
-});
-
-const servicePool = new Pool({
-    host: process.env.DB_HOST,
-    port: 5432,
-    user: process.env.DB_SERVICE_USER,
-    password: process.env.DB_SERVICE_PASSWORD,
-    database: process.env.DB_NAME
-});
+const appPool = new Pool({ connectionString: env.APP_USER_URL });
+const servicePool = new Pool({ connectionString: env.SERVICE_USER_URL });
+const devPool = new Pool({ connectionString: env.DEV_USER_URL }); /* For dev purposes only */
 
 export async function withDBAppUser(userId, callback) {
     const client = await appPool.connect();
