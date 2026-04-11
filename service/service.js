@@ -209,7 +209,7 @@ apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
                 VALUES (
                     $1,
                     'New Project',
-                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'Month DD, YYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
+                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'FMMonth FMDD, FMYYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
                     $1,
                     $1
                 )
@@ -299,7 +299,11 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     try {
         const projects = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
-                `SELECT id, title, description, pinned, visibility FROM cw_projects WHERE type = 1 AND deleted = false AND owner_id = $1;`,
+                `SELECT p.id, p.title, p.description, p.pinned, p.visibility, TO_CHAR(p.last_updated_at, 'Mon DD, YYYY') AS last_updated_at, u.username AS last_updated_by_username
+                FROM cw_projects p
+                LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
+                WHERE p.type = 1 AND p.deleted = false AND p.owner_id = $1
+                ORDER BY p.pinned DESC, p.last_updated_at ASC;`,
                 [user_id]
             );
 
