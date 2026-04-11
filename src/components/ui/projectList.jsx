@@ -1,7 +1,71 @@
 import React from "react";
 
-export function ProjectList() {
-    return (
-        <></>
-    );
+/* External Functions */
+import { useNavigate } from "react-router-dom";
+
+/* External Components */
+import { Plus, EllipsisVertical } from "lucide-react";
+
+/* Internal Components */
+import { ProgressBar } from "../ui/progressBar";
+import { Link as UILink } from "../ui/link";
+
+/* Internal Functions */
+import { shortenText } from "../../functions/utils";
+import { createProject } from "../../functions/endpoints";
+
+export function ProjectList({ projects, type }) {
+    if (!projects) {
+        const navigate = useNavigate();
+
+        async function handleCreateProject() {
+            const result = await createProject();
+    
+            if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
+            else console.log("Error creating project:", result.data.error);
+        }
+
+        return (
+            <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
+                <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
+                    <div className="flex flex-col gap-2">
+                        <p>
+                            You don't have any ecosystems yet.
+                        </p>
+                        <p>
+                            Create one now!
+                        </p>
+                    </div>
+                    <button onClick={handleCreateProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
+                        <Plus size={40} /> Create Project
+                    </button>
+                </div>
+            </div>
+        );
+    } else {
+        return (
+            <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
+                {projects.map((project) => (
+                    <div key={project.id} className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl">
+                        <div className="flex flex-row justify-between items-center">
+                            <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
+                                {project.title}
+                            </UILink>
+                            <EllipsisVertical size={22} />
+                        </div>
+                        <p>
+                            {shortenText(project.description, 100)}
+                        </p>
+                        <div className="w-[50%]">
+                            <ProgressBar progress={50} />
+                        </div>
+                        <p className="text-slate-500">
+                            {/* The 'by' section will only show if there are other collaborators */}
+                            {`Last edited on ${project.last_updated_at} by ${project.last_updated_by_username}`}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        );
+    }
 }

@@ -273,7 +273,7 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
     try {
         const project = await withDBAppUser(user_id, async (client) => {
             const result = await client.query( /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
-                `UPDATE cw_projects SET ${setString}, last_updated_by_id = $${numValues + 1} WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1} RETURNING *;`,
+                `UPDATE cw_projects SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1} WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1} RETURNING *;`,
                 [...values, user_id, project_id]
             );
 
@@ -303,7 +303,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
                 FROM cw_projects p
                 LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
                 WHERE p.type = 1 AND p.deleted = false AND p.owner_id = $1
-                ORDER BY p.pinned DESC, p.last_updated_at ASC;`,
+                ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
                 [user_id]
             );
 
@@ -312,7 +312,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
                 I'll have to append this list with th projects the user owns and filter them somehow.
             */
 
-            return result.rows;
+            return result.rowCount > 0 ? result.rows : null;
         });
 
         return res.status(200).json({ projects });

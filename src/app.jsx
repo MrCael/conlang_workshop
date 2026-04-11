@@ -62,7 +62,7 @@ function AppContent() {
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/dashboard" element={<Dashboard />} />
-                                    <Route path="/project/:project_id" element={<Project />} />
+                                    <Route path="/projects/:project_id" element={<Project />} />
                                     <Route path="/languages" element={<Languages />} /> {/* This page may not be staying */}
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
