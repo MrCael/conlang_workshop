@@ -15,7 +15,7 @@ import { Field as EditableField } from "../ui/editable/field";
 import { setPositionToParentTop } from "../../functions/utils";
 import { getProject as getProjectApi, updateProject } from "../../functions/endpoints";
 
-export function Project() {
+export function ViewProject() {
     const [project, setProject] = useImmer(null);
     const { project_id } = useParams();
 
