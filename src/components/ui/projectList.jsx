@@ -4,15 +4,42 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 /* External Components */
-import { Plus, EllipsisVertical } from "lucide-react";
+import { Plus } from "lucide-react";
 
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
 import { Link as UILink } from "../ui/link";
+import { OptionsPopover } from "./options";
 
 /* Internal Functions */
 import { shortenText } from "../../functions/utils";
 import { createProject } from "../../functions/endpoints";
+
+function ProjectListItem({ project }) {
+    let lastEditedByString = `Last edited on ${project.last_updated_at}`;
+
+    if (project.collaborators) lastEditedByString += ` by ${project.last_updated_by_username}`;
+
+    return (
+        <div key={project.id} className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl">
+            <div className="flex flex-row justify-between items-center">
+                <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
+                    {project.title}
+                </UILink>
+                <OptionsPopover iconSize={22} position="top_right_top_left" borderColor="slate" />
+            </div>
+            <p>
+                {shortenText(project.description, 100)}
+            </p>
+            <div className="w-[50%]">
+                <ProgressBar progress={50} />
+            </div>
+            <p className="text-slate-500">
+                {lastEditedByString}
+            </p>
+        </div>
+    );
+}
 
 export function ProjectList({ projects, type }) {
     if (!projects) {
@@ -22,7 +49,7 @@ export function ProjectList({ projects, type }) {
             const result = await createProject();
     
             if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
-            else console.log("Error creating project:", result.data.error);
+            else console.log("Error creating ecosystem:", result.data.error);
         }
 
         return (
@@ -37,7 +64,7 @@ export function ProjectList({ projects, type }) {
                         </p>
                     </div>
                     <button onClick={handleCreateProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
-                        <Plus size={40} /> Create Project
+                        <Plus size={40} /> Create Ecosystem
                     </button>
                 </div>
             </div>
@@ -46,24 +73,7 @@ export function ProjectList({ projects, type }) {
         return (
             <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
                 {projects.map((project) => (
-                    <div key={project.id} className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl">
-                        <div className="flex flex-row justify-between items-center">
-                            <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
-                                {project.title}
-                            </UILink>
-                            <EllipsisVertical size={22} />
-                        </div>
-                        <p>
-                            {shortenText(project.description, 100)}
-                        </p>
-                        <div className="w-[50%]">
-                            <ProgressBar progress={50} />
-                        </div>
-                        <p className="text-slate-500">
-                            {/* The 'by' section will only show if there are other collaborators */}
-                            {`Last edited on ${project.last_updated_at} by ${project.last_updated_by_username}`}
-                        </p>
-                    </div>
+                    <ProjectListItem key={project.id} project={project} />
                 ))}
             </div>
         );

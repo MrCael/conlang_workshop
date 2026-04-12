@@ -15,7 +15,7 @@ import { setAllowScroll } from "../../functions/utils";
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
 import { Popover } from "../ui/popover";
-import { Options } from "../ui/options";
+// import { Options } from "../ui/options";
 
 function LanguageListItem({ language, ...props }) {
     const [optionsShown, setOptionsShown] = useState(false);
@@ -27,7 +27,7 @@ function LanguageListItem({ language, ...props }) {
         size: 20,
         popoverShown: optionsShown,
         setPopoverShown: setOptionsShown,
-        content: <Options />
+        // content: <Options />
     };
 
     return (

@@ -231,7 +231,7 @@ export const languages = [
     This constant holds all option links for options popovers
 */
 export const options = [
-    "View",
+    "Open",
     "Duplicate",
     "Share",
     "Delete"
