@@ -188,6 +188,8 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     const { type_id, parent_id } = req.body;
 
+    /* REFACTOR THIS TO MATCH THE GET ALL ENDPOINT */
+
     try {
         const project = await withDBAppUser(req.user.user_id, async (client) => {
             const result = await client.query(
@@ -279,8 +281,18 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
 });
 
 /* This endpoint gets all projects for the dashboard page */
-apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
+apiRouter.get("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
+    const { parent_id = null } = req.params;
+    const { type_id } = req.query;
     const user_id = req.user.user_id;
+
+    let params = [type_id, user_id];
+    let parent_condition = "p.parent_id IS NULL";
+
+    if (parent_id) {
+        params.push(parent_id);
+        parent_condition = `p.parent_id = $${params.length}`;
+    }
 
     try {
         const projects = await withDBAppUser(user_id, async (client) => {
@@ -288,9 +300,9 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
                 `SELECT p.id, p.title, p.description, p.pinned, p.visibility, TO_CHAR(p.last_updated_at, 'Mon DD, YYYY') AS last_updated_at, u.username AS last_updated_by_username
                 FROM cw_projects p
                 LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-                WHERE p.type = 1 AND p.deleted = false AND p.owner_id = $1
+                WHERE p.type = $1 AND ${parent_condition} AND p.deleted = false AND p.owner_id = $2
                 ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
-                [user_id]
+                params
             );
 
             /*
@@ -336,10 +348,6 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
         return res.status(500).json({ error: "Server error" });
     }
 });
-
-// apiRouter.get("/projects/:project_id/families", utils.authenticateUser, async (req, res) => {
-//     console.log("Fetching families");
-// });
 
 /* This endpoint is a default error handler */
 app.use((err, _req, res, _next) => {

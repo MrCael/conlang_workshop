@@ -250,3 +250,28 @@ export function setPositionToParentTop(parentRef, childRef) {
 export function stopPropagationOnCurrent(e) {
     if (e.target === e.currentTarget) e.stopPropagation();
 }
+
+/* This function takes in a project type as a string and returns the corresponding type id from the database */
+export function parseProjectType(type) {
+    if (type === "ecosystem") return 1;
+    else if (type === "family") return 2;
+    else if (type === "language") return 3;
+    else if (type === "dialect") return 4;
+    else return null;
+}
+
+/*
+    This function calls and endpoint with a specified method and body content.
+    In the case of a get method, the body param is a default object with an empty params attribute.
+
+    If the request succeedes, it returns the response.
+    If the reqeust doesn't succeed, it catches the error and returns the response attached to the error (this is necessary because I'm using axios).
+*/
+export async function callEndpoint(method, endpoint, body = { params: {} }) {
+    try {
+        const response = await method(endpoint, body);
+        return response;
+    } catch (err) {
+        return err.response;
+    }
+}

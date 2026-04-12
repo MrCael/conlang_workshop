@@ -9,9 +9,7 @@ import { json, static as static_ } from "express";
 /* Internal Constants */
 import { env } from "./config/env.js";
 
-/*
-    This function applies all necessary middleware to a given app
-*/
+/* This function applies all necessary middleware to a given app */
 export function useMiddleware(app) {
     /* This middleware enables JSON body parsing */
     app.use(json());
@@ -29,9 +27,7 @@ export function useMiddleware(app) {
     }));
 }
 
-/*
-    This export function generates an access token and a refresh token
-*/
+/* This export function generates an access token and a refresh token */
 export function generateTokens(user_id, user_role) {
     const accessToken = jwt.sign(
         { user_id: user_id, role: user_role },
@@ -48,9 +44,7 @@ export function generateTokens(user_id, user_role) {
     return { accessToken, refreshToken };
 }
 
-/*
-    This export function hashes and stores a refresh token in the database
-*/
+/* This export function hashes and stores a refresh token in the database */
 export async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
     const refreshTokenHash = hashToken(refreshToken);
 
@@ -61,9 +55,7 @@ export async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
     );
 }
 
-/*
-    This export function sends an access token and a refresh token to the browser
-*/
+/* This export function sends an access token and a refresh token to the browser */
 export function setTokens(res, accessToken, refreshToken) {
     res.cookie("accessToken", accessToken, {
         httpOnly: true,
@@ -80,9 +72,7 @@ export function setTokens(res, accessToken, refreshToken) {
     });
 }
 
-/*
-    This export function uses the access token in the browser to authenticate the user
-*/
+/* This export function uses the access token in the browser to authenticate the user */
 export function authenticateUser(req, res, next) {
     const token = req.cookies.accessToken;
 
@@ -96,16 +86,12 @@ export function authenticateUser(req, res, next) {
     }
 }
 
-/*
-    This export function returns a hashed token for storage
-*/
+/* This export function returns a hashed token for storage */
 export function hashToken(token) {
     return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-/*
-    This export function takes an update object and converts it into a string for a database query
-*/
+/* This export function takes an update object and converts it into a string for a database query */
 export function parseUpdates(updates, allowedColumns) {
     /* Convert the update object into a list */
     const updateList = Object.entries(updates);
@@ -122,9 +108,7 @@ export function parseUpdates(updates, allowedColumns) {
     return { setString, values };
 }
 
-/*
-    This export function validates that a user has a specific role
-*/
+/* This export function validates that a user has a specific role */
 export function authorizeRole(role) {
     return (req, res, next) => {
         if (req.user.role !== role) return res.status(401).json({ error: "Forbidden" });
@@ -133,9 +117,7 @@ export function authorizeRole(role) {
     };
 }
 
-/*
-    This function verifies a token and returns the payload if the token is valid, otherwise it throws an error
-*/
+/* This function verifies a token and returns the payload if the token is valid, otherwise it throws an error */
 export function verifyToken(token, type) {
     try {
         return jwt.verify(token, env[type === "access" ? "JWT_ACCESS_SECRET" : "JWT_REFRESH_SECRET"]);
@@ -144,9 +126,7 @@ export function verifyToken(token, type) {
     }
 }
 
-/*
-    This funcion returns the port number the service should listen on
-*/
+/* This funcion returns the port number the service should listen on */
 export function getPort() {
     return env.PORT;
 }

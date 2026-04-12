@@ -1,20 +1,7 @@
 import api from "../axios";
 
-/*
-    This function calls and endpoint with a specified method and body content.
-    In the case of a get method, the body param is a default object with an empty params attribute.
-
-    If the request succeedes, it returns the response.
-    If the reqeust doesn't succeed, it catches the error and returns the response attached to the error (this is necessary because I'm using axios).
-*/
-async function callEndpoint(method, endpoint, body = { params: {} }) {
-    try {
-        const response = await method(endpoint, body);
-        return response;
-    } catch (err) {
-        return err.response;
-    }
-}
+/* Internal Functions */
+import { parseProjectType, callEndpoint } from "./utils";
 
 export function login(username, password) {
     /*  Returns the status and a message */
@@ -43,13 +30,9 @@ export function getMe() {
 }
 
 export function createProjectOfType(type, parent_id = null) {
-    let type_id;
+    const type_id = parseProjectType(type);
 
-    if (type === "ecosystem") type_id = 1;
-    else if (type === "family") type_id = 2;
-    else if (type === "language") type_id = 3;
-    else if (type === "dialect") type_id = 4;
-    else return { status: 400, data: { message: "Invalid project type" } };
+    if (!type_id) return { status: 400, data: { error: "Invalid project type" } };
 
     /*
         If successful, returns the status and a new project object
@@ -74,23 +57,19 @@ export function updateProject(project_id, updates) {
     return callEndpoint(api.patch, `/projects/${project_id}`, updates);
 }
 
-export function getProjects() {
+export function getProjectsOfType(type, parent_id = null) {
+    const type_id = parseProjectType(type);
+
+    if (!type_id) return { status: 400, data: { error: "Invalid project type" } };
+
     /*
         If successful, returns the status and a list of project objects
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.get, "/projects");
+   return callEndpoint(api.get, `/projects${parent_id ? `/${parent_id}` : ""}?type_id=${type_id}`);
 }
 
 export function deleteProject(project_id) {
     /* Returns the status and a message */
    return callEndpoint(api.delete, `/projects/${project_id}`);
-}
-
-export function getFamilies(project_id) {
-    /*
-        If successful, returns the status and a list of family objects
-        If unsuccessful, returns the status and a message
-    */
-   return callEndpoint(api.get, `/projects/${project_id}/families`);
 }

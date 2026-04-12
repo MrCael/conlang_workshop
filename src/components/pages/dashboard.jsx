@@ -14,7 +14,7 @@ import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjects as getProjectsApi, createProjectOfType } from "../../functions/endpoints";
+import { getProjectsOfType, createProjectOfType } from "../../functions/endpoints";
 
 export function Dashboard() {
     const navigate = useNavigate();
@@ -23,8 +23,8 @@ export function Dashboard() {
 
     setAllowScroll(true);
 
-    const getProjects = useCallback(async () => {
-        const projects = await getProjectsApi();
+    const getEcosystems = useCallback(async () => {
+        const projects = await getProjectsOfType("ecosystem");
 
         if (projects.status === 200) setProjects(projects.data.projects);
         else console.log("Error fetching projects:", projects.data.error);
@@ -38,7 +38,7 @@ export function Dashboard() {
     }, []);
 
     useEffect(() => {
-        getProjects();
+        getEcosystems();
     }, []);
 
     return (
@@ -68,7 +68,7 @@ export function Dashboard() {
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type="ecosystem" reload={getProjects} createProject={createEcosystem} />
+                <ProjectList projects={projects} type="ecosystem" reload={getEcosystems} createProject={createEcosystem} />
             </div>
         </div>
     );
