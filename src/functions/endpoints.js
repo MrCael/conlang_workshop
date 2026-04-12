@@ -42,20 +42,20 @@ export function getMe() {
     return callEndpoint(api.get, "/me");
 }
 
-export function createProjectOfType(type) {
-    let endpoint;
+export function createProjectOfType(type, parent_id = null) {
+    let type_id;
 
-    if (type === "ecosystem") endpoint = "/ecosystems";
-    else if (type === "family") endpoint = "/families";
-    else if (type === "language") endpoint = "/languages";
-    else if (type === "dialect") endpoint = "/dialects";
+    if (type === "ecosystem") type_id = 1;
+    else if (type === "family") type_id = 2;
+    else if (type === "language") type_id = 3;
+    else if (type === "dialect") type_id = 4;
     else return { status: 400, data: { message: "Invalid project type" } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, endpoint);
+    return callEndpoint(api.post, "/projects", { type_id, parent_id });
 }
 
 export function getProject(project_id) {

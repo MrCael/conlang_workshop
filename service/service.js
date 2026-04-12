@@ -184,8 +184,37 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     }
 });
 
-/* This endpoint creates a project of a given type and returns the project object if successful */
-apiRouter.post("/ecosystems", utils.authenticateUser, utils.createProjectOfType("ecosystem"));
+/* This endpoint creates a new project of a given type and returns the project object if successful */
+apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
+    const { type_id, parent_id } = req.body;
+
+    try {
+        const project = await withDBAppUser(req.user.user_id, async (client) => {
+            const result = await client.query(
+                `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, created_by_id, last_updated_by_id)
+                VALUES (
+                    $1,
+                    $2,
+                    $3,
+                    'New Project',
+                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'FMMonth FMDD, FMYYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
+                    $1,
+                    $1
+                )
+                RETURNING *;`,
+                [req.user.user_id, type_id, parent_id]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(201).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
 
 /* This endpoint fetches project data from the database given a project id */
 apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) => {
