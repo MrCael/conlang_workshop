@@ -45,6 +45,8 @@ export function ViewProject() {
         else console.log("Error fetching project:", result.data.error);
     }, []);
 
+    const getFamilies = useCallback(async () => {}, []);
+
     useEffect(() => {
         getProject();
     }, []);

@@ -9,6 +9,9 @@ import { json, static as static_ } from "express";
 /* Internal Constants */
 import { env } from "./config/env.js";
 
+/* Internal Functions */
+import { withDBAppUser } from "./database/db.js";
+
 /*
     This function applies all necessary middleware to a given app
 */
@@ -149,4 +152,45 @@ export function verifyToken(token, type) {
 */
 export function getPort() {
     return env.PORT;
+}
+
+/*
+    This function creates a project of a given type
+*/
+export function createProjectOfType(type) {
+    return async (req, res) => {
+        let type_id;
+
+        if (type === "ecosystem") type_id = 1;
+        else if (type === "family") type_id = 2;
+        else if (type === "language") type_id = 3;
+        else if (type === "dialect") type_id = 4;
+        else return res.status(400).json({ error: "Invalid project type" });
+
+        try {
+            const project = await withDBAppUser(req.user.user_id, async (client) => {
+                const result = await client.query(
+                    `INSERT INTO cw_projects (owner_id, type, title, description, created_by_id, last_updated_by_id)
+                    VALUES (
+                        $1,
+                        $2,
+                        'New Project',
+                        CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'FMMonth FMDD, FMYYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
+                        $1,
+                        $1
+                    )
+                    RETURNING *;`,
+                    [req.user.user_id, type_id]
+                );
+
+                return result.rows[0];
+            });
+
+            return res.status(201).json({ project });
+        } catch (err) {
+            console.log(err);
+
+            return res.status(500).json({ error: "Server error" });
+        }
+    };
 }

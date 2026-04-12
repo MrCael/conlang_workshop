@@ -17,20 +17,14 @@ const app = express();
 // The service port. In production the front-end code is statically hosted by the service on the same port.
 const port = utils.getPort();
 
-/*
-    This function applies all necessary middleware to the express app
-*/
+/* This function applies all necessary middleware to the express app */
 utils.useMiddleware(app);
 
-/*
-    Create router for service endpoints
-*/
+/* Create router for service endpoints */
 var apiRouter = Router();
 app.use(`/api`, apiRouter);
 
-/*
-    This endpoint creates a user upon signup and returns the correct error if one is thrown
-*/
+/* This endpoint creates a user upon signup and returns the correct error if one is thrown */
 apiRouter.post("/signup", async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -59,9 +53,7 @@ apiRouter.post("/signup", async (req, res) => {
     }
 });
 
-/*
-    This endpoint logs in an existing user and returns an error if given credentials are incorrect
-*/
+/* This endpoint logs in an existing user and returns an error if given credentials are incorrect */
 apiRouter.post("/login", async (req, res) => {
     const { username, password } = req.body;
 
@@ -100,9 +92,7 @@ apiRouter.post("/login", async (req, res) => {
     }
 });
 
-/*
-    This endpoint refreshes the refresh token and generates a new access token
-*/
+/* This endpoint refreshes the refresh token and generates a new access token */
 apiRouter.post("/refresh", async (req, res) => {
     const token = req.cookies.refreshToken;
     let payload;
@@ -150,9 +140,7 @@ apiRouter.post("/refresh", async (req, res) => {
     }
 });
 
-/*
-    This endpoint deletes the refresh token from the database and removes access and refresh tokens from browser cookies
-*/
+/* This endpoint deletes the refresh token from the database and removes access and refresh tokens from browser cookies */
 apiRouter.post("/logout", async (req, res) => {
     const token = req.cookies.refreshToken;
 
@@ -178,9 +166,7 @@ apiRouter.post("/logout", async (req, res) => {
     return res.status(200).json({ message: "Logged out" });
 });
 
-/*
-    This endpoint is run each time the app component is mounted and it checks if the user is currently logged in
-*/
+/* This endpoint is run each time the app component is mounted and it checks if the user is currently logged in */
 apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     const result = await withDBAppUser(req.user.user_id, async (client) => {
         const result = await client.query(
@@ -198,39 +184,10 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     }
 });
 
-/*
-    This endpoint creates a project
-*/
-apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
-    try {
-        const project = await withDBAppUser(req.user.user_id, async (client) => {
-            const result = await client.query(
-                `INSERT INTO cw_projects (owner_id, title, description, created_by_id, last_updated_by_id)
-                VALUES (
-                    $1,
-                    'New Project',
-                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'FMMonth FMDD, FMYYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
-                    $1,
-                    $1
-                )
-                RETURNING *;`,
-                [req.user.user_id]
-            );
+/* This endpoint creates a project of a given type and returns the project object if successful */
+apiRouter.post("/ecosystems", utils.authenticateUser, utils.createProjectOfType("ecosystem"));
 
-            return result.rows[0];
-        });
-
-        return res.status(201).json({ project });
-    } catch (err) {
-        console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
-/*
-    This endpoint fetches project data from the database given a project id
-*/
+/* This endpoint fetches project data from the database given a project id */
 apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
@@ -260,9 +217,7 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
     }
 });
 
-/*
-    This endpoint updates a project in the database given a project object
-*/
+/* This endpoint updates a project in the database given a project object */
 apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
@@ -272,7 +227,8 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
 
     try {
         const project = await withDBAppUser(user_id, async (client) => {
-            const result = await client.query( /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
+            /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
+            const result = await client.query(
                 `UPDATE cw_projects
                 SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
                 WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1}
@@ -293,9 +249,7 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
     }
 });
 
-/*
-    This endpoint gets all projects for the dashboard page
-*/
+/* This endpoint gets all projects for the dashboard page */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const user_id = req.user.user_id;
 
@@ -326,6 +280,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     }
 });
 
+/* This endpoint deletes a project given a project id */
 apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
@@ -353,23 +308,21 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
     }
 });
 
-/*
-    This endpoint is a default error handler
-*/
+// apiRouter.get("/projects/:project_id/families", utils.authenticateUser, async (req, res) => {
+//     console.log("Fetching families");
+// });
+
+/* This endpoint is a default error handler */
 app.use((err, _req, res, _next) => {
     return res.status(500).send({ type: err.name, message: err.message });
 });
 
-/*
-    This endpoint returns the application's default page if the path is unknown
-*/
+/* This endpoint returns the application's default page if the path is unknown */
 app.use((_req, res) => {
     res.sendFile("index.html", { root: "public" });
 });
 
-/*
-    This endpoint listens for api calls
-*/
+/* This endpoint listens for api calls */
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
 });
