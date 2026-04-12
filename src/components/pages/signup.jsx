@@ -62,7 +62,7 @@ export function Signup() {
         }
     ];
 
-    const formValidation = useCallback(async () => {
+    const formValidation = async () => {
         var valid = true;
         var invalidInputs = [];
         
@@ -139,7 +139,7 @@ export function Signup() {
         if (!valid && invalidInputs.length > 0) {
             invalidInputs[0].current.focus();
         }
-    }, []);
+    };
 
     setAllowScroll(false);
 

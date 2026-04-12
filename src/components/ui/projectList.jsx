@@ -14,7 +14,7 @@ import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
 import { shortenText } from "../../functions/utils";
-import { createProject, deleteProject } from "../../functions/endpoints";
+import { deleteProject } from "../../functions/endpoints";
 
 function ProjectListItem({ project, reload, ...props }) {
     const navigate = useNavigate();
@@ -57,17 +57,8 @@ function ProjectListItem({ project, reload, ...props }) {
     );
 }
 
-export function ProjectList({ projects, type, reload }) {
+export function ProjectList({ projects, type, reload, createProject }) {
     if (!projects) {
-        const navigate = useNavigate();
-
-        const handleCreateProject = async () => {
-            const result = await createProject();
-    
-            if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
-            else console.log("Error creating ecosystem:", result.data.error);
-        };
-
         return (
             <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
                 <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
@@ -79,7 +70,7 @@ export function ProjectList({ projects, type, reload }) {
                             Create one now!
                         </p>
                     </div>
-                    <button onClick={handleCreateProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
+                    <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
                         <Plus size={40} /> Create Ecosystem
                     </button>
                 </div>

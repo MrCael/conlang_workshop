@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
 /* External Components */
 import { Plus, ArrowRight } from "lucide-react";
@@ -13,9 +14,11 @@ import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjects as getProjectsApi } from "../../functions/endpoints";
+import { getProjects as getProjectsApi, createProject as createProjectApi } from "../../functions/endpoints";
 
 export function Dashboard() {
+    const navigate = useNavigate();
+    
     const [projects, setProjects] = useState(null);
 
     setAllowScroll(true);
@@ -25,6 +28,13 @@ export function Dashboard() {
 
         if (projects.status === 200) setProjects(projects.data.projects);
         else console.log("Error fetching projects:", projects.data.error);
+    }, []);
+
+    const createProject = useCallback(async () => {
+        const result = await createProjectApi();
+
+        if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
+        else console.log("Error creating ecosystem:", result.data.error);
     }, []);
 
     useEffect(() => {
@@ -54,11 +64,11 @@ export function Dashboard() {
                     <h1 className="font-bold text-4xl pl-4">
                         Your Ecosystems
                     </h1>
-                    {projects && <button className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
+                    {projects && <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type="ecosystem" reload={getProjects} />
+                <ProjectList projects={projects} type="ecosystem" reload={getProjects} createProject={createProject} />
             </div>
         </div>
     );

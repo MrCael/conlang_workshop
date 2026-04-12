@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 /* Internal Functions */
@@ -26,7 +26,7 @@ export function Login() {
 
     const [error, setError] = useState(null);
 
-    const formValidation = useCallback(async () => {
+    const formValidation = async () => {
         let valid = true;
         let invalidInputs = [];
         
@@ -59,7 +59,7 @@ export function Login() {
         if (!valid && invalidInputs.length > 0) {
             invalidInputs[0].current.focus();
         }
-    }, []);
+    };
 
     setAllowScroll(false);
 
