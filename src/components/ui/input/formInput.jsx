@@ -20,7 +20,7 @@ export const Input = forwardRef(function Input({ type = "text", title, placehold
         
         Otherwise it displays nothing.
      */
-    function ShowHideIcon() {
+    const ShowHideIcon = useCallback(() => {
         if (type !== "password") return null;
 
         return (
@@ -30,7 +30,7 @@ export const Input = forwardRef(function Input({ type = "text", title, placehold
                 onMouseDown={(e) => e.preventDefault()}
             />
         );
-    }
+    }, [type, functionalType]);
 
     return (
         <div className="flex flex-col gap-2">

@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 /* External Components */
 import { Plus, ArrowRight } from "lucide-react";
@@ -12,22 +12,22 @@ import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
-import { setAllowScroll, shortenText } from "../../functions/utils";
-import { createProject, getProjects as getProjectsApi } from "../../functions/endpoints";
+import { setAllowScroll } from "../../functions/utils";
+import { getProjects as getProjectsApi } from "../../functions/endpoints";
 
 export function Dashboard() {
     const [projects, setProjects] = useState(null);
 
     setAllowScroll(true);
 
-    useEffect(() => {
-        async function getProjects() {
-            const projects = await getProjectsApi();
+    const getProjects = useCallback(async () => {
+        const projects = await getProjectsApi();
 
-            if (projects.status === 200) setProjects(projects.data.projects);
-            else console.log("Error fetching projects:", projects.data.error);
-        }
-        
+        if (projects.status === 200) setProjects(projects.data.projects);
+        else console.log("Error fetching projects:", projects.data.error);
+    }, []);
+
+    useEffect(() => {
         getProjects();
     }, []);
 
@@ -58,7 +58,7 @@ export function Dashboard() {
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type="ecosystem" />
+                <ProjectList projects={projects} type="ecosystem" reload={getProjects} />
             </div>
         </div>
     );

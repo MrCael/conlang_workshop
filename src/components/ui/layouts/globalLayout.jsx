@@ -14,9 +14,7 @@ import { Sidebar } from "../sidebars/sidebar";
 function GlobalSidebar() {
     const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();
 
-    return (
-        <Sidebar getSidebarItems={getGlobalSidebarItems} isCollapsed={isGlobalSidebarCollapsed} setIsCollapsed={setIsGlobalSidebarCollapsed} />
-    );
+    return <Sidebar getSidebarItems={getGlobalSidebarItems} isCollapsed={isGlobalSidebarCollapsed} setIsCollapsed={setIsGlobalSidebarCollapsed} />;
 }
 
 export function GlobalLayout() {

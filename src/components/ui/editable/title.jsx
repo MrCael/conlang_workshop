@@ -35,7 +35,7 @@ export function Title({ title, setTitle, className }) {
         const onBlur = (e) => {
             setEditing(false);
             setTitle(e.target.value);
-        }
+        };
 
         return (
             <input ref={ref} type="text" defaultValue={title} onBlur={onBlur} className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)} />

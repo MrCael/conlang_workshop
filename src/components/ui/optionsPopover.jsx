@@ -6,23 +6,29 @@ import { useState } from "react";
 /* External Components */
 import { EllipsisVertical } from "lucide-react";
 
-/* Internal Constants */
-import { options } from "../../functions/utils";
-
 /* Internal Components */
-import { Popover } from "../ui/popover";
+import { Popover } from "./popover";
 
-function Options() {
+function Options({ actions }) {
+    const options = [
+        { label: "Open", onClick: actions.onOpen },
+        { label: "Duplicate", onClick: actions.onDuplicate },
+        { label: "Share", onClick: actions.onShare },
+        { label: "Delete", onClick: actions.onDelete }
+    ];
+
     return (
         <div className="flex flex-col gap-1">
             {options.map((option, index) => (
-                <button key={index} className="w-fit h-fit hover:text-violet-400 focus:text-violet-400 cursor-pointer outline-none">{option}</button>
+                <button key={index} onClick={option.onClick} className="w-fit h-fit hover:text-violet-400 focus:text-violet-400 cursor-pointer outline-none">
+                    {option.label}
+                </button>
             ))}
         </div>
     );
 }
 
-export function OptionsPopover({ iconSize, position, borderColor }) {
+export function OptionsPopover({ iconSize, position, borderColor, actions }) {
     const [optionsShown, setOptionsShown] = useState(false);
 
     const popoverData = {
@@ -31,7 +37,7 @@ export function OptionsPopover({ iconSize, position, borderColor }) {
         size: iconSize,
         popoverShown: optionsShown,
         setPopoverShown: setOptionsShown,
-        content: <Options />
+        content: <Options actions={actions} />
     };
 
     return <Popover data={popoverData} position={position} borderColor={borderColor} />;

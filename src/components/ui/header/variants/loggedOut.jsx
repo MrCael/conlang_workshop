@@ -6,19 +6,19 @@ import { Link } from "react-router-dom";
 /* Internal Components */
 import { Button } from "../../button";
 
+const centerButtons = [
+    { name: "Tools", href: "/tools" },
+    { name: "Examples", href: "/examples" },
+    { name: "Docs", href: "/docs" },
+    { name: "About", href: "/about" }
+];
+
+const rightButtons = [
+    { name: "Log In", href: "/login", variant: "outline" },
+    { name: "Sign Up", href: "/signup", variant: "solid" }
+];
+
 export function LoggedOutNav() {
-    const centerButtons = [
-        { name: "Tools", href: "/tools" },
-        { name: "Examples", href: "/examples" },
-        { name: "Docs", href: "/docs" },
-        { name: "About", href: "/about" }
-    ];
-
-    const rightButtons = [
-        { name: "Log In", href: "/login", variant: "outline" },
-        { name: "Sign Up", href: "/signup", variant: "solid" }
-    ];
-
     return (
         <>
             <div className="flex gap-3">

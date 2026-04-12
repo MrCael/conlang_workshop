@@ -228,16 +228,6 @@ export const languages = [
 ];
 
 /*
-    This constant holds all option links for options popovers
-*/
-export const options = [
-    "Open",
-    "Duplicate",
-    "Share",
-    "Delete"
-];
-
-/*
     This function shortens text by a given length
 */
 export function shortenText(text, length) {

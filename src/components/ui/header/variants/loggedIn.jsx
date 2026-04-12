@@ -40,12 +40,12 @@ function Notification({ message, timestamp, isRead, ...props}) {
     );
 }
 
-function NotificationMenu({ notifications }) {
-    const actions = [
-        "View All Notfications",
-        "Mark all as Read"
-    ];
+const actions = [
+    "View All Notfications",
+    "Mark all as Read"
+];
 
+function NotificationMenu({ notifications }) {
     return (
         <div className="flex flex-col gap-1">
             <p>Notifications</p>
@@ -67,20 +67,20 @@ function NotificationMenu({ notifications }) {
     );
 }
 
+const links = [
+    "Profile",
+    "My Languages",
+    "Account Settings"
+];
+
 function UserMenu() {
     const { userSession, logout } = useUser();
     const navigate = useNavigate();
 
-    const links = [
-        "Profile",
-        "My Languages",
-        "Account Settings"
-    ];
-
-    function onLogout() {
+    const onLogout = () => {
         logout();
         navigate("/");
-    }
+    };
 
     if (!userSession.loading) {
         return (
@@ -128,9 +128,9 @@ export function LoggedInNav() {
         <UserMenu />
     );
 
-    function ClearSearchButton() {
+    const ClearSearchButton = () => {
         return <IconButton Source={CircleX} onClick={() => { searchRef.current.value = ""; searchRef.current.focus(); }} />;
-    }
+    };
 
     return (
         <>

@@ -15,9 +15,7 @@ import { Sidebar } from "../sidebars/sidebar";
 function ToolSidebar() {
     const { isToolSidebarCollapsed, setIsToolSidebarCollapsed } = useToolLayout();
     
-    return (
-        <Sidebar getSidebarItems={getToolsSidebarItems} isCollapsed={isToolSidebarCollapsed} setIsCollapsed={setIsToolSidebarCollapsed} tools />
-    );
+    return <Sidebar getSidebarItems={getToolsSidebarItems} isCollapsed={isToolSidebarCollapsed} setIsCollapsed={setIsToolSidebarCollapsed} tools />;
 }
 
 export function ToolLayout() {

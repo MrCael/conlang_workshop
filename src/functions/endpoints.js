@@ -17,9 +17,7 @@ async function callEndpoint(method, endpoint, body = { params: {} }) {
 }
 
 export function login(username, password) {
-    /*
-        Returns the status and a message
-    */
+    /*  Returns the status and a message */
     return callEndpoint(api.post, "/login", { username, password });
 }
 
@@ -32,9 +30,7 @@ export function signup(username, email, password) {
 }
 
 export function logout() {
-    /*
-        Returns the status and a message
-    */
+    /* Returns the status and a message */
     return callEndpoint(api.post, "/logout", {});
 }
 
@@ -76,4 +72,9 @@ export function getProjects() {
         If unsuccessful, returns the status and a message
     */
    return callEndpoint(api.get, "/projects");
+}
+
+export function deleteProject(project_id) {
+    /* Returns the status and a message */
+   return callEndpoint(api.delete, `/projects/${project_id}`);
 }

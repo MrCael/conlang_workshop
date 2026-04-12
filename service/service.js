@@ -273,7 +273,10 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
     try {
         const project = await withDBAppUser(user_id, async (client) => {
             const result = await client.query( /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
-                `UPDATE cw_projects SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1} WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1} RETURNING *;`,
+                `UPDATE cw_projects
+                SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
+                WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1}
+                RETURNING *;`,
                 [...values, user_id, project_id]
             );
 
@@ -316,6 +319,33 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
         });
 
         return res.status(200).json({ projects });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, res) => {
+    const { project_id } = req.params;
+    const user_id = req.user.user_id;
+
+    try {
+        const result = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_projects
+                SET deleted = true, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
+                WHERE id = $1 AND owner_id = $2
+                RETURNING *;`,
+                [project_id, user_id]
+            );
+
+            return result.rows[0];
+        });
+
+        if (!result) return res.status(404).json({ error: "Project not found" });
+
+        return res.status(200).json({ message: "Project deleted" });
     } catch (err) {
         console.log(err);
 

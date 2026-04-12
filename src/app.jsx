@@ -31,6 +31,7 @@ function ProtectedRouteWrapper() {
         return null; // Possibly change this to some kind of loading page in the future.
     } else if (!userSession.user) {
         console.log("unauthorized");
+
         return <Navigate to="/login" replace />
     }
 

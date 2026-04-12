@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { createContext, useEffect } from "react";
+import { createContext, useEffect, useCallback } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
@@ -12,14 +12,14 @@ export const UserContext = createContext();
 export function UserProvider({ children }) {
     const [userSession, setUserSession] = useImmer({ user: null, loading: true });
 
-    async function getMe() {
+    const getMe = useCallback(async () => {
         const response = await getMeApi();
         const user = response.status === 200 ? response.data : null;
 
         setUserSession({ user: user, loading: false });
-    }
+    }, []);
 
-    async function login(username, password) {
+    const login = useCallback(async (username, password) => {
         const response = await loginApi(username, password);
 
         if (response.status === 200) {
@@ -27,9 +27,9 @@ export function UserProvider({ children }) {
         }
 
         return response;
-    }
+    }, []);
 
-    async function signup(username, email, password) {
+    const signup = useCallback(async (username, email, password) => {
         const response = await signupApi(username, email, password);
 
         if (response.status === 201) {
@@ -37,18 +37,18 @@ export function UserProvider({ children }) {
         }
 
         return response;
-    }
+    }, []);
 
-    async function logout() {
+    const logout = useCallback(async () => {
         await logoutApi();
         setUserSession((draft) => { draft.user = null });
-    }
+    }, []);
+
+    const runGetMe = useCallback(async () => {
+        await getMe();
+    }, []);
 
     useEffect(() => {
-        async function runGetMe() {
-            await getMe();
-        }
-
         runGetMe();
     }, []);
 

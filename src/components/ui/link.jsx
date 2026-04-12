@@ -51,7 +51,5 @@ const linkVariants = cva(
 export function Link({ variant, color, size, className, asChild = false, ...props }) {
     const Comp = asChild ? Slot : ReactLink;
 
-    return (
-        <Comp className={cn(linkVariants({ variant, color, size, className }))} {...props} />
-    );
+    return <Comp className={cn(linkVariants({ variant, color, size, className }))} {...props} />;
 }

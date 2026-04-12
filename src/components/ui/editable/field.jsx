@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
+import React from "react";
 
 /* External Functions */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 /* External Components */
 import { SquarePen } from "lucide-react";
@@ -47,7 +47,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
     }, [text]);
 
     if (editing) {
-        function onBlur(e) {
+        const onBlur = (e) => {
             setEditing(false);
             setText(e.target.value);
         };

@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { useImmer } from "use-immer";
 
@@ -22,30 +22,30 @@ export function Project() {
     const scrollRef = useRef();
     const titleRef = useRef();
 
-    const setProjectTitle = async (title) => {
+    const setProjectTitle = useCallback(async (title) => {
         setProject(draft => {
             draft.title = title;
         });
 
         await updateProject(project_id, { title });
-    }
+    }, []);
 
-    const setProjectDescription = async (description) => {
+    const setProjectDescription = useCallback(async (description) => {
         setProject(draft => {
             draft.description = description;
         });
 
         await updateProject(project_id, { description });
-    }
+    }, []);
+
+    const getProject = useCallback(async () => {
+        const result = await getProjectApi(project_id);
+
+        if (result.status === 200) setProject(result.data.project);
+        else console.log("Error fetching project:", result.data.error);
+    }, []);
 
     useEffect(() => {
-        async function getProject() {
-            const result = await getProjectApi(project_id);
-
-            if (result.status === 200) setProject(result.data.project);
-            else console.log("Error fetching project:", result.data.error);
-        }
-
         getProject();
     }, []);
 

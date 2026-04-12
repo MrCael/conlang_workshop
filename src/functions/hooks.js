@@ -18,7 +18,7 @@ export function useOnClickOutside(callback, ref = useRef()) {
             if (ref.current && !ref.current.contains(e.target)) {
                 callback();
             }
-        }
+        };
 
         document.addEventListener("click", handleClick);
 
@@ -67,7 +67,7 @@ export function useOnKeyPressed(callback, keyList, detectingPress, ref = useStat
             if (ref.current && keyList.some(key => e.code === key)) {
                 callback();
             }
-        }
+        };
 
         document.addEventListener("keydown", handleKeyPress);
 

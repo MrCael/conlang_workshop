@@ -18,6 +18,8 @@ import { Button } from "../ui/button";
 import { Input as UIInput } from "../ui/input/formInput";
 import { Link as UILink } from "../ui/link";
 
+const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function Signup() {
     const navigate = useNavigate();
     const { signup } = useUser();
@@ -36,8 +38,6 @@ export function Signup() {
     const emailRef = useRef(null);
     const passwordRef = useRef(null);
     const confirmPasswordRef = useRef(null);
-
-    const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const passwordRequirements = [
         {
@@ -62,7 +62,7 @@ export function Signup() {
         }
     ];
 
-    async function formValidation() {
+    const formValidation = useCallback(async () => {
         var valid = true;
         var invalidInputs = [];
         
@@ -139,7 +139,7 @@ export function Signup() {
         if (!valid && invalidInputs.length > 0) {
             invalidInputs[0].current.focus();
         }
-    }
+    }, []);
 
     setAllowScroll(false);
 
