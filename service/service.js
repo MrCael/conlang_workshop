@@ -185,10 +185,9 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 });
 
 /* This endpoint creates a new project of a given type and returns the project object if successful */
-apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
-    const { type_id, parent_id } = req.body;
-
-    /* REFACTOR THIS TO MATCH THE GET ALL ENDPOINT */
+apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
+    const { parent_id = null } = req.params;
+    const { type_id } = req.query;
 
     try {
         const project = await withDBAppUser(req.user.user_id, async (client) => {

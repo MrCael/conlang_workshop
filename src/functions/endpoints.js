@@ -38,7 +38,7 @@ export function createProjectOfType(type, parent_id = null) {
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, "/projects", { type_id, parent_id });
+    return callEndpoint(api.post, `/projects${parent_id ? `/${parent_id}` : ""}?type_id=${type_id}`);
 }
 
 export function getProject(project_id) {
