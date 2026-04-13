@@ -348,6 +348,37 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
     }
 });
 
+/* This endpoint duplicates a project given a project id */
+apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async (req, res) => {
+    const { project_id } = req.params;
+    const user_id = req.user.user_id;
+
+    try {
+        const project = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query(
+                `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
+                SELECT $1, type, parent_id, CONCAT(title, ' (Copy)'), description, pinned, visibility, $1, $1
+                FROM cw_projects
+                WHERE id = $2
+                RETURNING *;`,
+                [user_id, project_id]
+            );
+
+            /* Never automatically share duplicated projects */
+
+            return result.rows[0];
+        });
+
+        if (!project) return res.status(404).json({ error: "Project not found" });
+
+        return res.status(201).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint is a default error handler */
 app.use((err, _req, res, _next) => {
     return res.status(500).send({ type: err.name, message: err.message });

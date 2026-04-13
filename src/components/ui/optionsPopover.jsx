@@ -40,5 +40,5 @@ export function OptionsPopover({ iconSize, position, borderColor, actions }) {
         content: <Options actions={actions} />
     };
 
-    return <Popover data={popoverData} position={position} borderColor={borderColor} />;
+    return <Popover data={popoverData} position={position} borderColor={borderColor} propagate />;
 }

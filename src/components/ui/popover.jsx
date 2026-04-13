@@ -34,11 +34,12 @@ const popoverVariants = cva(
     }
 );
 
-export function Popover({ data, position, borderColor, ...props }) {
-
+export function Popover({ data, position, borderColor, propagate = false, ...props }) {
     const ref = useOnClickOutside(() => {
         data.setPopoverShown(false);
     });
+
+    const stopPropagation = propagate ? () => {} : (e) => e.stopPropagation();
 
     return (
         <div className="relative" {...props}>
@@ -51,7 +52,7 @@ export function Popover({ data, position, borderColor, ...props }) {
                     opacity: data.popoverShown ? 1 : 0
                 }}
                 transition={{ duration: 0.1 }}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => stopPropagation(e)}
             >
                 {data.content}
             </motion.div>

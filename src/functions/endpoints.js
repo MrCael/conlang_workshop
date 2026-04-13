@@ -3,6 +3,8 @@ import api from "../axios";
 /* Internal Functions */
 import { parseProjectType, callEndpoint } from "./utils";
 
+/* AUTH ENDPOINTS */
+
 export function login(username, password) {
     /*  Returns the status and a message */
     return callEndpoint(api.post, "/login", { username, password });
@@ -28,6 +30,8 @@ export function getMe() {
     */
     return callEndpoint(api.get, "/me");
 }
+
+/* PROJECT ENDPOINTS */
 
 export function createProjectOfType(type, parent_id = null) {
     const type_id = parseProjectType(type);
@@ -72,4 +76,12 @@ export function getProjectsOfType(type, parent_id = null) {
 export function deleteProject(project_id) {
     /* Returns the status and a message */
    return callEndpoint(api.delete, `/projects/${project_id}`);
+}
+
+export function duplicateProject(project_id) {
+    /*
+        If successful, returns the status and the new project object
+        If unsuccessful, returns the status and a message
+    */
+   return callEndpoint(api.post, `/projects/${project_id}/duplicate`);
 }

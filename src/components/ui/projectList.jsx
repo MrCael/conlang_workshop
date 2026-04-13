@@ -14,7 +14,7 @@ import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
 import { shortenText, toRelativeDateString } from "../../functions/utils";
-import { deleteProject } from "../../functions/endpoints";
+import { deleteProject, duplicateProject } from "../../functions/endpoints";
 
 function ProjectListItem({ project, reload, ...props }) {
     const navigate = useNavigate();
@@ -23,18 +23,23 @@ function ProjectListItem({ project, reload, ...props }) {
 
     if (project.collaborators) lastEditedByString += ` by ${project.last_updated_by_username}`;
 
-    const onOpen = useCallback(() => {
-        navigate(`/projects/${project.id}`);
-    }, [navigate, project.id]);
+    const actions = {
+        onOpen: useCallback(() => {
+            navigate(`/projects/${project.id}`);
+        }, [navigate, project.id]),
 
-    const onDuplicate = useCallback(() => {}, []);
+        onDuplicate: useCallback(async () => {
+            await duplicateProject(project.id);
+            reload();
+        }, [reload, project.id]),
 
-    const onShare = useCallback(() => {}, []);
+        onShare: useCallback(() => {}, []),
 
-    const onDelete = useCallback(async () => {
-        await deleteProject(project.id);
-        reload();
-    }, [reload, project.id]);
+        onDelete: useCallback(async () => {
+            await deleteProject(project.id);
+            reload();
+        }, [reload, project.id])
+    };
 
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
@@ -42,7 +47,7 @@ function ProjectListItem({ project, reload, ...props }) {
                 <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
                     {project.title}
                 </UILink>
-                <OptionsPopover iconSize={22} position="top_right_top_left" borderColor="slate" actions={{ onOpen, onDuplicate, onShare, onDelete }} />
+                <OptionsPopover iconSize={22} position="top_right_top_left" borderColor="slate" actions={actions} />
             </div>
             <p>
                 {shortenText(project.description, 100)}
