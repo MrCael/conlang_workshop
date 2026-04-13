@@ -275,3 +275,28 @@ export async function callEndpoint(method, endpoint, body = { params: {} }) {
         return err.response;
     }
 }
+
+/* This function takes in a date object and returns a string relating that date to the current date */
+export function toRelativeDateString(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days === 0) return "Today";
+    else if (days === 1) return "Yesterday";
+    else if (days < 7) return `${days} days ago`;
+
+    const weeks = Math.floor(diff / (1000 * 60 * 60 * 24 * 7));
+    if (weeks === 1) return "1 week ago";
+    else if (weeks < 4) return `${weeks} weeks ago`;
+
+    const months =  now.getMonth() - date.getMonth() + (12 * (now.getFullYear() - date.getFullYear()));
+    if (months === 1) return "1 month ago";
+    else if (months < 12) return `${months} months ago`;
+
+    const years = now.getFullYear() - date.getFullYear();
+    if (years === 1) return "1 year ago";
+    else if (years > 1) return `${years} years ago`;
+    else return date.toLocaleDateString();
+}

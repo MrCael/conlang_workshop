@@ -13,13 +13,13 @@ import { Link as UILink } from "../ui/link";
 import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
-import { shortenText } from "../../functions/utils";
+import { shortenText, toRelativeDateString } from "../../functions/utils";
 import { deleteProject } from "../../functions/endpoints";
 
 function ProjectListItem({ project, reload, ...props }) {
     const navigate = useNavigate();
 
-    let lastEditedByString = `Last edited on ${project.last_updated_at}`;
+    let lastEditedByString = `Last edited ${toRelativeDateString(project.last_updated_at)}`;
 
     if (project.collaborators) lastEditedByString += ` by ${project.last_updated_by_username}`;
 

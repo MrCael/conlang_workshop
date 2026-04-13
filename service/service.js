@@ -296,7 +296,7 @@ apiRouter.get("/projects{/:parent_id}", utils.authenticateUser, async (req, res)
     try {
         const projects = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
-                `SELECT p.id, p.title, p.description, p.pinned, p.visibility, TO_CHAR(p.last_updated_at, 'Mon DD, YYYY') AS last_updated_at, u.username AS last_updated_by_username
+                `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
                 FROM cw_projects p
                 LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
                 WHERE p.type = $1 AND ${parent_condition} AND p.deleted = false AND p.owner_id = $2
