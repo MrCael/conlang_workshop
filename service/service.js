@@ -279,8 +279,8 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
     }
 });
 
-/* This endpoint gets all projects for the dashboard page */
-apiRouter.get("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
+/* This endpoint gets all projects for a user under a given parent or a null parent */
+apiRouter.get("/projects{/:parent_id/children}", utils.authenticateUser, async (req, res) => {
     const { parent_id = null } = req.params;
     const { type_id } = req.query;
     const user_id = req.user.user_id;

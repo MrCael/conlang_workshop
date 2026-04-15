@@ -70,7 +70,7 @@ export function getProjectsOfType(type, parent_id = null) {
         If successful, returns the status and a list of project objects
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.get, `/projects${parent_id ? `/${parent_id}` : ""}?type_id=${type_id}`);
+   return callEndpoint(api.get, `/projects${parent_id ? `/${parent_id}/children` : ""}?type_id=${type_id}`);
 }
 
 export function deleteProject(project_id) {

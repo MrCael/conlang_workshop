@@ -13,7 +13,7 @@ import { Link as UILink } from "../ui/link";
 import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
-import { shortenText, toRelativeDateString } from "../../functions/utils";
+import { shortenText, toRelativeDateString, getProjectTypeLabels, cn } from "../../functions/utils";
 import { deleteProject, duplicateProject } from "../../functions/endpoints";
 
 function ProjectListItem({ project, reload, ...props }) {
@@ -62,28 +62,34 @@ function ProjectListItem({ project, reload, ...props }) {
     );
 }
 
-export function ProjectList({ projects, type, reload, createProject }) {
+export function ProjectList({ variant, projects, type, reload, createProject, parent_name = null, }) {
+    const labels = getProjectTypeLabels(type);
+    let missingProjectsText = "";
+
     if (!projects) {
+        if (variant === "page") missingProjectsText = `${labels.plural} yet.`;
+        else if (variant === "section") missingProjectsText = `${labels.plural} in ${parent_name} yet.`;
+
         return (
-            <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
-                <div className="flex flex-col m-auto text-center items-center text-3xl font-semibold gap-10">
-                    <div className="flex flex-col gap-2">
+            <div className={cn("flex-1 flex flex-col", variant === "page" ? "bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3" : "")}>
+                <div className={cn("flex flex-col", variant === "page" ? "m-auto text-center items-center text-3xl font-semibold gap-10" : "bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg")}>
+                    <div className={cn("flex flex-col", variant === "page" ? "gap-2" : "self-center text-center leading-6")}>
                         <p>
-                            You don't have any Ecosystems yet.
+                            You don't have any {missingProjectsText}
                         </p>
                         <p>
                             Create one now!
                         </p>
                     </div>
-                    <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-5 pr-7 py-5 gap-1 cursor-pointer">
-                        <Plus size={40} /> Create Ecosystem
+                    <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center", variant === "page" ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
+                        <Plus size={40} /> Create {labels.singular}
                     </button>
                 </div>
             </div>
         );
     } else {
         return (
-            <div className="flex-1 flex flex-col bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3">
+            <div className={cn("flex-1 flex flex-col rounded-4xl p-2 pr-3 gap-2 min-h-0 overflow-y-auto", variant === "page" ? "bg-violet-300" : "bg-slate-200 max-h-100")}>
                 {projects.map((project) => (
                     <ProjectListItem key={project.id} project={project} reload={reload} />
                 ))}

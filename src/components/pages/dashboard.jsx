@@ -68,7 +68,7 @@ export function Dashboard() {
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type="ecosystem" reload={getEcosystems} createProject={createEcosystem} />
+                <ProjectList variant="page" projects={projects} type="ecosystem" reload={getEcosystems} createProject={createEcosystem} />
             </div>
         </div>
     );

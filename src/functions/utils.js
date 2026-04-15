@@ -42,7 +42,7 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
             animate: true
         },
         {
-            title: "Dashboard",
+            title: "Home",
             onClick: () => navigate("/dashboard"),
             Source: LayoutDashboard
         },
@@ -299,4 +299,13 @@ export function toRelativeDateString(dateString) {
     if (years === 1) return "1 year ago";
     else if (years > 1) return `${years} years ago`;
     else return date.toLocaleDateString();
+}
+
+/* This function takes in a lower case project type and returns the labels for that type */
+export function getProjectTypeLabels(type) {
+    if (type === "ecosystem") return { singular: "Ecosystem", plural: "Ecosystems" };
+    else if (type === "family") return { singular: "Family", plural: "Families" };
+    else if (type === "language") return { singular: "Language", plural: "Languages" };
+    else if (type === "dialect") return { singular: "Dialect", plural: "Dialects" };
+    else return null;
 }
