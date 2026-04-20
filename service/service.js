@@ -184,7 +184,7 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     }
 });
 
-/* This endpoint creates a new project of a given type and returns the project object if successful */
+/* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
     const { parent_id = null } = req.params;
     const { type_id } = req.query;
@@ -261,7 +261,7 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
     }
 });
 
-/* This endpoint updates a project in the database given a project object */
+/* This endpoint updates a project in the database given a update object */
 apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
@@ -293,7 +293,7 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
     }
 });
 
-/* This endpoint gets all projects for a user under a given parent or a null parent */
+/* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const { type_id } = req.query;
     const user_id = req.user.user_id;

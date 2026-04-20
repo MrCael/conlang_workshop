@@ -30,6 +30,7 @@ These are some potential UI/UX fixes/features to add:
 - Add a popup when creating a project for the user to define a title and description before navigating to the project view page
 - Decide on snake case or camel case for variable and column names and adjust all non compliant fields accordingly
 - Go over custom component names and make sure they all make sense
+- Possibly create a context to manage project information for the project list and view pages
 
 ## Implimentation
 
