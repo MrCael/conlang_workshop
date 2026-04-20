@@ -15,7 +15,7 @@ import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
 import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
-import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi } from "../../functions/endpoints";
+import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi, duplicateProject as duplicateProjectApi, deleteProject as deleteProjectApi } from "../../functions/endpoints";
 
 export function ViewProject() {
     const { project_id } = useParams();
@@ -63,6 +63,20 @@ export function ViewProject() {
         else console.log("Error creating sub project:", result.data.error);
     }, [navigate, project_id, project?.type]);
 
+    const duplicateProject = useCallback(async () => {
+        const result = await duplicateProjectApi(project_id);
+
+        navigate(`/projects/${result.data.project.id}`);
+    }, [navigate, project_id]);
+
+    const shareProject = useCallback(() => {}, []);
+
+    const deleteProject = useCallback(async () => {
+        await deleteProjectApi(project_id);
+
+        navigate(`/dashboard`); /* This will need to be updated. Send user to last page in nav history */
+    }, [navigate, project_id]);
+
     useEffect(() => {
         getProject();
     }, [project_id]);
@@ -70,7 +84,20 @@ export function ViewProject() {
     if (project) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
+                <div className="flex flex-row justify-between">
+                    <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
+                    <div className="flex flex-row items-center gap-2">
+                        <button onClick={duplicateProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-lg px-3 py-1 cursor-pointer">
+                            Duplicate
+                        </button>
+                        <button onClick={shareProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-lg px-3 py-1 cursor-pointer">
+                            Share
+                        </button>
+                        <button onClick={deleteProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-lg px-3 py-1 cursor-pointer">
+                            Delete
+                        </button>
+                    </div>
+                </div>
                 <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} parentRef={scrollRef} />
                     {project.child_list_label && <div ref={titleRef} className="flex flex-col gap-2">
@@ -80,7 +107,7 @@ export function ViewProject() {
                                     {project.child_list_label}
                                 </a>
                             </h2>
-                            {project.sub_projects.length !== 0 && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                            {project.sub_projects.length !== 0 && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
@@ -91,7 +118,7 @@ export function ViewProject() {
                             <h2 className="font-semibold text-2xl ml-6">
                                 Goals
                             </h2>
-                            <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                            <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>
                         </div>
@@ -101,7 +128,7 @@ export function ViewProject() {
                                     <p>You don't have any goals for {project.title} yet.</p>
                                     <p>Create one now!</p>
                                 </div>
-                                <button className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
+                                <button className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 focus:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center">
                                     <Plus /> Create Goal
                                 </button>
                             </div>

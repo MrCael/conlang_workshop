@@ -324,6 +324,8 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
                 [project_id, user_id]
             );
 
+            /* Delete all child projects here with a recursive function call */
+
             return result.rows[0];
         });
 
@@ -352,6 +354,8 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
                 RETURNING *;`,
                 [user_id, project_id]
             );
+
+            /* Duplicate all child projects here with a recursive function call */
 
             /* Never automatically share duplicated projects */
 
