@@ -162,7 +162,7 @@ export async function getProjects(user_id, type_id, parent_id = null) {
             Do this with a join to the permissions table.
         */
 
-        return result.rowCount > 0 ? result.rows : null;
+        return result.rows;
     });
 
     return projects;

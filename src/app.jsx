@@ -41,7 +41,7 @@ function ProtectedRouteWrapper() {
 function AppContent() {
     const { allowScroll } = useScroll();
 
-    const handleLinkClick = (e) => {
+    const blurButtonsOnClick = (e) => {
         const clickable = e.target.closest("a, button");
         if (!clickable) return;
 
@@ -50,7 +50,7 @@ function AppContent() {
 
     return (
         <BrowserRouter>
-            <div className="flex flex-col min-h-screen bg-slate-200 text-slate-800" onClick={handleLinkClick}>
+            <div className="flex flex-col min-h-screen bg-slate-200 text-slate-800" onClick={blurButtonsOnClick}>
                 {/* This wrapper allow scrolling to happen inside only on the pages it is necessary */}
                 {/* It may be slightly buggy, but I don't know yet */}
                 <div className={cn(allowScroll ? "h-screen" : "flex-1", "flex flex-col")}>

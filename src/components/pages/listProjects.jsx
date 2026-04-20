@@ -17,7 +17,7 @@ import { setAllowScroll, getProjectTypeLabels } from "../../functions/utils";
 import { getProjectsOfType, createProjectOfType } from "../../functions/endpoints";
 
 export function ListProjects({ type_id }) {
-    const [projects, setProjects] = useState(null);
+    const [projects, setProjects] = useState([]);
     const [labels, setLabels] = useState(getProjectTypeLabels(type_id));
 
     const navigate = useNavigate();

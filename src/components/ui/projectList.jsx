@@ -65,7 +65,7 @@ function ProjectListItem({ project, refresh, ...props }) {
 }
 
 export function ProjectList({ projects, type_id, refresh, createProject, parent_name = null, }) {
-    if (!projects) {
+    if (projects.length === 0) {
         const labels = getProjectTypeLabels(type_id);
         let missingProjectsText;
         
