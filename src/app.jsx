@@ -15,7 +15,7 @@ import { Footer } from "./components/ui/footer";
 import { Signup } from "./components/pages/signup";
 import { Login } from "./components/pages/login";
 import { GlobalLayout } from "./components/ui/layouts/globalLayout";
-import { Dashboard } from "./components/pages/dashboard";
+import { ListProjects } from "./components/pages/listProjects";
 import { UserProvider } from "./components/contextProviders/userProvider";
 import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
@@ -62,7 +62,7 @@ function AppContent() {
                             <Route path="/login" element={<Login />} />
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
-                                    <Route path="/dashboard" element={<Dashboard />} />
+                                    <Route path="/dashboard" element={<ListProjects type_id={1} />} />
                                     <Route path="/projects/:project_id" element={<ViewProject />} />
                                     <Route path="/languages" element={<Languages />} /> {/* This page may not be staying */}
                                     <Route path="/tools" element={<>Tools</>} />

@@ -1,7 +1,7 @@
 import api from "../axios";
 
 /* Internal Functions */
-import { parseProjectType, callEndpoint } from "./utils";
+import { callEndpoint } from "./utils";
 
 /* AUTH ENDPOINTS */
 
@@ -33,16 +33,14 @@ export function getMe() {
 
 /* PROJECT ENDPOINTS */
 
-export function createProjectOfType(type, parent_id = null) {
-    const type_id = parseProjectType(type);
-
+export function createProjectOfType(type_id) {
     if (!type_id) return { status: 400, data: { error: `Invalid project type: ${type}` } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects${parent_id ? `/${parent_id}` : ""}?type_id=${type_id}`);
+    return callEndpoint(api.post, `/projects?type_id=${type_id}`);
 }
 
 export function getProject(project_id) {
@@ -61,9 +59,7 @@ export function updateProject(project_id, updates) {
     return callEndpoint(api.patch, `/projects/${project_id}`, updates);
 }
 
-export function getProjectsOfType(type) {
-    const type_id = parseProjectType(type);
-
+export function getProjectsOfType(type_id) {
     if (!type_id) return { status: 400, data: { error: `Invalid project type: ${type}` } };
 
     /*

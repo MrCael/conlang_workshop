@@ -13,18 +13,17 @@ import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
-import { setAllowScroll } from "../../functions/utils";
+import { setAllowScroll, getProjectTypeLabels } from "../../functions/utils";
 import { getProjectsOfType, createProjectOfType } from "../../functions/endpoints";
 
-export function Dashboard() {
+export function ListProjects({ type_id }) {
     const [projects, setProjects] = useState(null);
+    const [labels, setLabels] = useState(getProjectTypeLabels(type_id));
 
     const navigate = useNavigate();
 
-    setAllowScroll(true);
-
-    const getEcosystems = useCallback(async () => {
-        const projects = await getProjectsOfType("ecosystem");
+    const getProjects = useCallback(async () => {
+        const projects = await getProjectsOfType(type_id);
 
         if (projects.status === 200) setProjects(projects.data.projects);
         else console.log("Error fetching projects:", projects.data.error);
@@ -34,19 +33,22 @@ export function Dashboard() {
         setProjects(prev => callback(prev));
     }, []);
 
-    const createEcosystem = useCallback(async () => {
-        const result = await createProjectOfType("ecosystem");
+    const createProject = useCallback(async () => {
+        const result = await createProjectOfType(type_id);
 
         if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
-        else console.log("Error creating ecosystem:", result.data.error);
+        else console.log("Error creating project:", result.data.error);
     }, []);
 
+    setAllowScroll(true);
+
     useEffect(() => {
-        getEcosystems();
+        getProjects();
     }, []);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
+            {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
                 <div className="flex flex-col text-start items-start">
                     <h1 className="font-bold text-2xl mb-3">
@@ -66,13 +68,13 @@ export function Dashboard() {
             <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex flex-row m-2 mb-5 justify-between">
                     <h1 className="font-bold text-4xl pl-4">
-                        Your Ecosystems
+                        Your {labels.plural}
                     </h1>
-                    {projects && <button onClick={createEcosystem} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
+                    {projects && <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type={1} refresh={refreshProjects} createProject={createEcosystem} />
+                <ProjectList projects={projects} type={type_id} refresh={refreshProjects} createProject={createProject} />
             </div>
         </div>
     );

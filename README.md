@@ -8,9 +8,9 @@ A site with everything a conlanger could ever need
 These are some potential tools/features I want to add:
 - To-Do List
 
-## UX/UI
+## UI/UX
 
-These are some potential UX/UI fixes/features to add:
+These are some potential UI/UX fixes/features to add:
 - Fix progress bar for low percentages
 - Set screen to top when using the Explore Tools link on the homepage
 - Add a Quick Links feature, but instead of having the links do basic creation/management tasks, have them link the user directly to a ecosystem/project, family, or language!
@@ -18,6 +18,7 @@ These are some potential UX/UI fixes/features to add:
 - Fix where scroll content snaps to when content is edited on project view page
 - Possibly add a popup when creating a project for the user to define a title and description before navigating to the project view page
 - Decide on snake case or camel case for variable and column names and adjust all non compliant fields accordingly
+- Go over custom component names and make sure they all make sense
 
 ## Implimentation
 

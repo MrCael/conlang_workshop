@@ -251,15 +251,6 @@ export function stopPropagationOnCurrent(e) {
     if (e.target === e.currentTarget) e.stopPropagation();
 }
 
-/* This function takes in a project type as a string and returns the corresponding type id from the database */
-export function parseProjectType(type) {
-    if (type === "ecosystem") return 1;
-    else if (type === "family") return 2;
-    else if (type === "language") return 3;
-    else if (type === "dialect") return 4;
-    else return null;
-}
-
 /*
     This function calls and endpoint with a specified method and body content.
     In the case of a get method, the body param is a default object with an empty params attribute.
@@ -302,11 +293,10 @@ export function toRelativeDateString(dateString) {
 }
 
 /* This function takes in a lower case project type and returns the labels for that type */
-export function getProjectTypeLabels(type) {
-    if (type == 0) return { child: null, singular: null, plural: null };
-    else if (type == 1) return { child: "family", singular: "Ecosystem", plural: "Ecosystems" };
-    else if (type == 2) return { child: "language", singular: "Family", plural: "Families" };
-    else if (type == 3) return { child: "dialect", singular: "Language", plural: "Languages" };
-    else if (type == 4) return { child: null, singular: "Dialect", plural: "Dialects" };
-    else return null;
+export function getProjectTypeLabels(type_id) {
+    if (type_id == 1) return { child: "family", singular: "Ecosystem", plural: "Ecosystems" };
+    else if (type_id == 2) return { child: "language", singular: "Family", plural: "Families" };
+    else if (type_id == 3) return { child: "dialect", singular: "Language", plural: "Languages" };
+    else if (type_id == 4) return { child: null, singular: "Dialect", plural: "Dialects" };
+    else return { child: null, singular: null, plural: null };
 }
