@@ -64,11 +64,11 @@ function ProjectListItem({ project, refresh, ...props }) {
     );
 }
 
-export function ProjectList({ projects, type, refresh, createProject, parent_name = null, }) {
-    const labels = getProjectTypeLabels(type);
-    let missingProjectsText = "";
-
+export function ProjectList({ projects, type_id, refresh, createProject, parent_name = null, }) {
     if (!projects) {
+        const labels = getProjectTypeLabels(type_id);
+        let missingProjectsText;
+        
         if (!parent_name) missingProjectsText = `${labels.plural} yet.`;
         else missingProjectsText = `${labels.plural} in ${parent_name} yet.`;
 

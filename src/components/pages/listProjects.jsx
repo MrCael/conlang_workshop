@@ -74,7 +74,7 @@ export function ListProjects({ type_id }) {
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type={type_id} refresh={refreshProjects} createProject={createProject} />
+                <ProjectList projects={projects} type_id={type_id} refresh={refreshProjects} createProject={createProject} />
             </div>
         </div>
     );

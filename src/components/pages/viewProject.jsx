@@ -18,8 +18,9 @@ import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/ut
 import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi } from "../../functions/endpoints";
 
 export function ViewProject() {
-    const [project, setProject] = useImmer(null);
     const { project_id } = useParams();
+
+    const [project, setProject] = useImmer(null);
 
     const scrollRef = useRef();
     const titleRef = useRef();
@@ -56,11 +57,11 @@ export function ViewProject() {
     }, []);
 
     const createSubProject = useCallback(async () => {
-        const result = await createSubProjectApi(project_id);
+        const result = await createSubProjectApi(project_id, project?.type);
 
         if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
         else console.log("Error creating sub project:", result.data.error);
-    }, [navigate, project_id]);
+    }, [navigate, project_id, project?.type]);
 
     useEffect(() => {
         getProject();

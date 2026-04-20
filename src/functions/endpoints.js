@@ -82,11 +82,8 @@ export function duplicateProject(project_id) {
    return callEndpoint(api.post, `/projects/${project_id}/duplicate`);
 }
 
-export async function createSubProject(project_id) { /* I want to refactor this function to not need to query the project to find if sub projects can be created */
-    const result = await getProject(project_id);
-    const project = result.data.project;
+export async function createSubProject(parent_id, parent_type) {
+    if (!parent_type || parent_type > 3) return { status: 400, data: { error: `Projects of type ${parent_type} cannot have sub projects` } };
 
-    if (project.type >= 4) return { status: 400, data: { error: `Projects of type ${project.type} cannot have sub projects` } };
-
-    return callEndpoint(api.post, `/projects/${project_id}?type_id=${project.type + 1}`);
+    return callEndpoint(api.post, `/projects/${parent_id}?type_id=${parent_type + 1}`);
 }
