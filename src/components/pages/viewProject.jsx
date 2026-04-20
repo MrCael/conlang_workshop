@@ -52,7 +52,7 @@ export function ViewProject() {
 
     const refreshSubProjects = useCallback((callback) => {
         setProject(draft => {
-            draft.subProjects = callback(draft.subProjects);
+            draft.sub_projects = callback(draft.sub_projects);
         });
     }, []);
 
@@ -80,11 +80,11 @@ export function ViewProject() {
                                     {project.child_list_label}
                                 </a>
                             </h2>
-                            {project.subProjects && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                            {project.sub_projects.length !== 0 && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList projects={project.subProjects} type={project.child_type_id} refresh={refreshSubProjects} createProject={createSubProject} parent_name={project.title} />
+                        <ProjectList projects={project.sub_projects} labels={getProjectTypeLabels(project.child_type_id)} refresh={refreshSubProjects} createProject={createSubProject} parent_name={project.title} />
                     </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">

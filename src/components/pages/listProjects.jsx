@@ -18,9 +18,10 @@ import { getProjectsOfType, createProjectOfType } from "../../functions/endpoint
 
 export function ListProjects({ type_id }) {
     const [projects, setProjects] = useState([]);
-    const [labels, setLabels] = useState(getProjectTypeLabels(type_id));
 
     const navigate = useNavigate();
+
+    const labels = getProjectTypeLabels(type_id);
 
     const getProjects = useCallback(async () => {
         const projects = await getProjectsOfType(type_id);
@@ -70,11 +71,11 @@ export function ListProjects({ type_id }) {
                     <h1 className="font-bold text-4xl pl-4">
                         Your {labels.plural}
                     </h1>
-                    {projects && <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
+                    {projects.length !== 0 && <button onClick={createProject} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer">
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} type_id={type_id} refresh={refreshProjects} createProject={createProject} />
+                <ProjectList projects={projects} labels={labels} refresh={refreshProjects} createProject={createProject} />
             </div>
         </div>
     );

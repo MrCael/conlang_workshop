@@ -64,9 +64,8 @@ function ProjectListItem({ project, refresh, ...props }) {
     );
 }
 
-export function ProjectList({ projects, type_id, refresh, createProject, parent_name = null, }) {
+export function ProjectList({ projects, labels, refresh, createProject, parent_name = null, }) {
     if (projects.length === 0) {
-        const labels = getProjectTypeLabels(type_id);
         let missingProjectsText;
         
         if (!parent_name) missingProjectsText = `${labels.plural} yet.`;
@@ -84,7 +83,7 @@ export function ProjectList({ projects, type_id, refresh, createProject, parent_
                         </p>
                     </div>
                     <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center", !parent_name ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
-                        <Plus size={40} /> Create {labels.singular}
+                        <Plus size={!parent_name ? 40 : 20} /> Create {labels.singular}
                     </button>
                 </div>
             </div>

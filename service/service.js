@@ -246,9 +246,9 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
                 User may have permission to access project even if they aren't the owner.
             */
 
-            const subProjects = await utils.getProjects(user_id, project.rows[0].child_type_id, project_id);
+            const sub_projects = await utils.getProjects(user_id, project.rows[0].child_type_id, project_id);
 
-            return { ...project.rows[0], subProjects };
+            return { ...project.rows[0], sub_projects };
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
