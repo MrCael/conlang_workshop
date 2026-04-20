@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useImmer } from "use-immer";
 
@@ -14,12 +14,11 @@ import { Field as EditableField } from "../ui/editable/field";
 import { ProjectList } from "../ui/projectList";
 
 /* Internal Functions */
-import { setPositionToParentTop } from "../../functions/utils";
-import { getProject as getProjectApi, updateProject, getProjectsOfType, createProjectOfType } from "../../functions/endpoints";
+import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
+import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi } from "../../functions/endpoints";
 
 export function ViewProject() {
     const [project, setProject] = useImmer(null);
-    const [families, setFamilies] = useImmer(null);
     const { project_id } = useParams();
 
     const scrollRef = useRef();
@@ -50,25 +49,21 @@ export function ViewProject() {
         else console.log("Error fetching project:", result.data.error);
     }, [project_id]);
 
-    const getFamilies = useCallback(async () => {
-        const families = await getProjectsOfType("family", project_id);
-        console.log(`families: ${JSON.stringify(families, null, 2)}`);
+    const refreshSubProjects = useCallback((callback) => {
+        setProject(draft => {
+            draft.subProjects = callback(draft.subProjects);
+        });
+    }, []);
 
-        if (families.status === 200) setFamilies(families.data.projects);
-        else console.log("Error fetching families:", families.data.error);
-    }, [project_id]);
-
-    const createFamily = useCallback(async () => {
-        const result = await createProjectOfType("family", project_id);
-        console.log(result);
+    const createSubProject = useCallback(async () => {
+        const result = await createSubProjectApi(project_id);
 
         if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
-        else console.log("Error creating family:", result.data.error);
+        else console.log("Error creating sub project:", result.data.error);
     }, [navigate, project_id]);
 
     useEffect(() => {
         getProject();
-        getFamilies();
     }, [project_id]);
 
     if (project) {
@@ -77,17 +72,19 @@ export function ViewProject() {
                 <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
                 <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} parentRef={scrollRef} />
-                    <div ref={titleRef} className="flex flex-col gap-2">
+                    {project.child_list_label && <div ref={titleRef} className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6" onClick={() => setPositionToParentTop(scrollRef, titleRef)}>
-                                <a className="cursor-pointer">Families</a>
+                                <a className="cursor-pointer">
+                                    {project.child_list_label}
+                                </a>
                             </h2>
-                            {families && <button onClick={() => setPositionToParentTop(scrollRef, titleRef)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                            {project.subProjects && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList variant="section" projects={families} type="family" reload={getFamilies} createProject={createFamily} parent_name={project.title} />
-                    </div>
+                        <ProjectList projects={project.subProjects} type={project.child_type_id} refresh={refreshSubProjects} createProject={createSubProject} parent_name={project.title} />
+                    </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">

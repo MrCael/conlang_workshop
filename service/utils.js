@@ -9,6 +9,9 @@ import { json, static as static_ } from "express";
 /* Internal Constants */
 import { env } from "./config/env.js";
 
+/* Internal Functions */
+import { withDBAppUser } from "./database/db.js";
+
 /* This function applies all necessary middleware to a given app */
 export function useMiddleware(app) {
     /* This middleware enables JSON body parsing */
@@ -129,4 +132,38 @@ export function verifyToken(token, type) {
 /* This funcion returns the port number the service should listen on */
 export function getPort() {
     return env.PORT;
+}
+
+/*
+    This function returns a list of project objects given a type and an optional parent id.
+    This function provides projects for each project list page as well as each project view page.
+*/
+export async function getProjects(user_id, type_id, parent_id = null) {
+    let params = [type_id, user_id];
+    let parent_condition = "p.parent_id IS NULL";
+
+    if (parent_id) {
+        params.push(parent_id);
+        parent_condition = `p.parent_id = $${params.length}`;
+    }
+
+    const projects = await withDBAppUser(user_id, async (client) => {
+        const result = await client.query(
+            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
+            FROM cw_projects p
+            LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
+            WHERE p.type = $1 AND ${parent_condition} AND p.deleted = false AND p.owner_id = $2
+            ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
+            params
+        );
+
+        /*
+            Later I'll need to query all projects the user has access to.
+            Do this with a join to the permissions table.
+        */
+
+        return result.rowCount > 0 ? result.rows : null;
+    });
+
+    return projects;
 }

@@ -224,17 +224,31 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
     
     try {
         const project = await withDBAppUser(user_id, async (client) => {
-            const result = await client.query(
-                `SELECT * FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
+            const project = await client.query(
+                `SELECT *,
+                    CASE 
+                        WHEN type < 4 THEN type + 1 
+                    END AS child_type_id,
+                    CASE
+                        WHEN type = 1 THEN 'Families'
+                        WHEN type = 2 THEN 'Languages'
+                        WHEN type = 3 THEN 'Dialects'
+                        WHEN type = 4 THEN NULL
+                    END AS child_list_label
+                FROM cw_projects
+                WHERE id = $1 AND owner_id = $2;`,
                 [project_id, user_id]
             );
+            /* Possibly remove child_type_id and child_list_label from the sql query and into the endpoint itself */
 
             /*
-                Query table that holds project permissions.
+                Add a join on the permissions table.
                 User may have permission to access project even if they aren't the owner.
             */
 
-            return result.rows[0];
+            const subProjects = await utils.getProjects(user_id, project.rows[0].child_type_id, project_id);
+
+            return { ...project.rows[0], subProjects };
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
@@ -280,37 +294,12 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
 });
 
 /* This endpoint gets all projects for a user under a given parent or a null parent */
-apiRouter.get("/projects{/:parent_id/children}", utils.authenticateUser, async (req, res) => {
-    const { parent_id = null } = req.params;
+apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const { type_id } = req.query;
     const user_id = req.user.user_id;
 
-    let params = [type_id, user_id];
-    let parent_condition = "p.parent_id IS NULL";
-
-    if (parent_id) {
-        params.push(parent_id);
-        parent_condition = `p.parent_id = $${params.length}`;
-    }
-
     try {
-        const projects = await withDBAppUser(user_id, async (client) => {
-            const result = await client.query(
-                `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
-                FROM cw_projects p
-                LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-                WHERE p.type = $1 AND ${parent_condition} AND p.deleted = false AND p.owner_id = $2
-                ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
-                params
-            );
-
-            /*
-                Later I'll need to query all projects the user has access to.
-                I'll have to append this list with th projects the user owns and filter them somehow.
-            */
-
-            return result.rowCount > 0 ? result.rows : null;
-        });
+        const projects = await utils.getProjects(user_id, type_id);
 
         return res.status(200).json({ projects });
     } catch (err) {
@@ -326,7 +315,7 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
     const user_id = req.user.user_id;
 
     try {
-        const result = await withDBAppUser(user_id, async (client) => {
+        const project = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
                 `UPDATE cw_projects
                 SET deleted = true, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
@@ -338,9 +327,9 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
             return result.rows[0];
         });
 
-        if (!result) return res.status(404).json({ error: "Project not found" });
+        if (!project) return res.status(404).json({ error: "Project not found" });
 
-        return res.status(200).json({ message: "Project deleted" });
+        return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
 

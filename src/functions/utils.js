@@ -303,9 +303,10 @@ export function toRelativeDateString(dateString) {
 
 /* This function takes in a lower case project type and returns the labels for that type */
 export function getProjectTypeLabels(type) {
-    if (type === "ecosystem") return { singular: "Ecosystem", plural: "Ecosystems" };
-    else if (type === "family") return { singular: "Family", plural: "Families" };
-    else if (type === "language") return { singular: "Language", plural: "Languages" };
-    else if (type === "dialect") return { singular: "Dialect", plural: "Dialects" };
+    if (type == 0) return { child: null, singular: null, plural: null };
+    else if (type == 1) return { child: "family", singular: "Ecosystem", plural: "Ecosystems" };
+    else if (type == 2) return { child: "language", singular: "Family", plural: "Families" };
+    else if (type == 3) return { child: "dialect", singular: "Language", plural: "Languages" };
+    else if (type == 4) return { child: null, singular: "Dialect", plural: "Dialects" };
     else return null;
 }

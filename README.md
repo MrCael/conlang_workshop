@@ -17,6 +17,7 @@ These are some potential UX/UI fixes/features to add:
 - Fix small glitch when editing text in the editable field component
 - Fix where scroll content snaps to when content is edited on project view page
 - Possibly add a popup when creating a project for the user to define a title and description before navigating to the project view page
+- Decide on snake case or camel case for variable and column names and adjust all non compliant fields accordingly
 
 ## Implimentation
 
