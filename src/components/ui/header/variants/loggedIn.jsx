@@ -41,7 +41,7 @@ function Notification({ message, timestamp, isRead, ...props}) {
 }
 
 const actions = [
-    "View All Notfications",
+    "View All Notifications",
     "Mark all as Read"
 ];
 

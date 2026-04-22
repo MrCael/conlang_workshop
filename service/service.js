@@ -309,7 +309,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     }
 });
 
-/* This endpoint deletes a project given a project id */
+/* This endpoint deletes a project and all its children given a project id */
 apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, res) => {
     const { project_id } = req.params;
     const user_id = req.user.user_id;
@@ -317,14 +317,24 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
     try {
         const project = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
-                `UPDATE cw_projects
-                SET deleted = true, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
-                WHERE id = $1 AND owner_id = $2
-                RETURNING *;`,
+                `WITH RECURSIVE descendants AS (
+                    SELECT id FROM cw_projects WHERE id = $1
+                    UNION ALL
+                    SELECT p.id
+                    FROM cw_projects p
+                    JOIN descendants d ON p.parent_id = d.id
+                    WHERE p.deleted = FALSE
+                ), updated as (
+                    UPDATE cw_projects
+                    SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
+                    WHERE id IN (SELECT id FROM descendants)
+                    AND owner_id = $2
+                    RETURNING *
+                ) SELECT *
+                FROM updated
+                WHERE id = $1;`,
                 [project_id, user_id]
             );
-
-            /* Delete all child projects here with a recursive function call */
 
             return result.rows[0];
         });

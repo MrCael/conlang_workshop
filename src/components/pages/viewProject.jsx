@@ -137,24 +137,12 @@ export function ViewProject() {
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">
-                                Notes
+                                Activity
                             </h2>
                         </div>
                         <div className="flex-1 flex flex-col">
                             <div className="flex flex-col bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg">
-                                <p className="text-center self-center">You currently have no notes on {project.title}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <div className="flex fles-row justify-between items-center">
-                            <h2 className="font-semibold text-2xl ml-6">
-                                Comments
-                            </h2>
-                        </div>
-                        <div className="flex-1 flex flex-col">
-                            <div className="flex flex-col bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg">
-                                <p className="text-center self-center">You currently have no comments on {project.title}</p>
+                                <p className="text-center self-center">There is no activity for {project.title} yet.</p>
                             </div>
                         </div>
                     </div>

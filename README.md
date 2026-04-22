@@ -25,14 +25,13 @@ These are some potential UI/UX fixes/features to add:
 - Organize the README
 - Open source the project?
 
-- Find a way to update projects when a sub project is created under them. It needs to cascade all the way up to the ecosystem.
+- Find a way to update a projects edited timestamp when a sub project is created under them. It needs to cascade all the way up to the ecosystem.
 - Add explicit indication of the project type on the project view page
 - Possibly add a button to view all projects of the current type on the view page?
 - Add some kind of indication of the project path that has been taken on the project view page
 - Add a popup when creating a project for the user to define a title and description before navigating to the project view page
 - Go over custom component names and make sure they all make sense
 - Possibly create a context to manage project information for the project list and view pages
-- Add delete button to project view page that redirects to previous page
 
 ## Implimentation
 
