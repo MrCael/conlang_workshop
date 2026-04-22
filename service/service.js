@@ -317,17 +317,21 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
     try {
         const project = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
-                `WITH RECURSIVE descendants AS (
-                    SELECT id FROM cw_projects WHERE id = $1
+                `WITH RECURSIVE tree AS (
+                    SELECT id
+                    FROM cw_projects
+                    WHERE id = $1
+
                     UNION ALL
+
                     SELECT p.id
                     FROM cw_projects p
-                    JOIN descendants d ON p.parent_id = d.id
+                    JOIN tree t ON t.id = p.parent_id
                     WHERE p.deleted = FALSE
                 ), updated as (
                     UPDATE cw_projects
                     SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
-                    WHERE id IN (SELECT id FROM descendants)
+                    WHERE id IN (SELECT id FROM tree)
                     AND owner_id = $2
                     RETURNING *
                 ) SELECT *
@@ -356,27 +360,63 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
 
     try {
         const project = await withDBAppUser(user_id, async (client) => {
-            const result = await client.query(
-                `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
-                SELECT $1, type, parent_id, CONCAT(title, ' (Copy)'), description, pinned, visibility, $1, $1
-                FROM cw_projects
-                WHERE id = $2
-                RETURNING *;`,
-                [user_id, project_id]
+            /* Get full tree with depth for ordering purposes */
+            const tree = await client.query(
+                `WITH RECURSIVE tree AS (
+                    SELECT id, type, parent_id, title, description, pinned, visibility, 0 AS depth
+                    FROM cw_projects
+                    WHERE id = $1 AND owner_id = $2
+
+                    UNION ALL
+
+                    SELECT p.id, p.type, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
+                    FROM cw_projects p
+                    JOIN tree t ON t.id = p.parent_id
+                    WHERE p.owner_id = $2
+                ) SELECT *
+                FROM tree
+                ORDER BY depth ASC;`,
+                [project_id, user_id]
             );
 
-            /* Duplicate all child projects here with a recursive function call */
+            if (tree.rowCount === 0) throw new Error("ASSET_NOT_FOUND");
 
-            /* Never automatically share duplicated projects */
+            const nodes = tree.rows;
 
-            return result.rows[0];
+            /* Mapping: old_id -> new_id */
+            const idMap = new Map();
+            let finalResult;
+
+            /* Insert nodes in order (breadth first) */
+            for (const node of nodes) {
+                const isRoot = node.id == project_id;
+                const newParentId = idMap.has(node.parent_id) ? idMap.get(node.parent_id) : node.parent_id;
+                const newTitle = isRoot ? `${node.title} (Copy)` : node.title;
+
+                const insertResult = await client.query(
+                    `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $1, $1)
+                    RETURNING *;`,
+                    [user_id, node.type, newParentId, newTitle, node.description, node.pinned, node.visibility]
+                );
+
+                const newRow = insertResult.rows[0];
+
+                /* If the current node corresponds to the root project, assign it to the return variable */
+                if (isRoot) finalResult = newRow;
+
+                /* Store mapping for children to access */
+                idMap.set(node.id, newRow.id);
+            }
+
+            return finalResult;
         });
-
-        if (!project) return res.status(404).json({ error: "Project not found" });
 
         return res.status(201).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Project not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
