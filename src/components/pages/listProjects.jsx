@@ -2,7 +2,6 @@ import React from "react";
 
 /* External Functions */
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 
 /* External Components */
 import { Plus, ArrowRight } from "lucide-react";
@@ -16,15 +15,13 @@ import { useOnKeyPressed } from "../../functions/hooks";
 import { Link as UILink } from "../ui/link";
 import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
-import { CreateProject as CreateProjectModal } from "../ui/modals/createProject";
+import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ListProjects({ typeId }) {
     const [projects, setProjects] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const labels = getProjectTypeLabels(typeId);
-
-    const navigate = useNavigate();
 
     const getProjects = useCallback(async () => {
         const projects = await getProjectsOfType(typeId);
@@ -40,15 +37,13 @@ export function ListProjects({ typeId }) {
     const createProject = useCallback(async (title, description) => {
         const result = await createProjectApi(typeId, title, description);
 
-        if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
+        if (result.status === 201) refreshProjects(projects => [result.data.project, ...projects]);
         else console.log("Error creating project:", result.data.error);
     }, []);
 
     setAllowScroll(true);
 
-    useEffect(() => {
-        getProjects();
-    }, []);
+    useEffect(() => getProjects(), []);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">

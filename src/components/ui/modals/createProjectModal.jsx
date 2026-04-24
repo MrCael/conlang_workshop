@@ -11,7 +11,7 @@ import { Modal } from "./modal";
 import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 
-export function CreateProject({ isModalOpen, setIsModalOpen, createProject }) {
+export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [error, setError] = useState(null);
