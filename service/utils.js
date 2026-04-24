@@ -167,3 +167,11 @@ export async function getProjects(user_id, type_id, parent_id = null) {
 
     return projects;
 }
+
+/* This function updates a parent project's last updated fields given a parent id */
+export async function updateParentLastUpdated(client, user_id, parent_id) {
+    await client.query(
+        `UPDATE cw_projects SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
+        [user_id, parent_id]
+    );
+}

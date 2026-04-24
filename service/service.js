@@ -188,6 +188,7 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
     const { parent_id = null } = req.params;
     const { type_id, title, description } = req.body;
+    const user_id = req.user.user_id;
 
     try {
         const project = await withDBAppUser(req.user.user_id, async (client) => {
@@ -195,8 +196,10 @@ apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res
                 `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $1, $1)
                 RETURNING *;`,
-                [req.user.user_id, type_id, parent_id, title, description]
+                [user_id, type_id, parent_id, title, description]
             );
+
+            if (parent_id !== null) await utils.updateParentLastUpdated(client, user_id, parent_id);
 
             return result.rows[0];
         });
@@ -323,8 +326,7 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
                 ), updated as (
                     UPDATE cw_projects
                     SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
-                    WHERE id IN (SELECT id FROM tree)
-                    AND owner_id = $2
+                    WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING *
                 ) SELECT *
                 FROM updated
@@ -332,7 +334,11 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
                 [project_id, user_id]
             );
 
-            return result.rows[0];
+            const deleted = result.rows[0];
+
+            if (deleted.parent_id !== null) await utils.updateParentLastUpdated(client, user_id, deleted.parent_id);
+
+            return deleted;
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
