@@ -10,7 +10,7 @@ import { Plus } from "lucide-react";
 
 /* Internal Functions */
 import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
-import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi, duplicateProject as duplicateProjectApi, deleteProject as deleteProjectApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -34,7 +34,7 @@ export function ViewProject() {
             draft.title = title;
         });
 
-        await updateProject(project_id, { title });
+        await updateProjectApi(project_id, { title });
     }, [project_id]);
 
     const setProjectDescription = useCallback(async (description) => {
@@ -42,7 +42,7 @@ export function ViewProject() {
             draft.description = description;
         });
 
-        await updateProject(project_id, { description });
+        await updateProjectApi(project_id, { description });
     }, [project_id]);
 
     const getProject = useCallback(async () => {

@@ -5,7 +5,7 @@ import { createContext, useEffect, useCallback } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
-import { getMe as getMeApi, login as loginApi, logout as logoutApi, signup as signupApi } from "../../functions/endpoints";
+import { getMeApi, loginApi, logoutApi, signupApi } from "../../functions/endpoints";
 
 export const UserContext = createContext();
 

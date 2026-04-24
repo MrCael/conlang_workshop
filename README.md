@@ -35,6 +35,8 @@ These are some potential UI/UX fixes/features to add:
 - Fix bugs with resizing text areas
 - Refactor saving content in editable fields to possibly allow for an escape button to abort the edit
 - Update the delete project button on the project view page to send to the appropriate page
+- Autofocus first field on login and modal open
+- Fix popover boxes being layered under other elements
 
 ## Implimentation
 

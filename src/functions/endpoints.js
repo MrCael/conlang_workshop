@@ -5,12 +5,12 @@ import { callEndpoint } from "./utils";
 
 /* AUTH ENDPOINTS */
 
-export function login(username, password) {
+export function loginApi(username, password) {
     /*  Returns the status and a message */
     return callEndpoint(api.post, "/login", { username, password });
 }
 
-export function signup(username, email, password) {
+export function signupApi(username, email, password) {
     /*
         If successful, returns the status and a message
         If unsuccessful, returns the status and an object containing the invalid field and a message
@@ -18,12 +18,12 @@ export function signup(username, email, password) {
     return callEndpoint(api.post, "/signup", { username, email, password });
 }
 
-export function logout() {
+export function logoutApi() {
     /* Returns the status and a message */
     return callEndpoint(api.post, "/logout", {});
 }
 
-export function getMe() {
+export function getMeApi() {
     /*
         If successful, returns the status and a user object
         If unsuccessful, returns the status and a message
@@ -33,17 +33,17 @@ export function getMe() {
 
 /* PROJECT ENDPOINTS */
 
-export function createProject(typeId, title, description) {
+export function createProjectApi(typeId, title, description) {
     if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects`, { typeId, title, description });
+    return callEndpoint(api.post, `/projects`, { type_id: typeId, title, description });
 }
 
-export function getProject(projectId) {
+export function getProjectApi(projectId) {
     /*
         If successful, returns the status and the a project object
         If unsuccessful, returns the status and a message
@@ -51,7 +51,7 @@ export function getProject(projectId) {
     return callEndpoint(api.get, `/projects/${projectId}`);
 }
 
-export function updateProject(projectId, updates) {
+export function updateProjectApi(projectId, updates) {
     /*
         If successful, returns the status and the updated project object
         If unsuccessful, returns the status and a message
@@ -59,7 +59,7 @@ export function updateProject(projectId, updates) {
     return callEndpoint(api.patch, `/projects/${projectId}`, updates);
 }
 
-export function getProjectsOfType(typeId) {
+export function getProjectsApi(typeId) {
     if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
 
     /*
@@ -69,12 +69,12 @@ export function getProjectsOfType(typeId) {
    return callEndpoint(api.get, `/projects?type_id=${typeId}`);
 }
 
-export function deleteProject(projectId) {
+export function deleteProjectApi(projectId) {
     /* Returns the status and a message */
    return callEndpoint(api.delete, `/projects/${projectId}`);
 }
 
-export function duplicateProject(projectId) {
+export function duplicateProjectApi(projectId) {
     /*
         If successful, returns the status and the new project object
         If unsuccessful, returns the status and a message
@@ -82,8 +82,12 @@ export function duplicateProject(projectId) {
    return callEndpoint(api.post, `/projects/${projectId}/duplicate`);
 }
 
-export async function createSubProject(parentId, parentTypeId, title, description) {
+export async function createSubProjectApi(parentId, parentTypeId, title, description) {
     if (!parentTypeId || parentTypeId > 3) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
 
+    /*
+        If successful, returns the status and a new project object
+        If unsuccessful, returns the status and a message
+    */
     return callEndpoint(api.post, `/projects/${parentId}`, { type_id: parentTypeId + 1, title, description});
 }

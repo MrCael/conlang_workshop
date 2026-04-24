@@ -8,7 +8,7 @@ import { Plus, ArrowRight } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll, getProjectTypeLabels } from "../../functions/utils";
-import { getProjectsOfType, createProject as createProjectApi } from "../../functions/endpoints";
+import { getProjectsApi, createProjectApi } from "../../functions/endpoints";
 import { useOnKeyPressed } from "../../functions/hooks";
 
 /* Internal Components */
@@ -24,7 +24,7 @@ export function ListProjects({ typeId }) {
     const labels = getProjectTypeLabels(typeId);
 
     const getProjects = useCallback(async () => {
-        const projects = await getProjectsOfType(typeId);
+        const projects = await getProjectsApi(typeId);
 
         if (projects.status === 200) setProjects(projects.data.projects);
         else console.log("Error fetching projects:", projects.data.error);
