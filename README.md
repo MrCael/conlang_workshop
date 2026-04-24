@@ -32,6 +32,7 @@ These are some potential UI/UX fixes/features to add:
 - Add a popup when creating a project for the user to define a title and description before navigating to the project view page
 - Go over custom component names and make sure they all make sense
 - Possibly create a context to manage project information for the project list and view pages
+- Fix bugs with resizing text areas
 
 ## Implimentation
 

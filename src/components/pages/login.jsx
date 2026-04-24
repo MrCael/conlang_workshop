@@ -18,28 +18,28 @@ export function Login() {
     const navigate = useNavigate();
     const { login } = useUser();
 
-    const [username, setUsername] = useState(null);
-    const [password, setPassword] = useState(null);
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState(null);
 
     const usernameRef = useRef(null);
     const passwordRef = useRef(null);
 
-    const [error, setError] = useState(null);
-
     const formValidation = async () => {
         let valid = true;
         let invalidInputs = [];
+        let errorMessages = [];
         
         setError(null);
 
         if (username.length === 0) {
-            setError("Username cannot be empty");
+            errorMessages.push("Username cannot be empty");
             valid = false;
             invalidInputs.push(usernameRef);
         }
 
         if (password.length === 0) {
-            setError("Password cannot be empty");
+            errorMessages.push("Password cannot be empty");
             valid = false;
             invalidInputs.push(passwordRef);
         }
@@ -50,13 +50,14 @@ export function Login() {
             if (response.status === 200) {
                 navigate("/dashboard");
             } else {
-                setError(response.data.error);
+                errorMessages.push(response.data.error);
                 valid = false;
                 invalidInputs.push(usernameRef);
             }
         }
         
         if (!valid && invalidInputs.length > 0) {
+            setError(errorMessages[0]);
             invalidInputs[0].current.focus();
         }
     };

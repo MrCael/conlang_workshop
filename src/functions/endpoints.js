@@ -33,14 +33,14 @@ export function getMe() {
 
 /* PROJECT ENDPOINTS */
 
-export function createProjectOfType(type_id) {
+export function createProject(type_id, title, description) {
     if (!type_id) return { status: 400, data: { error: `Invalid project type: ${type}` } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects?type_id=${type_id}`);
+    return callEndpoint(api.post, `/projects`, { type_id, title, description });
 }
 
 export function getProject(project_id) {

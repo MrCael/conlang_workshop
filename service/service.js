@@ -187,23 +187,15 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
     const { parent_id = null } = req.params;
-    const { type_id } = req.query;
+    const { type_id, title, description } = req.body;
 
     try {
         const project = await withDBAppUser(req.user.user_id, async (client) => {
             const result = await client.query(
                 `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, created_by_id, last_updated_by_id)
-                VALUES (
-                    $1,
-                    $2,
-                    $3,
-                    'New Project',
-                    CONCAT('Created on ', TO_CHAR(CURRENT_DATE, 'FMMonth FMDD, FMYYYY'), ' by ', (SELECT username FROM cw_users WHERE id = $1)),
-                    $1,
-                    $1
-                )
+                VALUES ($1, $2, $3, $4, $5, $1, $1)
                 RETURNING *;`,
-                [req.user.user_id, type_id, parent_id]
+                [req.user.user_id, type_id, parent_id, title, description]
             );
 
             return result.rows[0];
