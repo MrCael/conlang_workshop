@@ -1,0 +1,58 @@
+import React from "react";
+
+/* External Functions */
+import { useState, useRef } from "react";
+
+/* Internal Functions */
+import { useOnKeyPressed } from "../../../functions/hooks";
+
+/* Internal Components */
+import { Modal } from "./modal";
+import { Card } from "../card";
+import { Input as UIInput } from "../input/formInput";
+
+export function CreateProject({ isModalOpen, setIsModalOpen, createProject }) {
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [error, setError] = useState(null);
+
+    const titleRef = useRef();
+    const ref = useOnKeyPressed(() => {
+        setTitle("");
+        setDescription("");
+        setError(null);
+        setIsModalOpen(false);
+    }, ["Escape"], isModalOpen);
+
+    const modalValidation = async () => {
+        setError(null);
+
+        if (title.length === 0) {
+            setError("Project must have a title");
+            titleRef.current.focus();
+        } else {
+            setIsModalOpen(false);
+            createProject(title, description);
+        }
+    };
+
+    return (
+        <Modal ref={ref} isOpen={isModalOpen}>
+            <Card variant="form" className="flex flex-col items-start gap-4 pb-6">
+                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={error} />
+                <div className="flex flex-col gap-2 w-full">
+                    <p>Description</p>
+                    <textarea onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-lg w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
+                </div>
+                <div className="flex flex-row gap-16 self-center">
+                    <button className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none" onClick={() => setIsModalOpen(false)}>
+                        Cancel
+                    </button>
+                    <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none" onClick={modalValidation}>
+                        Create
+                    </button>
+                </div>
+            </Card>
+        </Modal>
+    );
+}
