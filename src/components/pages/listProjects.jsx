@@ -43,7 +43,9 @@ export function ListProjects({ typeId }) {
 
     setAllowScroll(true);
 
-    useEffect(() => getProjects(), []);
+    useEffect(() => {
+        getProjects();
+    }, []);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">

@@ -17,12 +17,15 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject 
     const [error, setError] = useState(null);
 
     const titleRef = useRef();
-    const ref = useOnKeyPressed(() => {
+
+    const closeModal = () => {
         setTitle("");
         setDescription("");
         setError(null);
         setIsModalOpen(false);
-    }, ["Escape"], isModalOpen);
+    };
+
+    const ref = useOnKeyPressed(() => closeModal(), ["Escape"], isModalOpen);
 
     const modalValidation = async () => {
         setError(null);
@@ -45,10 +48,10 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject 
                     <textarea onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-lg w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
                 </div>
                 <div className="flex flex-row gap-16 self-center">
-                    <button className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none" onClick={() => setIsModalOpen(false)}>
+                    <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none">
                         Cancel
                     </button>
-                    <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none" onClick={modalValidation}>
+                    <button onClick={modalValidation} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none">
                         Create
                     </button>
                 </div>

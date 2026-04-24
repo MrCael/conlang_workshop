@@ -8,19 +8,21 @@ import { useImmer } from "use-immer";
 /* External Components */
 import { Plus } from "lucide-react";
 
+/* Internal Functions */
+import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
+import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi, duplicateProject as duplicateProjectApi, deleteProject as deleteProjectApi } from "../../functions/endpoints";
+
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
 import { Field as EditableField } from "../ui/editable/field";
 import { ProjectList } from "../ui/projectList";
-
-/* Internal Functions */
-import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
-import { getProject as getProjectApi, updateProject, createSubProject as createSubProjectApi, duplicateProject as duplicateProjectApi, deleteProject as deleteProjectApi } from "../../functions/endpoints";
+import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ViewProject() {
     const { project_id } = useParams();
 
     const [project, setProject] = useImmer(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const scrollRef = useRef();
     const titleRef = useRef();
@@ -56,10 +58,10 @@ export function ViewProject() {
         });
     }, []);
 
-    const createSubProject = useCallback(async () => {
-        const result = await createSubProjectApi(project_id, project?.type);
+    const createSubProject = useCallback(async (title, description) => {
+        const result = await createSubProjectApi(project_id, project?.type, title, description);
 
-        if (result.status === 201) navigate(`/projects/${result.data.project.id}`);
+        if (result.status === 201) refreshSubProjects(projects => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
     }, [navigate, project_id, project?.type]);
 
@@ -84,6 +86,7 @@ export function ViewProject() {
     if (project) {
         return (
             <div className="flex-1 flex flex-col gap-2">
+                <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} />
                 <div className="flex flex-row justify-between">
                     <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
                     <div className="flex flex-row items-center gap-2">
@@ -107,11 +110,11 @@ export function ViewProject() {
                                     {project.child_list_label}
                                 </a>
                             </h2>
-                            {project.sub_projects.length !== 0 && <button onClick={createSubProject} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
+                            {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList projects={project.sub_projects} labels={getProjectTypeLabels(project.child_type_id)} refresh={refreshSubProjects} createProject={createSubProject} parent_name={project.title} />
+                        <ProjectList projects={project.sub_projects} labels={getProjectTypeLabels(project.child_type_id)} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
                     </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">

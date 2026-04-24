@@ -33,57 +33,57 @@ export function getMe() {
 
 /* PROJECT ENDPOINTS */
 
-export function createProject(type_id, title, description) {
-    if (!type_id) return { status: 400, data: { error: `Invalid project type: ${type}` } };
+export function createProject(typeId, title, description) {
+    if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects`, { type_id, title, description });
+    return callEndpoint(api.post, `/projects`, { typeId, title, description });
 }
 
-export function getProject(project_id) {
+export function getProject(projectId) {
     /*
         If successful, returns the status and the a project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.get, `/projects/${project_id}`);
+    return callEndpoint(api.get, `/projects/${projectId}`);
 }
 
-export function updateProject(project_id, updates) {
+export function updateProject(projectId, updates) {
     /*
         If successful, returns the status and the updated project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.patch, `/projects/${project_id}`, updates);
+    return callEndpoint(api.patch, `/projects/${projectId}`, updates);
 }
 
-export function getProjectsOfType(type_id) {
-    if (!type_id) return { status: 400, data: { error: `Invalid project type: ${type}` } };
+export function getProjectsOfType(typeId) {
+    if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
 
     /*
         If successful, returns the status and a list of project objects
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.get, `/projects?type_id=${type_id}`);
+   return callEndpoint(api.get, `/projects?type_id=${typeId}`);
 }
 
-export function deleteProject(project_id) {
+export function deleteProject(projectId) {
     /* Returns the status and a message */
-   return callEndpoint(api.delete, `/projects/${project_id}`);
+   return callEndpoint(api.delete, `/projects/${projectId}`);
 }
 
-export function duplicateProject(project_id) {
+export function duplicateProject(projectId) {
     /*
         If successful, returns the status and the new project object
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.post, `/projects/${project_id}/duplicate`);
+   return callEndpoint(api.post, `/projects/${projectId}/duplicate`);
 }
 
-export async function createSubProject(parent_id, parent_type) {
-    if (!parent_type || parent_type > 3) return { status: 400, data: { error: `Projects of type ${parent_type} cannot have sub projects` } };
+export async function createSubProject(parentId, parentTypeId, title, description) {
+    if (!parentTypeId || parentTypeId > 3) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
 
-    return callEndpoint(api.post, `/projects/${parent_id}?type_id=${parent_type + 1}`);
+    return callEndpoint(api.post, `/projects/${parentId}`, { type_id: parentTypeId + 1, title, description});
 }

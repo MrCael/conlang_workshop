@@ -34,7 +34,7 @@ These are some potential UI/UX fixes/features to add:
 - Possibly create a context to manage project information for the project list and view pages
 - Fix bugs with resizing text areas
 - Refactor saving content in editable fields to possibly allow for an escape button to abort the edit
-- Reload project list instead of navigating to new project when creating project
+- Update the delete project button on the project view page to send to the appropriate page
 
 ## Implimentation
 

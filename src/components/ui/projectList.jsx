@@ -64,17 +64,17 @@ function ProjectListItem({ project, refresh, ...props }) {
     );
 }
 
-export function ProjectList({ projects, labels, refresh, createProject, parent_name = null, }) {
+export function ProjectList({ projects, labels, refresh, createProject, parentName = null, }) {
     if (projects.length === 0) {
         let missingProjectsText;
         
-        if (!parent_name) missingProjectsText = `${labels.plural} yet.`;
-        else missingProjectsText = `${labels.plural} in ${parent_name} yet.`;
+        if (!parentName) missingProjectsText = `${labels.plural} yet.`;
+        else missingProjectsText = `${labels.plural} in ${parentName} yet.`;
 
         return (
-            <div className={cn("flex-1 flex flex-col", !parent_name ? "bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3" : "")}>
-                <div className={cn("flex flex-col", !parent_name ? "m-auto text-center items-center text-3xl font-semibold gap-10" : "bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg")}>
-                    <div className={cn("flex flex-col", !parent_name ? "gap-2" : "self-center text-center leading-6")}>
+            <div className={cn("flex-1 flex flex-col", !parentName ? "bg-violet-300 rounded-4xl p-2 gap-2 min-h-0 overflow-y-auto pr-3" : "")}>
+                <div className={cn("flex flex-col", !parentName ? "m-auto text-center items-center text-3xl font-semibold gap-10" : "bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg")}>
+                    <div className={cn("flex flex-col", !parentName ? "gap-2" : "self-center text-center leading-6")}>
                         <p>
                             You don't have any {missingProjectsText}
                         </p>
@@ -82,15 +82,15 @@ export function ProjectList({ projects, labels, refresh, createProject, parent_n
                             Create one now!
                         </p>
                     </div>
-                    <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center", !parent_name ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
-                        <Plus size={!parent_name ? 40 : 20} /> Create {labels.singular}
+                    <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center", !parentName ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
+                        <Plus size={!parentName ? 40 : 20} /> Create {labels.singular}
                     </button>
                 </div>
             </div>
         );
     } else {
         return (
-            <div className={cn("flex-1 flex flex-col rounded-4xl p-2 pr-3 gap-2 min-h-0 overflow-y-auto", !parent_name ? "bg-violet-300" : "bg-slate-200 max-h-100")}>
+            <div className={cn("flex-1 flex flex-col rounded-4xl p-2 pr-3 gap-2 min-h-0 overflow-y-auto", !parentName ? "bg-violet-300" : "bg-slate-200 max-h-100")}>
                 {projects.map((project) => (
                     <ProjectListItem key={project.id} project={project} refresh={refresh} />
                 ))}
