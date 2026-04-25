@@ -30,19 +30,23 @@ export function ViewProject() {
     const navigate = useNavigate();
 
     const setProjectTitle = useCallback(async (title) => {
-        setProject(draft => {
-            draft.title = title;
-        });
+        if (title !== project.title) {
+            setProject(draft => {
+                draft.title = title;
+            });
 
-        await updateProjectApi(project_id, { title });
+            await updateProjectApi(project_id, { title });
+        }
     }, [project_id]);
 
     const setProjectDescription = useCallback(async (description) => {
-        setProject(draft => {
-            draft.description = description;
-        });
+        if (description !== project.description) {
+            setProject(draft => {
+                draft.description = description;
+            });
 
-        await updateProjectApi(project_id, { description });
+            await updateProjectApi(project_id, { description });
+        }
     }, [project_id]);
 
     const getProject = useCallback(async () => {
@@ -90,9 +94,9 @@ export function ViewProject() {
             <div className="flex-1 flex flex-col gap-2">
                 <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} type={project.labels.child.singular} />
                 <div className="flex flex-row justify-between">
-                    <div className="flex flex-col gap-2 pl-6 pt-2">
-                        <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pr-7" />
-                        <p className="text-lg font-semibold">
+                    <div className="flex flex-col">
+                        <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl px-6 pb-3 pt-2" />
+                        <p className="text-lg font-semibold pl-6">
                             {project?.labels.singular}
                         </p>
                     </div>

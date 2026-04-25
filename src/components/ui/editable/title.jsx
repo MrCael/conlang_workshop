@@ -43,7 +43,7 @@ export function Title({ title, setTitle, className }) {
     } else {
         return (
             <div ref={ref} className="flex flex-row items-center">
-                <h1 className={cn("font-bold", className)}>
+                <h1 className={cn("font-bold mr-2", className)}>
                     {title}
                 </h1>
                 <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="-ml-2" />
