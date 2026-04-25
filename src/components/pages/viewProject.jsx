@@ -9,7 +9,7 @@ import { useImmer } from "use-immer";
 import { Plus } from "lucide-react";
 
 /* Internal Functions */
-import { setPositionToParentTop } from "../../functions/utils";
+import { setAllowScroll, setPositionToParentTop } from "../../functions/utils";
 import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
@@ -78,6 +78,8 @@ export function ViewProject() {
 
         navigate(`/dashboard`); /* This will need to be updated. Send user to last page in nav history */
     }, [navigate, project_id]);
+
+    setAllowScroll(true);
 
     useEffect(() => {
         getProject();

@@ -137,7 +137,7 @@ export function LoggedInNav() {
             <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
             <div className="flex gap-3 items-center">
                 {popovers.map((data, index) => (
-                    <Popover key={index} data={data} />
+                    <Popover key={index} data={data} position={"top_right_bottom_right"} />
                 ))}
             </div>
         </>

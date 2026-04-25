@@ -32,7 +32,6 @@ These are some potential UI/UX fixes/features to add:
 - Possibly create a context to manage project information for the project list and view pages
 - Fix bugs with resizing text areas
 - Refactor saving content in editable fields to possibly allow for an escape button to abort the edit
-- Fix popover boxes being layered under other elements
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
 

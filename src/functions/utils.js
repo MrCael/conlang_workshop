@@ -292,11 +292,18 @@ export function toRelativeDateString(dateString) {
     else return date.toLocaleDateString();
 }
 
-/* This function takes in a lower case project type and returns the labels for that type */
-export function getProjectTypeLabels(type_id) {
-    if (type_id == 1) return { child: "family", singular: "Ecosystem", plural: "Ecosystems" };
-    else if (type_id == 2) return { child: "language", singular: "Family", plural: "Families" };
-    else if (type_id == 3) return { child: "dialect", singular: "Language", plural: "Languages" };
-    else if (type_id == 4) return { child: null, singular: "Dialect", plural: "Dialects" };
-    else return { child: null, singular: null, plural: null };
+/* This function takes in a snake case position string and a rect object and returns the correct style offset for a popover */
+export function getPopoverPositionOffsets(position, rect) {
+    if (position === "top_left_top_right") return { top: rect.top, left: rect.right + 8 };
+    else if (position === "top_left_bottom_right") return { top: rect.bottom, left: rect.right };
+    else if (position === "top_left_bottom_left") return { top: rect.bottom + 8, left: rect.left };
+    else if (position === "top_right_bottom_right") return { top: rect.bottom + 8, left: rect.right, transform: "translate(-100%)" };
+    else if (position === "top_right_bottom_left") return { top: rect.bottom, left: rect.left, transform: "translateX(-100%)" };
+    else if (position === "top_right_top_left") return { top: rect.top, left: rect.left - 8, transform: "translateX(-100%)" };
+    else if (position === "bottom_right_bottom_left") return { top: rect.bottom, left: rect.left - 8, transform: "translate(-100%, -100%)"};
+    else if (position === "bottom_right_top_left") return { top: rect.top, left: rect.left, transform: "translate(-100%, -100%)" };
+    else if (position === "bottom_right_top_right") return { top: rect.top - 8, left: rect.right, transform: "translate(-100%, -100%)"};
+    else if (position === "bottom_left_top_left") return { top: rect.top - 8, left: rect.left, transform: "translateY(-100%)"};
+    else if (position === "bottom_left_top_right") return { top: rect.top, left: rect.right, transform: "translateY(-100%)" };
+    else if (position === "bottom_left_bottom_right") return { top: rect.bottom, left: rect.right + 8, transform: "translateY(-100%)"};
 }

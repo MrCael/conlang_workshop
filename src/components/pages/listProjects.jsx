@@ -8,7 +8,7 @@ import { useImmer } from "use-immer";
 import { Plus, ArrowRight } from "lucide-react";
 
 /* Internal Functions */
-import { setAllowScroll, getProjectTypeLabels } from "../../functions/utils";
+import { setAllowScroll } from "../../functions/utils";
 import { getProjectsApi, createProjectApi } from "../../functions/endpoints";
 import { useOnKeyPressed } from "../../functions/hooks";
 
