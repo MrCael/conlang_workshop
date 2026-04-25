@@ -25,19 +25,15 @@ These are some potential UI/UX fixes/features to add:
 - Organize the README
 - Open source the project?
 
-- Add explicit indication of the project type on the project view page
 - Possibly add a button to view all projects of the current type on the view page?
 - Add some kind of indication of the project path that has been taken on the project view page
-- Add a popup when creating a project for the user to define a title and description before navigating to the project view page
+    - Update the delete project button on the project view page to send to the appropriate page
 - Go over custom component names and make sure they all make sense
 - Possibly create a context to manage project information for the project list and view pages
 - Fix bugs with resizing text areas
 - Refactor saving content in editable fields to possibly allow for an escape button to abort the edit
-- Update the delete project button on the project view page to send to the appropriate page
-- Autofocus first field on login and modal open
 - Fix popover boxes being layered under other elements
-- Reconcile last_updated_at field in database and codebase
-- Don't navigate when duplicating a project
+- Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
 
 ## Implimentation

@@ -86,7 +86,7 @@ export function ViewProject() {
     if (project) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} />
+                <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} type={project.labels.child.singular} />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col gap-2 pl-6 pt-2">
                         <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pr-7" />

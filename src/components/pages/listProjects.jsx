@@ -50,7 +50,7 @@ export function ListProjects({ typeId }) {
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
-            <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createProject} />
+            <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createProject} type={listData.labels.singular} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
                 <div className="flex flex-col text-start items-start">

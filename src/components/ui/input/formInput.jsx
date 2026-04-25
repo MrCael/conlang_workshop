@@ -11,7 +11,7 @@ import { Error } from "../error";
 import { Icon as IconButton } from "../icon";
 import { InputBox } from "./inputBox";
 
-export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null }, ref) {
+export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null, autoFocus = false }, ref) {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   
@@ -37,7 +37,7 @@ export const Input = forwardRef(function Input({ type = "text", title, placehold
             <p>
                 {title}
             </p>
-            <InputBox ref={ref} type={functionalType} placeholder={placeholder} width={100} onChange={onChange} CondIcon={ShowHideIcon} className="peer" />
+            <InputBox ref={ref} type={functionalType} placeholder={placeholder} width={100} onChange={onChange} CondIcon={ShowHideIcon} className="peer" autoFocus={autoFocus} />
             <Error message={error} />
             {children}
         </div>

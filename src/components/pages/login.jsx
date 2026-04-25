@@ -72,7 +72,7 @@ export function Login() {
                         Log In to Conlang Workshop
                     </h1>
                     <div className="flex flex-col gap-4">
-                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} />
+                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} autoFocus />
                         <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={error} />
                     </div>
                     <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>

@@ -154,7 +154,7 @@ export function Signup() {
                         Start your conlanging journey today!
                     </p>
                     <div className="flex flex-col gap-4">
-                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} />
+                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} autoFocus />
                         <UIInput ref={emailRef} title="Email" type="email" placeholder="Email Address" onChange={setEmail} error={emailError} />
                         <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
                             <div className="hidden peer-has-focus:block">

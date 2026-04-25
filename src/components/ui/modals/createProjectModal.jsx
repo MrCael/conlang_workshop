@@ -11,7 +11,7 @@ import { Modal } from "./modal";
 import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 
-export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject }) {
+export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject, type }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [error, setError] = useState(null);
@@ -42,7 +42,10 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject 
     return (
         <Modal ref={ref} isOpen={isModalOpen}>
             <Card variant="form" className="flex flex-col items-start gap-4 pb-6">
-                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={error} />
+                <p className="text-2xl font-semibold">
+                    New {type}
+                </p>
+                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={error} autoFocus />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
                     <textarea onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-lg w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
