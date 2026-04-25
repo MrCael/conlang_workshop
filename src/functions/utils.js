@@ -273,9 +273,16 @@ export function toRelativeDateString(dateString) {
     const now = new Date();
     const diff = now - date;
 
+    const minutes = Math.floor(diff / (1000 * 60));
+    if (minutes <= 3) return "Just Now";
+    else if (minutes < 60) return `${minutes} minutes ago`;
+
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    if (hours === 1) return "1 hour ago";
+    else if (hours < 24) return `${hours} hours ago`;
+
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return "Today";
-    else if (days === 1) return "Yesterday";
+    if (days === 1) return "Yesterday";
     else if (days < 7) return `${days} days ago`;
 
     const weeks = Math.floor(diff / (1000 * 60 * 60 * 24 * 7));
@@ -289,7 +296,7 @@ export function toRelativeDateString(dateString) {
     const years = now.getFullYear() - date.getFullYear();
     if (years === 1) return "1 year ago";
     else if (years > 1) return `${years} years ago`;
-    else return date.toLocaleDateString();
+    else return `on ${date.toLocaleDateString()}`;
 }
 
 /* This function takes in a snake case position string and a rect object and returns the correct style offset for a popover */
