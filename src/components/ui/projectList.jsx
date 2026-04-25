@@ -82,7 +82,7 @@ export function ProjectList({ projects, labels, refresh, createProject, parentNa
                             Create one now!
                         </p>
                     </div>
-                    <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center", !parentName ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
+                    <button onClick={createProject} className={cn("flex flex-row bg-violet-400 text-slate-50 hover:bg-violet-500 rounded-full gap-1 items-center outline-none", !parentName ? "pl-5 pr-7 py-5 cursor-pointer" : "self-center pl-3 pr-4 py-2")}>
                         <Plus size={!parentName ? 40 : 20} /> Create {labels.singular}
                     </button>
                 </div>

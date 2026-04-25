@@ -65,7 +65,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
         component = (
             <div ref={textRef} onClick={stopPropagationOnCurrent} className="flex flex-col self-start rounded-4xl bg-slate-200 px-6 py-4 min-w-full gap-2">
                 {fullShown ? text : shortText}
-                {text.length > 128 && <button onClick={() => setFullShown(!fullShown)} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer">
+                {text.length > 128 && <button onClick={() => setFullShown(!fullShown)} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer outline-none">
                     read {fullShown ? "less" : "more"}
                 </button>}
             </div>
@@ -78,7 +78,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
                 <h2 className="font-semibold text-2xl ml-6 cursor-pointer">
                     <a className="cursor-pointer">{title}</a>
                 </h2>
-                {!editing && <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="m-1" />}
+                {!editing && <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} className="hover:text-violet-500 group-focus:text-violet-500" />}
             </div>
             {component}
         </div>
