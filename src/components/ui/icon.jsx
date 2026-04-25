@@ -12,7 +12,7 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                default: "m-2",
+                default: "mx-2",
                 options: "align-middle"
             }
         },

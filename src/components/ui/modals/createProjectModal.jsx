@@ -5,6 +5,7 @@ import { useState, useRef } from "react";
 
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
+import { extendTextBox } from "../../../functions/utils";
 
 /* Internal Components */
 import { Modal } from "./modal";
@@ -48,7 +49,7 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject,
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={error} autoFocus />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
-                    <textarea onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-lg w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
+                    <textarea onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-lg w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
                 </div>
                 <div className="flex flex-row gap-16 self-center">
                     <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none">

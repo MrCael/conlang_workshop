@@ -37,7 +37,7 @@ export function ViewProject() {
 
             await updateProjectApi(project_id, { title });
         }
-    }, [project_id]);
+    }, [project_id, project]);
 
     const setProjectDescription = useCallback(async (description) => {
         if (description !== project.description) {
@@ -47,7 +47,7 @@ export function ViewProject() {
 
             await updateProjectApi(project_id, { description });
         }
-    }, [project_id]);
+    }, [project_id, project]);
 
     const getProject = useCallback(async () => {
         const result = await getProjectApi(project_id);

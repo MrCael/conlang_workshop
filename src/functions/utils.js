@@ -314,3 +314,9 @@ export function getPopoverPositionOffsets(position, rect) {
     else if (position === "bottom_left_top_right") return { top: rect.top, left: rect.right, transform: "translateY(-100%)" };
     else if (position === "bottom_left_bottom_right") return { top: rect.bottom, left: rect.right + 8, transform: "translateY(-100%)"};
 }
+
+/* This function extends the height of a text area when the text inside reaches the bottom */
+export function extendTextBox(e) {
+    e.target.style.height = "auto";
+    e.target.style.height = `${e.target.scrollHeight}px`;
+}
