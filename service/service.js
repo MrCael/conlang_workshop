@@ -219,31 +219,28 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
     
     try {
         const project = await withDBAppUser(user_id, async (client) => {
-            const project = await client.query(
-                `SELECT *,
-                    CASE 
-                        WHEN type < 4 THEN type + 1 
-                    END AS child_type_id,
-                    CASE
-                        WHEN type = 1 THEN 'Families'
-                        WHEN type = 2 THEN 'Languages'
-                        WHEN type = 3 THEN 'Dialects'
-                        WHEN type = 4 THEN NULL
-                    END AS child_list_label
+            const result = await client.query(
+                `SELECT *
                 FROM cw_projects
                 WHERE id = $1 AND owner_id = $2;`,
                 [project_id, user_id]
             );
-            /* Possibly remove child_type_id and child_list_label from the sql query and into the endpoint itself */
 
             /*
                 Add a join on the permissions table.
                 User may have permission to access project even if they aren't the owner.
             */
 
-            const sub_projects = await utils.getProjects(user_id, project.rows[0].child_type_id, project_id);
+            const project = result.rows[0];
 
-            return { ...project.rows[0], sub_projects };
+            /* Get project and sub project labels */
+            const labels = utils.getProjectTypeLabels(project.type);
+
+            /* Get sub projects */
+            const child_type_id = project.type < 4 ? project.type + 1 : null;
+            const sub_projects = await utils.getProjects(user_id, child_type_id, project_id);
+
+            return { ...project, labels, sub_projects };
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
@@ -295,8 +292,9 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
 
     try {
         const projects = await utils.getProjects(user_id, type_id);
+        const labels = utils.getProjectTypeLabels(type_id);
 
-        return res.status(200).json({ projects });
+        return res.status(200).json({ projects, labels });
     } catch (err) {
         console.log(err);
 

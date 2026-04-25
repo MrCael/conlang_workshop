@@ -37,6 +37,8 @@ These are some potential UI/UX fixes/features to add:
 - Autofocus first field on login and modal open
 - Fix popover boxes being layered under other elements
 - Reconcile last_updated_at field in database and codebase
+- Don't navigate when duplicating a project
+- Add a loading check to every page that needs to query the database
 
 ## Implimentation
 

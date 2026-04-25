@@ -175,3 +175,12 @@ export async function updateParentLastUpdated(client, user_id, parent_id) {
         [user_id, parent_id]
     );
 }
+
+/* This function gets labels relevant to a project given a type id */
+export function getProjectTypeLabels(type_id) {
+    if (type_id == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Family", plural: "Families" } };
+    else if (type_id == 2) return { singular: "Family", plural: "Families", child: { singular: "Language", plural: "Languages" } };
+    else if (type_id == 3) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
+    else if (type_id == 4) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
+    else return { singular: null, plural: null, child: null };
+}

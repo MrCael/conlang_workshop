@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useEffect, useState, useCallback } from "react";
+import { useImmer } from "use-immer";
 
 /* External Components */
 import { Plus, ArrowRight } from "lucide-react";
@@ -18,20 +19,20 @@ import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ListProjects({ typeId }) {
-    const [projects, setProjects] = useState([]);
+    const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const labels = getProjectTypeLabels(typeId);
-
     const getProjects = useCallback(async () => {
-        const projects = await getProjectsApi(typeId);
+        const result = await getProjectsApi(typeId);
 
-        if (projects.status === 200) setProjects(projects.data.projects);
-        else console.log("Error fetching projects:", projects.data.error);
+        if (result.status === 200) setListData(result.data);
+        else console.log("Error fetching projects:", result.data.error);
     }, []);
 
     const refreshProjects = useCallback((callback) => {
-        setProjects(prev => callback(prev));
+        setListData(draft => {
+            draft.projects = callback(draft.projects);
+        });
     }, []);
 
     const createProject = useCallback(async (title, description) => {
@@ -70,13 +71,13 @@ export function ListProjects({ typeId }) {
             <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex flex-row m-2 mb-5 justify-between">
                     <h1 className="font-bold text-4xl pl-4">
-                        Your {labels.plural}
+                        Your {listData.labels.plural}
                     </h1>
-                    {projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none">
+                    {listData.projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none">
                         <Plus /> Create
                     </button>}
                 </div>
-                <ProjectList projects={projects} labels={labels} refresh={refreshProjects} createProject={() => setIsModalOpen(true)} />
+                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setIsModalOpen(true)} />
             </div>
         </div>
     );

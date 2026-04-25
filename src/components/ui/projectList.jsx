@@ -13,7 +13,7 @@ import { Link as UILink } from "../ui/link";
 import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
-import { shortenText, toRelativeDateString, getProjectTypeLabels, cn } from "../../functions/utils";
+import { shortenText, toRelativeDateString, cn } from "../../functions/utils";
 import { deleteProjectApi, duplicateProjectApi } from "../../functions/endpoints";
 
 function ProjectListItem({ project, refresh, ...props }) {

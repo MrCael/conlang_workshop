@@ -9,7 +9,7 @@ import { useImmer } from "use-immer";
 import { Plus } from "lucide-react";
 
 /* Internal Functions */
-import { setPositionToParentTop, getProjectTypeLabels } from "../../functions/utils";
+import { setPositionToParentTop } from "../../functions/utils";
 import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
@@ -63,7 +63,7 @@ export function ViewProject() {
 
         if (result.status === 201) refreshSubProjects(projects => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
-    }, [navigate, project_id, project?.type]);
+    }, [project_id, project?.type]);
 
     const duplicateProject = useCallback(async () => {
         const result = await duplicateProjectApi(project_id);
@@ -88,7 +88,12 @@ export function ViewProject() {
             <div className="flex-1 flex flex-col gap-2">
                 <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} />
                 <div className="flex flex-row justify-between">
-                    <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-6 pr-7 pt-2 pb-3" />
+                    <div className="flex flex-col gap-2 pl-6 pt-2">
+                        <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pr-7" />
+                        <p className="text-lg font-semibold">
+                            {project?.labels.singular}
+                        </p>
+                    </div>
                     <div className="flex flex-row items-center gap-2">
                         <button onClick={duplicateProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-lg px-3 py-1 cursor-pointer">
                             Duplicate
@@ -103,18 +108,18 @@ export function ViewProject() {
                 </div>
                 <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} parentRef={scrollRef} />
-                    {project.child_list_label && <div ref={titleRef} className="flex flex-col gap-2">
+                    {project.labels.child.plural && <div ref={titleRef} className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6" onClick={() => setPositionToParentTop(scrollRef, titleRef)}>
                                 <a className="cursor-pointer">
-                                    {project.child_list_label}
+                                    {project.labels.child.plural}
                                 </a>
                             </h2>
                             {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList projects={project.sub_projects} labels={getProjectTypeLabels(project.child_type_id)} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
+                        <ProjectList projects={project.sub_projects} labels={project.labels.child} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
                     </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
