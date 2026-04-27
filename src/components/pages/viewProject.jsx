@@ -69,19 +69,28 @@ export function ViewProject() {
         else console.log("Error creating sub project:", result.data.error);
     }, [project_id, project?.type]);
 
-    const duplicateProject = useCallback(async () => {
-        const result = await duplicateProjectApi(project_id);
+    const options = [
+        {
+            label: "Duplicate",
+            onClick: useCallback(async () => {
+                const result = await duplicateProjectApi(project_id);
 
-        navigate(`/projects/${result.data.project.id}`);
-    }, [navigate, project_id]);
+                navigate(`/projects/${result.data.project.id}`);
+            }, [navigate, project_id])
+        },
+        {
+            label: "Share",
+            onClick: useCallback(() => {}, [])
+        },
+        {
+            label: "Delete",
+            onClick: useCallback(async () => {
+                await deleteProjectApi(project_id);
 
-    const shareProject = useCallback(() => {}, []);
-
-    const deleteProject = useCallback(async () => {
-        await deleteProjectApi(project_id);
-
-        navigate(`/dashboard`); /* This will need to be updated. Send user to last page in nav history */
-    }, [navigate, project_id]);
+                navigate(`/dashboard`); /* This will need to be updated. Send user to last page in nav history */
+            }, [navigate, project_id])
+        }
+    ];
 
     setAllowScroll(true);
 
@@ -101,16 +110,11 @@ export function ViewProject() {
                         </p>
                     </div>
                     <div className="flex flex-row items-center gap-2">
-                        {/* Turn these into a map */}
-                        <button onClick={duplicateProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none">
-                            Duplicate
-                        </button>
-                        <button onClick={shareProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none">
-                            Share
-                        </button>
-                        <button onClick={deleteProject} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none">
-                            Delete
-                        </button>
+                        {options.map((option, index) => (
+                            <button onClick={option.onClick} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none">
+                                {option.label}
+                            </button>
+                        ))}
                     </div>
                 </div>
                 <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
