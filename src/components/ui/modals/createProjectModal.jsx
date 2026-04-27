@@ -26,7 +26,7 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject,
         setIsModalOpen(false);
     };
 
-    const ref = useOnKeyPressed(() => closeModal(), ["Escape"], isModalOpen);
+    const ref = useOnKeyPressed((e) => closeModal(), ["Escape"]);
 
     const modalValidation = async () => {
         setError(null);

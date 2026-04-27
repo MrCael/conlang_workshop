@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 /* External Components */
 import { SquarePen } from "lucide-react";
@@ -16,29 +16,46 @@ import { Icon as IconButton } from "../icon";
 export function Title({ title, setTitle, className }) {
     const [editing, setEditing] = useState(false);
 
-    // Blur element when click outside is detected
-    let ref = useOnClickOutside(() => {
-        if (editing) ref.current.blur();
-    });
+    const ref = useRef();
 
-    // Blur element when enter key is pressed
-    ref = useOnKeyPressed(() => {
-        if (editing) ref.current.blur();
-    }, ["Enter", "NumpadEnter"], editing, ref);
+    /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
+    const handleTitleBlur = (saving) => {
+        if (editing) {
+            if (saving) setTitle(ref.current.value);
+            else ref.current.value = title
 
-    // Focus element when edit button is pressed
+            ref.current.blur();
+            setEditing(false);
+        }
+    };
+
+    /* Blur element and abort edit when click outside is detected */
+    useOnClickOutside((e) => {
+        handleTitleBlur(false);
+    }, ref);
+
+    /*
+        If the escape key is pressed, blur the text area and abort the edit
+        If either enter key is pressed, blur the text area and save the edit 
+    */
+    useOnKeyPressed((e) => {
+        if (e.key === "Escape") handleTitleBlur(false);
+        else handleTitleBlur(true);
+    }, ["Enter", "NumpadEnter", "Escape"], ref);
+
+    /* Focus element when edit button is pressed */
     useEffect(() => {
         if (editing) ref.current.focus();
     }, [editing]);
 
     if (editing) {
-        const onBlur = (e) => {
-            setEditing(false);
-            setTitle(e.target.value);
-        };
-
         return (
-            <input ref={ref} type="text" defaultValue={title} onBlur={onBlur} className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)} />
+            <input
+                ref={ref}
+                type="text"
+                defaultValue={title}
+                className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)}
+            />
         );
     } else {
         return (

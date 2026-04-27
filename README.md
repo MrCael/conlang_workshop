@@ -33,6 +33,7 @@ These are some potential UI/UX fixes/features to add:
 - Refactor saving content in editable fields to possibly allow for an escape button to abort the edit
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
+- Add a visual indication that editable text components have been saved
 
 ## Implimentation
 

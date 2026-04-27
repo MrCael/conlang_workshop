@@ -10,7 +10,6 @@ import { Plus, ArrowRight } from "lucide-react";
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
 import { getProjectsApi, createProjectApi } from "../../functions/endpoints";
-import { useOnKeyPressed } from "../../functions/hooks";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
