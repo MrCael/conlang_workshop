@@ -26,7 +26,7 @@ export function SavedIndicator({ title, visible, setVisible, className = "" }) {
         <AnimatePresence>
             {visible && <motion.div
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.1 }}
                 className={cn("border border-violet-400 text-violet-400 rounded-full px-2 ml-4 cursor-default opacity-0", className)}
             >

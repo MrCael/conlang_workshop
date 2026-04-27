@@ -25,19 +25,19 @@ These are some potential UI/UX fixes/features to add:
 - Organize the README
 - Open source the project?
 
-- Possibly add a button to view all projects of the current type on the view page?
+- Possibly add a button to view all projects of the current type on the view page
 - Add some kind of indication of the project path that has been taken on the project view page
     - Update the delete project button on the project view page to send to the appropriate page
 - Go over custom component names and make sure they all make sense
 - Possibly create a context to manage project information for the project list and view pages
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
-- Update popover exit animations as done with the save indication in the editable fields
 - Fix bug where if field is edited, entered, and aborted fast enough the saved icon still shows up
 - Format for different screen sizes
 - Restructure the create button on the different project list pages to attach a new project to a parent if needed
 - Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
 - Possibly make a context around the view and list project pages to hold the nav history
+- Add indication if what parent each sub project has on the general list page
 
 ## Implimentation
 

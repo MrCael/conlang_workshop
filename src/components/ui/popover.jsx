@@ -6,6 +6,9 @@ import { cva } from "class-variance-authority";
 import { createPortal } from "react-dom";
 import { useRef, forwardRef } from "react";
 
+/* External Components */
+import { AnimatePresence } from "framer-motion";
+
 /* Internal Functions */
 import { cn, getPopoverPositionOffsets } from "../../functions/utils";
 import { useOnClickOutside } from "../../functions/hooks";
@@ -29,8 +32,6 @@ const popoverVariants = cva(
 );
 
 const PopoverBody = forwardRef(function PopoverBody({ anchorRef, data, position, borderColor }, ref) {
-    if (!data.popoverShown) return null;
-
     const rect = anchorRef.current.getBoundingClientRect();
     const style = getPopoverPositionOffsets(position, rect);
 
@@ -39,8 +40,8 @@ const PopoverBody = forwardRef(function PopoverBody({ anchorRef, data, position,
             ref={ref}
             style={style}
             className={cn(popoverVariants({ borderColor }))}
-            animate={{ height: "auto", opacity: 1 }}
-            transition={{ duration: 0.1 }}
+            animate={{ height: "auto", opacity: 1, transition: { duration: 0.1 } }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.2 } }}
         >
             {data.content}
         </motion.div>,
@@ -59,7 +60,9 @@ export function Popover({ data, position, borderColor, ...props }) {
     return (
         <div {...props}>
             <IconButton ref={triggerRef} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
-            <PopoverBody ref={popoverRef} anchorRef={triggerRef} data={data} position={position} borderColor={borderColor} />
+            <AnimatePresence>
+                {data.popoverShown && <PopoverBody ref={popoverRef} anchorRef={triggerRef} data={data} position={position} borderColor={borderColor} />}
+            </AnimatePresence>
         </div>
     );
 }
