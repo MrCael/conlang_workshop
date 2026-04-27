@@ -368,7 +368,7 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
                     SELECT p.id, p.type, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
                     FROM cw_projects p
                     JOIN tree t ON t.id = p.parent_id
-                    WHERE p.owner_id = $2
+                    WHERE p.owner_id = $2 AND p.deleted = FALSE
                 ) SELECT *
                 FROM tree
                 ORDER BY depth ASC;`,
