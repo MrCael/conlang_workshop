@@ -48,7 +48,7 @@ export function Login() {
             const response = await login(username, password);
 
             if (response.status === 200) {
-                navigate("/dashboard");
+                navigate("/projects?typeId=1");
             } else {
                 errorMessages.push(response.data.error);
                 valid = false;

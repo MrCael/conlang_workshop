@@ -37,7 +37,7 @@ export function Hero() {
                         </a>
                     </Button>
                     <Button variant="solid" size="lg" className="shadow-2xl inline-flex items-center gap-2" asChild>
-                        <Link to="/dashboard">
+                        <Link to="/login">
                             Start Conlanging <ArrowRight />
                         </Link>
                     </Button>

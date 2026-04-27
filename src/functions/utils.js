@@ -43,7 +43,7 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
         },
         {
             title: "Home",
-            onClick: () => navigate("/dashboard"),
+            onClick: () => navigate("/projects?typeId=1"),
             Source: LayoutDashboard
         },
         {

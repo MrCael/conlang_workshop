@@ -3,6 +3,7 @@ import React from "react";
 /* External Functions */
 import { useEffect, useState, useCallback } from "react";
 import { useImmer } from "use-immer";
+import { useSearchParams } from "react-router-dom";
 
 /* External Components */
 import { Plus, ArrowRight } from "lucide-react";
@@ -17,16 +18,19 @@ import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
-export function ListProjects({ typeId }) {
+export function ListProjects() {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const typeId = searchParams.get("typeId");
 
     const getProjects = useCallback(async () => {
         const result = await getProjectsApi(typeId);
 
         if (result.status === 200) setListData(result.data);
         else console.log("Error fetching projects:", result.data.error);
-    }, []);
+    }, [typeId]);
 
     const refreshProjects = useCallback((callback) => {
         setListData(draft => {
@@ -39,13 +43,13 @@ export function ListProjects({ typeId }) {
 
         if (result.status === 201) refreshProjects(projects => [result.data.project, ...projects]);
         else console.log("Error creating project:", result.data.error);
-    }, []);
+    }, [typeId]);
 
     setAllowScroll(true);
 
     useEffect(() => {
         getProjects();
-    }, []);
+    }, [typeId]);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">

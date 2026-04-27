@@ -2,7 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useRef, useEffect, useCallback, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useImmer } from "use-immer";
 
 /* External Components */
@@ -21,11 +21,15 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 export function ViewProject() {
     const { project_id } = useParams();
 
+    const [searchParams, setSearchParams] = useSearchParams();
     const [project, setProject] = useImmer(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const from = searchParams.get("from");
+
     const scrollRef = useRef();
     const titleRef = useRef();
+    const historyRef = useRef([`/projects?type=${from}`]); // This link will need to change
 
     const navigate = useNavigate();
 
@@ -87,7 +91,7 @@ export function ViewProject() {
             onClick: useCallback(async () => {
                 await deleteProjectApi(project_id);
 
-                navigate(`/dashboard`); /* This will need to be updated. Send user to last page in nav history */
+                navigate(`/projects?typeId=1`); /* This will need to be updated. Send user to last page in nav history */
             }, [navigate, project_id])
         }
     ];

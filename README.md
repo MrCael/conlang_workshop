@@ -34,6 +34,10 @@ These are some potential UI/UX fixes/features to add:
 - Add a loading check to every page that needs to query the database
 - Update popover exit animations as done with the save indication in the editable fields
 - Fix bug where if field is edited, entered, and aborted fast enough the saved icon still shows up
+- Format for different screen sizes
+- Restructure the create button on the different project list pages to attach a new project to a parent if needed
+- Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
+- Possibly make a context around the view and list project pages to hold the nav history
 
 ## Implimentation
 

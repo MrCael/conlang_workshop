@@ -140,11 +140,11 @@ export function getPort() {
 */
 export async function getProjects(user_id, type_id, parent_id = null) {
     let params = [type_id, user_id];
-    let parent_condition = "p.parent_id IS NULL";
+    let parent_condition = "";
 
-    if (parent_id) {
+    if (parent_id !== null) {
         params.push(parent_id);
-        parent_condition = `p.parent_id = $${params.length}`;
+        parent_condition = `AND p.parent_id = $${params.length}`;
     }
 
     const projects = await withDBAppUser(user_id, async (client) => {
@@ -152,7 +152,7 @@ export async function getProjects(user_id, type_id, parent_id = null) {
             `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-            WHERE p.type = $1 AND ${parent_condition} AND p.deleted = false AND p.owner_id = $2
+            WHERE p.type = $1 AND p.deleted = FALSE AND p.owner_id = $2 ${parent_condition}
             ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
             params
         );
