@@ -32,7 +32,7 @@ export function Title({ title, setTitle, className }) {
     /* Blur element and abort edit when click outside is detected */
     useOnClickOutside((e) => {
         handleTitleBlur(false);
-    }, ref);
+    }, [ref]);
 
     /*
         If the escape key is pressed, blur the text area and abort the edit

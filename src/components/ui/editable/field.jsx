@@ -49,7 +49,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
     /* Blur element when click outside is detected */
     useOnClickOutside((e) => {
         handleTextBlur(false);
-    }, ref);
+    }, [ref]);
     
     /*
         If the escape key is pressed, blur the text area and abort the edit

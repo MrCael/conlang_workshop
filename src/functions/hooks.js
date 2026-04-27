@@ -10,7 +10,7 @@ import { ToolLayoutContext } from "../components/contextProviders/toolLayoutProv
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
 
 /* This hook detects clicks outside the component it is attached to */
-export function useOnClickOutside(callback, ref = useRef()) {
+export function useOnClickOutside(callback, refs) {
     const callbackRef = useRef(callback);
 
     useEffect(() => {
@@ -19,7 +19,7 @@ export function useOnClickOutside(callback, ref = useRef()) {
 
     useEffect(() => {
         const handleClick = (e) => {
-            if (ref.current && !ref.current.contains(e.target)) {
+            if (refs.every(ref => ref.current) && !refs.some(ref => ref.current.contains(e.target))) {
                 callbackRef.current(e);
             }
         };
@@ -29,9 +29,9 @@ export function useOnClickOutside(callback, ref = useRef()) {
         return () => {
             document.removeEventListener("mousedown", handleClick);
         }
-    }, [ref]);
+    }, [refs]);
 
-    return ref;
+    return refs;
 }
 
 /* This hook uses the UserContext to pull in relevant user session data */

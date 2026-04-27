@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { cva } from "class-variance-authority";
 import { createPortal } from "react-dom";
-import { useRef } from "react";
+import { useRef, forwardRef } from "react";
 
 /* Internal Functions */
 import { cn, getPopoverPositionOffsets } from "../../functions/utils";
@@ -28,7 +28,7 @@ const popoverVariants = cva(
     }
 );
 
-function PopoverBody({ anchorRef, data, position, borderColor, stopPropagation }) {
+const PopoverBody = forwardRef(function PopoverBody({ anchorRef, data, position, borderColor }, ref) {
     if (!data.popoverShown) return null;
 
     const rect = anchorRef.current.getBoundingClientRect();
@@ -36,29 +36,30 @@ function PopoverBody({ anchorRef, data, position, borderColor, stopPropagation }
 
     return createPortal(
         <motion.div
+            ref={ref}
             style={style}
             className={cn(popoverVariants({ borderColor }))}
             animate={{ height: "auto", opacity: 1 }}
             transition={{ duration: 0.1 }}
-            onClick={stopPropagation}
         >
             {data.content}
         </motion.div>,
         document.body
     );
-}
+});
 
-export function Popover({ data, position, borderColor, propagate = false, ...props }) {
-    const ref = useOnClickOutside(() => {
+export function Popover({ data, position, borderColor, ...props }) {
+    const triggerRef = useRef();
+    const popoverRef = useRef();
+
+    useOnClickOutside(() => {
         data.setPopoverShown(false);
-    });
-
-    const stopPropagation = propagate ? () => {} : (e) => e.stopPropagation();
+    }, [triggerRef, popoverRef]);
 
     return (
         <div {...props}>
-            <IconButton ref={ref} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
-            <PopoverBody anchorRef={ref} data={data} position={position} borderColor={borderColor} stopPropagation={stopPropagation} />
+            <IconButton ref={triggerRef} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
+            <PopoverBody ref={popoverRef} anchorRef={triggerRef} data={data} position={position} borderColor={borderColor} />
         </div>
     );
 }
