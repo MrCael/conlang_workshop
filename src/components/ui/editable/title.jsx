@@ -12,16 +12,21 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
+import { SavedIndicator } from "../savedIndicator";
 
 export function Title({ title, setTitle, className }) {
     const [editing, setEditing] = useState(false);
+    const [savedVisible, setSavedVisible] = useState(false);
 
     const ref = useRef();
 
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTitleBlur = (saving) => {
         if (editing) {
-            if (saving) setTitle(ref.current.value);
+            if (saving && ref.current.value !== title) {
+                setTitle(ref.current.value);
+                setSavedVisible(true);
+            }
             else ref.current.value = title
 
             ref.current.blur();
@@ -63,7 +68,10 @@ export function Title({ title, setTitle, className }) {
                 <h1 className={cn("font-bold", className)}>
                     {title}
                 </h1>
-                <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} />
+                {!editing && <>
+                    <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} />
+                    <SavedIndicator title="Title" visible={savedVisible} setVisible={setSavedVisible} />
+                </>}
             </div>
         );
     }

@@ -2,32 +2,36 @@ import React from "react";
 
 /* External Functions */
 import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 
 /* External Components */
 import { SquarePen } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
 import { cn, shortenText, extendTextBox } from "../../../functions/utils";
+import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
 /* Internal Components */
 import { Icon as IconButton } from "../icon";
-import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
+import { SavedIndicator } from "../savedIndicator";
 
 export function Field({ title, text, setText, parentRef, className = "" }) {
     const [editing, setEditing] = useState(false);
     const [shownText, setShownText] = useState(text);
     const [fullShown, setFullShown] = useState(false);
+    const [savedVisible, setSavedVisible] = useState(false);
 
     const ref = useRef();
 
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTextBlur = (saving) => {
         if (editing) {
-            if (saving) {
+            if (saving && ref.current.value !== text) {
                 setText(ref.current.value);
                 ref.current.value = fullShown ? ref.current.value : shortenText(ref.current.value, 128);
-            }
-            else ref.current.value = fullShown ? text : shortenText(text, 128);
+                setSavedVisible(true);
+            } else ref.current.value = fullShown ? text : shortenText(text, 128);
 
             ref.current.blur();
             setEditing(false);
@@ -82,7 +86,10 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
                 <h2 className="font-semibold text-2xl ml-6">
                     <a className="cursor-pointer">{title}</a>
                 </h2>
-                {!editing && <IconButton Source={SquarePen} onClick={editText} size={20} className="hover:text-violet-500 group-focus:text-violet-500" />}
+                {!editing && <>
+                    <IconButton Source={SquarePen} onClick={editText} size={20} className="hover:text-violet-500 group-focus:text-violet-500" />
+                    <SavedIndicator title="Description" visible={savedVisible} setVisible={setSavedVisible} className="border-violet-500 text-violet-500" />
+                </>}
             </div>
             <div className={cn("flex flex-col self-start rounded-4xl px-6 py-4 w-full gap-2", editing ? "bg-slate-50" : "bg-slate-200")}>
                 <textarea

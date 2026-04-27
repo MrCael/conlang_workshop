@@ -32,8 +32,8 @@ These are some potential UI/UX fixes/features to add:
 - Possibly create a context to manage project information for the project list and view pages
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
-- Add a visual indication that editable text components have been saved
-- Fix project duplication logic for sub project duplication
+- Update popover exit animations as done with the save indication in the editable fields
+- Fix bug where if field is edited, entered, and aborted fast enough the saved icon still shows up
 
 ## Implimentation
 
