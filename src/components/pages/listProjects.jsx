@@ -11,6 +11,7 @@ import { Plus, ArrowRight } from "lucide-react";
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
 import { getProjectsApi, createProjectApi } from "../../functions/endpoints";
+import { usePageHistory } from "../../functions/hooks";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
@@ -23,13 +24,23 @@ export function ListProjects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const { addPage, clearPageHistory } = usePageHistory();
+
     const typeId = searchParams.get("typeId");
+
+    if (typeId < 1 || typeId > 4) {
+        setSearchParams({ typeId: 1 });
+    }
 
     const getProjects = useCallback(async () => {
         const result = await getProjectsApi(typeId);
+        const data = result.data
 
-        if (result.status === 200) setListData(result.data);
-        else console.log("Error fetching projects:", result.data.error);
+        if (result.status === 200) {
+            setListData(data);
+            clearPageHistory();
+            addPage(`Your ${data.labels.plural}`);
+        } else console.log("Error fetching projects:", data.error);
     }, [typeId]);
 
     const refreshProjects = useCallback((callback) => {

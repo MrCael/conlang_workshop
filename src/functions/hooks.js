@@ -8,6 +8,7 @@ import { UserContext } from "../components/contextProviders/userProvider";
 import { GlobalLayoutContext } from "../components/contextProviders/globalLayoutProvider";
 import { ToolLayoutContext } from "../components/contextProviders/toolLayoutProvider";
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
+import { PageHistoryContext } from "../components/contextProviders/pageHistoryProvider";
 
 /* This hook detects clicks outside the component it is attached to */
 export function useOnClickOutside(callback, refs) {
@@ -77,4 +78,9 @@ export function useOnKeyPressed(callback, keyList, ref = useRef()) {
     }, [ref]);
 
     return ref;
+}
+
+/* This hook uses the PageHistoryContext to pull in the state variable that holds the page history for project list and view pages */
+export function usePageHistory() {
+    return useContext(PageHistoryContext);
 }

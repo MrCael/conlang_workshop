@@ -11,6 +11,7 @@ import { Plus } from "lucide-react";
 /* Internal Functions */
 import { setAllowScroll, setPositionToParentTop } from "../../functions/utils";
 import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
+import { usePageHistory } from "../../functions/hooks";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -20,6 +21,7 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ViewProject() {
     const { project_id } = useParams();
+    const { pageHistory, navigateToLastPage, addPage } = usePageHistory();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [project, setProject] = useImmer(null);
@@ -29,7 +31,6 @@ export function ViewProject() {
 
     const scrollRef = useRef();
     const titleRef = useRef();
-    const historyRef = useRef([`/projects?type=${from}`]); // This link will need to change
 
     const navigate = useNavigate();
 
@@ -55,9 +56,14 @@ export function ViewProject() {
 
     const getProject = useCallback(async () => {
         const result = await getProjectApi(project_id);
+        const data = result.data;
 
-        if (result.status === 200) setProject(result.data.project);
-        else console.log("Error fetching project:", result.data.error);
+        if (result.status === 200) {
+            const project = data.project;
+
+            setProject(project);
+            addPage(project.title);
+        } else console.log("Error fetching project:", result.data.error);
     }, [project_id]);
 
     const refreshSubProjects = useCallback((callback) => {
@@ -91,8 +97,8 @@ export function ViewProject() {
             onClick: useCallback(async () => {
                 await deleteProjectApi(project_id);
 
-                navigate(`/projects?typeId=1`); /* This will need to be updated. Send user to last page in nav history */
-            }, [navigate, project_id])
+                navigateToLastPage();
+            }, [project_id, navigateToLastPage])
         }
     ];
 
