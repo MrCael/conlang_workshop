@@ -6,7 +6,9 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useImmer } from "use-immer";
 
 /* External Components */
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
+import { Fragment } from "react";
+import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll, setPositionToParentTop } from "../../functions/utils";
@@ -29,7 +31,6 @@ export function ViewProject() {
 
     const scrollRef = useRef();
     const titleRef = useRef();
-    const historyRef = useRef([`/projects?type=${from}`]); // This link will need to change
 
     const navigate = useNavigate();
 
@@ -108,6 +109,19 @@ export function ViewProject() {
                 <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} type={project.labels.child.singular} />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
+                        {project.path.length > 0 && <div className="flex flex-row items-center gap-1 pl-6 my-2">
+                            {project.path.map((parent, index) => (
+                                <Fragment key={index}>
+                                    <Link to={`/projects/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer">
+                                        {parent.title}
+                                    </Link>
+                                    <ChevronRight size={20} />
+                                </Fragment>
+                            ))}
+                            <p className="font-semibold text-violet-400">
+                                {project.title}
+                            </p>
+                        </div>}
                         <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl px-6 pb-3 pt-2" />
                         <p className="text-lg font-semibold pl-6">
                             {project?.labels.singular}

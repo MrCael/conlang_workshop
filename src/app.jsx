@@ -64,7 +64,6 @@ function AppContent() {
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/projects" element={<ListProjects />} />
                                     <Route path="/projects/:project_id" element={<ViewProject />} />
-                                    <Route path="/languages" element={<Languages />} /> {/* This page may not be staying */}
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />

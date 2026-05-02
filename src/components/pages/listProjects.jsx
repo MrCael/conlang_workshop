@@ -25,6 +25,10 @@ export function ListProjects() {
 
     const typeId = searchParams.get("typeId");
 
+    if (typeId < 1 || typeId > 4) {
+        setSearchParams({ typeId: 1 });
+    }
+
     const getProjects = useCallback(async () => {
         const result = await getProjectsApi(typeId);
 

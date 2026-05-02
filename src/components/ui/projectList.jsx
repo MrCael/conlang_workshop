@@ -25,7 +25,7 @@ function ProjectListItem({ project, refresh, ...props }) {
 
     const actions = {
         onOpen: useCallback(() => {
-            navigate(`/projects/${project.id}?from=${project.type}`);
+            navigate(`/projects/${project.id}`);
         }, [navigate, project.id]),
 
         onDuplicate: useCallback(async () => {
@@ -46,7 +46,7 @@ function ProjectListItem({ project, refresh, ...props }) {
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
             <div className="flex flex-row justify-between items-center">
-                <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}?from=${project.type}`}>
+                <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
                     {project.title}
                 </UILink>
                 <OptionsPopover iconSize={22} position="top_right_top_left" borderColor="slate" actions={actions} />

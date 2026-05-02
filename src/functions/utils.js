@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { useEffect } from "react";
 
 /* External Components */
-import { ChevronLeft, LayoutDashboard, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
+import { ChevronLeft, TextAlignJustify, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
 
 /* Internal functions */
 import { useScroll } from "./hooks";
@@ -42,14 +42,9 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
             animate: true
         },
         {
-            title: "Home",
+            title: "Projects",
             onClick: () => navigate("/projects?typeId=1"),
-            Source: LayoutDashboard
-        },
-        {
-            title: "My Languages",
-            onClick: () => navigate("/languages"),
-            Source: Languages
+            Source: TextAlignJustify
         },
         {
             title: "Tools",
@@ -77,7 +72,7 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
             Source: Settings
         },
         {
-            title: "Editor*",
+            title: "Editor",
             onClick: () => navigate("/editor"),
             Source: Languages
         }

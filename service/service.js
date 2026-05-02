@@ -240,7 +240,24 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
             const child_type_id = project.type < 4 ? project.type + 1 : null;
             const sub_projects = await utils.getProjects(user_id, child_type_id, project_id);
 
-            return { ...project, labels, sub_projects };
+            const path = await client.query(
+                `WITH RECURSIVE project_path AS (
+                    SELECT id, title, parent_id
+                    FROM cw_projects
+                    WHERE id = $1
+
+                    UNION ALL
+
+                    SELECT p.id, p.title, p.parent_id
+                    FROM cw_projects p
+                    JOIN project_path pp ON pp.parent_id = p.id
+                ) SELECT *
+                FROM project_path
+                ORDER BY id ASC;`,
+                [project.parent_id]
+            );
+
+            return { ...project, labels, sub_projects, path: path.rows };
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
