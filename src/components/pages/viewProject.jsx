@@ -92,8 +92,9 @@ export function ViewProject() {
             onClick: useCallback(async () => {
                 await deleteProjectApi(project_id);
 
-                navigate(`/projects?typeId=1`); /* This will need to be updated. Send user to last page in nav history */
-            }, [navigate, project_id])
+                if (project?.parent_id !== null) navigate(`/projects/${project?.parent_id}`);
+                else navigate("/projects?typeId=1");
+            }, [navigate, project_id, project?.parent_id])
         }
     ];
 
