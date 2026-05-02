@@ -21,7 +21,6 @@ import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 import { ViewProject } from "./components/pages/viewProject";
-import { PageHistoryProvider } from "./components/contextProviders/pageHistoryProvider";
 
 import "./app.css";
 
@@ -52,7 +51,7 @@ function AppContent() {
     return (
         <BrowserRouter>
             <div className="flex flex-col min-h-screen bg-slate-200 text-slate-800" onClick={blurButtonsOnClick}>
-                {/* This wrapper allows scrolling to happen inside only on the pages it is necessary */}
+                {/* This wrapper allow scrolling to happen inside only on the pages it is necessary */}
                 {/* It may be slightly buggy, but I don't know yet */}
                 <div className={cn(allowScroll ? "h-screen" : "flex-1", "flex flex-col")}>
                     <Header />
@@ -63,10 +62,9 @@ function AppContent() {
                             <Route path="/login" element={<Login />} />
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
-                                    <Route element={<PageHistoryProvider />} >
-                                        <Route path="/projects" element={<ListProjects />} />
-                                        <Route path="/projects/:project_id" element={<ViewProject />} />
-                                    </Route>
+                                    <Route path="/projects" element={<ListProjects />} />
+                                    <Route path="/projects/:project_id" element={<ViewProject />} />
+                                    <Route path="/languages" element={<Languages />} /> {/* This page may not be staying */}
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />
