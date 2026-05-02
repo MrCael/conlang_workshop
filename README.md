@@ -34,6 +34,7 @@ These are some potential UI/UX fixes/features to add:
 - Restructure the create button on the different project list pages to attach a new project to a parent if needed
 - Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
 - Add indication if what parent each sub project has on the general list page
+- Refactor create project modal to allow user to select type when on the project list page
 
 ## Implimentation
 

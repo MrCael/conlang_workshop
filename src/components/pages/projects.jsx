@@ -6,7 +6,7 @@ import { useImmer } from "use-immer";
 import { useSearchParams } from "react-router-dom";
 
 /* External Components */
-import { Plus, ArrowRight } from "lucide-react";
+import { Plus, ArrowRight, ListFilter } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
@@ -21,7 +21,7 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 export function Projects() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [createModalOpen, setCreateModalOpen] = useState(false);
 
     const typeId = searchParams.get("typeId");
 
@@ -57,7 +57,7 @@ export function Projects() {
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
-            <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createProject} type={listData.labels.singular} />
+            <CreateProjectModal isModalOpen={createModalOpen} setIsModalOpen={setCreateModalOpen} createProject={createProject} type={listData.labels.singular} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
                 <div className="flex flex-col text-start items-start">
@@ -76,15 +76,20 @@ export function Projects() {
                 </div>
             </div>}
             <div className="flex-1 flex flex-col min-h-0">
-                <div className="flex flex-row m-2 mb-5 justify-between">
+                <div className="flex flex-row m-2 mb-5 gap-3">
                     <h1 className="font-bold text-4xl pl-4">
-                        Your {listData.labels.plural}
+                        Your Projects
                     </h1>
-                    {listData.projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none">
-                        <Plus /> Create
-                    </button>}
+                    {listData.projects.length !== 0 && <div className="flex-1 flex flex-row justify-between items-center">
+                        <button className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursoe-pointer">
+                            <ListFilter size={20} />
+                        </button>
+                        <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none">
+                            <Plus /> Create
+                        </button>
+                    </div>}
                 </div>
-                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setIsModalOpen(true)} />
+                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
             </div>
         </div>
     );

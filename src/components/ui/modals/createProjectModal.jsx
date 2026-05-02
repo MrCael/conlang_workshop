@@ -44,7 +44,7 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject,
         <Modal ref={ref} isOpen={isModalOpen}>
             <Card variant="form" className="flex flex-col items-start gap-4 pb-6">
                 <p className="text-2xl font-semibold">
-                    New {type}
+                    New Project
                 </p>
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={error} autoFocus />
                 <div className="flex flex-col gap-2 w-full">
