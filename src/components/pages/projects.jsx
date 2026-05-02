@@ -18,7 +18,7 @@ import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
-export function ListProjects() {
+export function Projects() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [isModalOpen, setIsModalOpen] = useState(false);
