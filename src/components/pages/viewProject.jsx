@@ -93,7 +93,7 @@ export function ViewProject() {
                 await deleteProjectApi(project_id);
 
                 if (project?.parent_id !== null) navigate(`/projects/${project?.parent_id}`);
-                else navigate("/projects?typeId=1");
+                else navigate("/projects");
             }, [navigate, project_id, project?.parent_id])
         }
     ];

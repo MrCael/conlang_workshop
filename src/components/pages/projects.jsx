@@ -26,20 +26,14 @@ export function Projects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [projectType, setProjectType] = useState(1);
-
-    const typeId = searchParams.get("typeId");
-
-    if (typeId < 1 || typeId > 4) {
-        setSearchParams({ typeId: 1 });
-    }
+    const [filters, setFilters] = useState({ typeId: 1 });
 
     const getProjects = useCallback(async () => {
-        const result = await getProjectsApi(typeId);
+        const result = await getProjectsApi(filters.typeId);
 
         if (result.status === 200) setListData(result.data);
         else console.log("Error fetching projects:", result.data.error);
-    }, [typeId]);
+    }, [filters.typeId]);
 
     const refreshProjects = useCallback((callback) => {
         setListData(draft => {
@@ -48,22 +42,22 @@ export function Projects() {
     }, []);
 
     const createProject = useCallback(async (title, description) => {
-        const result = await createProjectApi(typeId, title, description);
+        const result = await createProjectApi(filters.typeId, title, description);
 
         if (result.status === 201) refreshProjects(projects => [result.data.project, ...projects]);
         else console.log("Error creating project:", result.data.error);
-    }, [typeId]);
+    }, [filters.typeId]);
 
     setAllowScroll(true);
 
     useEffect(() => {
         getProjects();
-    }, [typeId]);
+    }, [filters.typeId]);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
             <CreateProjectModal isOpen={createModalOpen} setIsModalOpen={setCreateModalOpen} createProject={createProject} type={listData.labels.singular} />
-            <ProjectFilterModal isOpen={filterModalOpen} projectType={projectType} setIsModalOpen={setFilterModalOpen} />
+            <ProjectFilterModal isOpen={filterModalOpen} filters={filters} setFilters={setFilters} setIsModalOpen={setFilterModalOpen} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
                 <div className="flex flex-col text-start items-start">

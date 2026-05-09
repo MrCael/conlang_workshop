@@ -41,7 +41,7 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
         },
         {
             title: "Projects",
-            onClick: () => navigate("/projects?typeId=1"),
+            onClick: () => navigate("/projects"),
             Source: TextAlignJustify
         },
         {

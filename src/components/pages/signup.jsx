@@ -118,7 +118,7 @@ export function Signup() {
             const data = response.data;
 
             if (response.status === 201) {
-                navigate("/projects?typeId=1");
+                navigate("/projects");
             } else {
                 if (data?.field === "username") {
                     setUsernameError(data.error);
