@@ -7,17 +7,6 @@ import { useNavigate } from "react-router-dom";
 /* Internal Functions */
 import { cn } from "../../functions/utils";
 
-function Tooltip({ title, isCollapsed }) {
-
-    var opacity = isCollapsed ? "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" : "opacity-0";
-
-    return (
-        <div className={cn(opacity, "absolute left-15 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-slate-50 text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
-            {title}
-        </div>
-    );
-}
-
 export function Sidebar({ getSidebarItems, isCollapsed, setIsCollapsed, tools = false }) {
     const navigate = useNavigate();
 
@@ -46,7 +35,9 @@ export function Sidebar({ getSidebarItems, isCollapsed, setIsCollapsed, tools = 
                             {item.title}
                         </motion.a>
                     </button>
-                    <Tooltip title={item.title} isCollapsed={isCollapsed} />
+                    <div className={cn(isCollapsed ? "group-hover:opacity-100 group-focus-within:opacity-100" : "", "opacity-0 absolute left-13 ml-3 top-1/2 -translate-y-1/2 z-10 bg-violet-500 text-slate-50 text-sm px-3 py-1 rounded-full transition-opacity duration-400 pointer-events-none whitespace-nowrap")}>
+                        {item.title}
+                    </div>
                 </div>
             ))}
         </motion.div>
