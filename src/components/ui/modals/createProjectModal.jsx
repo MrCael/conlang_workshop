@@ -12,7 +12,7 @@ import { Modal } from "./modal";
 import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 
-export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject, type }) {
+export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, type }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [error, setError] = useState(null);
@@ -41,7 +41,7 @@ export function CreateProjectModal({ isModalOpen, setIsModalOpen, createProject,
     };
 
     return (
-        <Modal ref={ref} isOpen={isModalOpen}>
+        <Modal ref={ref} isOpen={isOpen}>
             <Card variant="form" className="flex flex-col items-start gap-4 pb-6">
                 <p className="text-2xl font-semibold">
                     New Project
