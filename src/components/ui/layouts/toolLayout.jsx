@@ -10,7 +10,7 @@ import { getToolsSidebarItems } from "../../../functions/utils";
 
 /* Internal Components */
 import { ToolLayoutProvider } from "../../contextProviders/toolLayoutProvider";
-import { Sidebar } from "../sidebars/sidebar";
+import { Sidebar } from "../sidebar";
 
 function ToolSidebar() {
     const { isToolSidebarCollapsed, setIsToolSidebarCollapsed } = useToolLayout();

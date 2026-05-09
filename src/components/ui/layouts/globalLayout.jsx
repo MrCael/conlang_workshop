@@ -9,7 +9,7 @@ import { getGlobalSidebarItems } from "../../../functions/utils";
 
 /* Internal Components */
 import { GlobalLayoutProvider } from "../../contextProviders/globalLayoutProvider";
-import { Sidebar } from "../sidebars/sidebar";
+import { Sidebar } from "../sidebar";
 
 function GlobalSidebar() {
     const { isGlobalSidebarCollapsed, setIsGlobalSidebarCollapsed } = useGlobalLayout();

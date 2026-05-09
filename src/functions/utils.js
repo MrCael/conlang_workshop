@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { useEffect } from "react";
 
 /* External Components */
-import { ChevronLeft, TextAlignJustify, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
+import { PanelLeft, TextAlignJustify, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
 
 /* Internal functions */
 import { useScroll } from "./hooks";
@@ -35,11 +35,9 @@ export function setAllowScroll(bool) {
 export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
     return [
         {
-            title: "Collapse",
-            tooltipTitle: "Extend",
+            title: "Menu",
             onClick: () => setIsCollapsed(!isCollapsed),
-            Source: ChevronLeft,
-            animate: true
+            Source: PanelLeft,
         },
         {
             title: "Projects",
