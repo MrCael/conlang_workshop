@@ -138,7 +138,7 @@ export function getPort() {
     This function returns a list of project objects given a type and an optional parent id.
     This function provides projects for each project list page as well as each project view page.
 */
-export async function getProjects(user_id, type_id, parent_id = null) {
+export async function getProjects(user_id, type_id, deleted, parent_id = null) {
     let params = [type_id, user_id];
     let parent_condition = "";
 
@@ -152,7 +152,7 @@ export async function getProjects(user_id, type_id, parent_id = null) {
             `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-            WHERE p.type = $1 AND p.deleted = FALSE AND p.owner_id = $2 ${parent_condition}
+            WHERE p.type = $1 AND p.deleted = ${deleted == "true" ? "TRUE" : "FALSE"} AND p.owner_id = $2 ${parent_condition}
             ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
             params
         );

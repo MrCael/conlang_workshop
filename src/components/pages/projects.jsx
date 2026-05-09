@@ -3,7 +3,6 @@ import React from "react";
 /* External Functions */
 import { useEffect, useState, useCallback } from "react";
 import { useImmer } from "use-immer";
-import { useSearchParams } from "react-router-dom";
 
 /* External Components */
 import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
@@ -22,18 +21,17 @@ import { Card } from "../ui/card";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
-    const [searchParams, setSearchParams] = useSearchParams();
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ typeId: 1 });
+    const [filters, setFilters] = useState({ typeId: 1, deleted: false });
 
     const getProjects = useCallback(async () => {
-        const result = await getProjectsApi(filters.typeId);
+        const result = await getProjectsApi(filters);
 
         if (result.status === 200) setListData(result.data);
         else console.log("Error fetching projects:", result.data.error);
-    }, [filters.typeId]);
+    }, [filters]);
 
     const refreshProjects = useCallback((callback) => {
         setListData(draft => {
@@ -52,7 +50,7 @@ export function Projects() {
 
     useEffect(() => {
         getProjects();
-    }, [filters.typeId]);
+    }, [filters, getProjects]);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">

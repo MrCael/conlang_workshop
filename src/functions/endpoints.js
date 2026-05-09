@@ -59,14 +59,14 @@ export function updateProjectApi(projectId, updates) {
     return callEndpoint(api.patch, `/projects/${projectId}`, updates);
 }
 
-export function getProjectsApi(typeId) {
-    if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
+export function getProjectsApi(filters) {
+    if (!filters.typeId) return { status: 400, data: { error: `Invalid project type: ${filters.typeId}` } };
 
     /*
         If successful, returns the status and a list of project objects
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.get, `/projects?type_id=${typeId}`);
+   return callEndpoint(api.get, `/projects?type_id=${filters.typeId}&deleted=${filters.deleted}`);
 }
 
 export function deleteProjectApi(projectId) {

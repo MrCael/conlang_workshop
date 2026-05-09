@@ -314,9 +314,11 @@ export function extendTextBox(e) {
     e.target.style.height = `${e.target.scrollHeight}px`;
 }
 
-export const projectTypes = [
-    { value: 1, label: "Ecosystem" },
-    { value: 2, label: "Family" },
-    { value: 3, label: "Language" },
-    { value: 4, label: "Dialect" },
-];
+export function getProjectTypes() {
+    return [
+        { value: 1, label: "Ecosystem" },
+        { value: 2, label: "Family" },
+        { value: 3, label: "Language" },
+        { value: 4, label: "Dialect" },
+    ];
+}

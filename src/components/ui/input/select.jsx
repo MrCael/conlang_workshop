@@ -11,7 +11,7 @@ import { Card } from "../card";
 export function Select({ value, setValue, options = [], placeholder = "Select an option" }) {
     return (
         <RadixSelect.Root value={value} onValueChange={setValue}>
-            <RadixSelect.Trigger className=" flex items-center justify-between w-64 rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-800 transition-colors hover:border-violet-400 focus:outline-none focus:border-violet-400 data-[state=open]:border-violet-400">
+            <RadixSelect.Trigger className="flex items-center justify-between w-64 rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-800 transition-colors hover:border-violet-400 focus:outline-none focus:border-violet-400 data-[state=open]:border-violet-400 hover:cursor-pointer">
                 <RadixSelect.Value placeholder={placeholder} />
                 <RadixSelect.Icon>
                     <ChevronDown className="h-4 w-4" />

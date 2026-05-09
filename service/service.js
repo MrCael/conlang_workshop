@@ -304,11 +304,11 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { type_id } = req.query;
+    const { type_id, deleted } = req.query;
     const user_id = req.user.user_id;
 
     try {
-        const projects = await utils.getProjects(user_id, type_id);
+        const projects = await utils.getProjects(user_id, type_id, deleted);
         const labels = utils.getProjectTypeLabels(type_id);
 
         return res.status(200).json({ projects, labels });
