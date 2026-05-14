@@ -138,21 +138,27 @@ export function getPort() {
     This function returns a list of project objects given a type and an optional parent id.
     This function provides projects for each project list page as well as each project view page.
 */
-export async function getProjects(user_id, type_id, deleted, parent_id = null) {
+export async function getProjects(user_id, type_id, parent_id = null, deleted = false, visibility = 1) {
     let params = [type_id, user_id];
-    let parent_condition = "";
+    let filters = [`p.type = $1`, `p.owner_id = $2`];
 
     if (parent_id !== null) {
         params.push(parent_id);
-        parent_condition = `AND p.parent_id = $${params.length}`;
+        filters.push(`p.parent_id = $${params.length}`);
     }
+
+    params.push(deleted == "true" ? "TRUE" : "FALSE");
+    filters.push(`p.deleted = $${params.length}`);
+
+    params.push(visibility);
+    filters.push(`p.visibility = $${params.length}`);
 
     const projects = await withDBAppUser(user_id, async (client) => {
         const result = await client.query(
             `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-            WHERE p.type = $1 AND p.deleted = ${deleted == "true" ? "TRUE" : "FALSE"} AND p.owner_id = $2 ${parent_condition}
+            WHERE ${filters.join(" AND ")}
             ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
             params
         );

@@ -36,6 +36,7 @@ These are some potential UI/UX fixes/features to add:
 - Add indication if what parent each sub project has on the general list page
 - Refactor create project modal to allow user to select type when on the project list page
 - Add the transition-colors class to all buttons
+- Fix overscroll color behavior for scrollable divs
 
 ## Implimentation
 

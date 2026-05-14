@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
-import { getProjectTypes, cn } from "../../../functions/utils";
+import { getProjectTypes, cn, getVisibilityTypes } from "../../../functions/utils";
 
 /* Internal Components */
 import { Modal } from "./modal";
@@ -18,15 +18,17 @@ import { Select } from "../input/select";
 export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen }) {
     const [typeId, setTypeId] = useState(filters.typeId);
     const [deleted, setDeleted] = useState(filters.deleted);
+    const [visibility, setVisibility] = useState(filters.visibility);
 
     const closeModal = () => {
         setTypeId(filters.typeId);
         setDeleted(filters.deleted);
+        setVisibility(filters.visibility);
         setIsModalOpen(false);
     };
 
     const applyFilters = () => {
-        setFilters({ typeId, deleted });
+        setFilters({ typeId, deleted, visibility });
         setIsModalOpen(false);
     };
 
@@ -43,6 +45,12 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
                         Project Type
                     </p>
                     <Select value={typeId} setValue={setTypeId} options={getProjectTypes()} />
+                </div>
+                <div className="flex flex-col gap-2 w-full">
+                    <p>
+                        Visibility
+                    </p>
+                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} />
                 </div>
                 <div onClick={() => setDeleted(!deleted)} className="group flex flex-row gap-2 items-center hover:cursor-pointer">
                     <span className={cn("flex items-center justify-center h-5 w-5 rounded-lg transition-colors", deleted ? "bg-violet-400" : "border border-slate-300 group-hover:border-violet-400 group-focus:border-violet-400")}>

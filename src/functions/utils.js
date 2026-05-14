@@ -322,3 +322,12 @@ export function getProjectTypes() {
         { value: 4, label: "Dialect" },
     ];
 }
+
+export function getVisibilityTypes() {
+    return [
+        { value: 1, label: "Private" },
+        { value: 2, label: "Invite Only" },
+        { value: 3, label: "Public" },
+        { value: 4, label: "Unlisted" }
+    ];
+}

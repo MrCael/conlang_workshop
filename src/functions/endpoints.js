@@ -60,13 +60,14 @@ export function updateProjectApi(projectId, updates) {
 }
 
 export function getProjectsApi(filters) {
-    if (!filters.typeId) return { status: 400, data: { error: `Invalid project type: ${filters.typeId}` } };
+    if (filters.typeId < 1 || filters.typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${filters.typeId}` } };
+    if (filters.visibility < 1 || filters.visibility > 4) return { status: 400, data: { error: `Invalid project visibility id: ${filters.visibility}` } };
 
     /*
         If successful, returns the status and a list of project objects
         If unsuccessful, returns the status and a message
     */
-   return callEndpoint(api.get, `/projects?type_id=${filters.typeId}&deleted=${filters.deleted}`);
+   return callEndpoint(api.get, `/projects?type_id=${filters.typeId}&deleted=${filters.deleted}&visibility=${filters.visibility}`);
 }
 
 export function deleteProjectApi(projectId) {
