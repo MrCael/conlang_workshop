@@ -102,7 +102,7 @@ function UserMenu() {
                     </UILink>
                 ))}
                 <hr className="border-slate-300" />
-                <button onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-slate-50 hover:bg-violet-500 focus:bg-violet-500 w-fit px-2 py-1 cursor-pointer outline-none mt-1">
+                <button onClick={onLogout} className="flex flex-row items-center gap-1 rounded-full bg-violet-400 text-slate-50 hover:bg-violet-500 focus:bg-violet-500 w-fit px-2 py-1 cursor-pointer outline-none mt-1 transition-colors duration-200">
                     <p>Logout</p>
                     <LogOut size={15} className="relative top-px" />
                 </button>

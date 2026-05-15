@@ -113,7 +113,7 @@ export function ViewProject() {
                         {project.path.length > 0 && <div className="flex flex-row items-center gap-1 pl-6 my-2">
                             {project.path.map((parent, index) => (
                                 <Fragment key={index}>
-                                    <Link to={`/projects/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer">
+                                    <Link to={`/projects/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
                                         {parent.title}
                                     </Link>
                                     <ChevronRight size={20} />
@@ -130,7 +130,7 @@ export function ViewProject() {
                     </div>
                     <div className="flex flex-row items-center gap-2">
                         {options.map((option, index) => (
-                            <button key={index} onClick={option.onClick} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none">
+                            <button key={index} onClick={option.onClick} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 {option.label}
                             </button>
                         ))}
@@ -145,7 +145,7 @@ export function ViewProject() {
                                     {project.labels.child.plural}
                                 </a>
                             </h2>
-                            {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none">
+                            {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
@@ -156,7 +156,7 @@ export function ViewProject() {
                             <h2 className="font-semibold text-2xl ml-6">
                                 Goals
                             </h2>
-                            <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none">
+                            <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                 <Plus /> <p>Create</p>
                             </button>
                         </div>
@@ -166,7 +166,7 @@ export function ViewProject() {
                                     <p>You don't have any goals for {project.title} yet.</p>
                                     <p>Create one now!</p>
                                 </div>
-                                <button className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 focus:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center outline-none">
+                                <button className="flex flex-row self-center gap-1 bg-violet-400 text-slate-50 hover:bg-violet-500 focus:bg-violet-500 rounded-full pl-3 pr-4 py-2 items-center outline-none transition-colors duration-200">
                                     <Plus /> Create Goal
                                 </button>
                             </div>

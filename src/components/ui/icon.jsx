@@ -23,7 +23,7 @@ const buttonVariants = cva(
 );
 
 const sourceVariants = cva(
-    "cursor-pointer w-fit h-fit",
+    "cursor-pointer w-fit h-fit transition-colors duration-200",
     {
         variants: {
             variant: {

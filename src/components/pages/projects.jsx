@@ -79,10 +79,10 @@ export function Projects() {
                         Your Projects
                     </h1>
                     <div className="flex-1 flex flex-row justify-between items-center">
-                        <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors">
+                        <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
                             <ListFilter size={20} />
                         </button>
-                        {listData.projects.length !== 0 && <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors">
+                        {listData.projects.length !== 0 && <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
                             <Plus /> Create
                         </button>}
                     </div>

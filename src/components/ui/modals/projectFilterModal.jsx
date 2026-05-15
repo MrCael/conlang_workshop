@@ -53,16 +53,16 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
                     <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} />
                 </div>
                 <div onClick={() => setDeleted(!deleted)} className="group flex flex-row gap-2 items-center hover:cursor-pointer">
-                    <span className={cn("flex items-center justify-center h-5 w-5 rounded-lg transition-colors", deleted ? "bg-violet-400" : "border border-slate-300 group-hover:border-violet-400 group-focus:border-violet-400")}>
+                    <span className={cn("flex items-center justify-center h-5 w-5 rounded-lg transition-colors duration-200", deleted ? "bg-violet-400" : "border border-slate-300 group-hover:border-violet-400 group-focus:border-violet-400")}>
                         {deleted && <Check className="h-4 w-4 text-slate-50" strokeWidth={4} />}
                     </span>
                     Deleted
                 </div>
                 <div className="flex flex-row gap-4 self-center">
-                    <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 rounded-full px-4 py-2 cursor-pointer outline-none transition-colors">
+                    <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 rounded-full px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                         Cancel
                     </button>
-                    <button onClick={applyFilters} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 rounded-full px-4 py-2 cursor-pointer outline-none transition-colors">
+                    <button onClick={applyFilters} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 rounded-full px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                         Apply
                     </button>
                 </div>

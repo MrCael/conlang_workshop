@@ -101,7 +101,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
                     rows="1"
                     disabled={!editing}
                 />
-                {text.length > 128 && !editing && <button onClick={() => setFullShown(!fullShown)} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer outline-none">
+                {text.length > 128 && !editing && <button onClick={() => setFullShown(!fullShown)} className="text-violet-400 hover:underline hover:decoration-violet-400 w-fit cursor-pointer outline-none transition-colors duration-200">
                     read {fullShown ? "less" : "more"}
                 </button>}
             </div>

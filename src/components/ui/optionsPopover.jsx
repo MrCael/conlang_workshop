@@ -26,7 +26,7 @@ function Options({ actions, setOptionsShown }) {
                 };
 
                 return (
-                    <button key={index} onClick={onClick} className="w-fit h-fit hover:text-violet-400 focus:text-violet-400 cursor-pointer outline-none">
+                    <button key={index} onClick={onClick} className="w-fit h-fit hover:text-violet-400 focus:text-violet-400 cursor-pointer outline-none transition-colors duration-200">
                         {option.label}
                     </button>
                 );

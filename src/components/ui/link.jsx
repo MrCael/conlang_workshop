@@ -11,7 +11,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../../functions/utils";
 
 const linkVariants = cva(
-    "h-fit w-fit outline-none cursor-pointer",
+    "h-fit w-fit outline-none cursor-pointer transition-colors duration-200",
     {
         variants: {
             variant: {

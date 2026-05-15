@@ -22,20 +22,23 @@ These are some potential UI/UX fixes/features to add:
 
 ## TODO
 
+### Large
+
 - Organize the README
 - Open source the project?
+- Format for different screen sizes
+- Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
+
+### Small
 
 - Go over custom component names and make sure they all make sense
 - Possibly create a context to manage project information for the project list and view pages
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
 - Fix bug where if field is edited, entered, and aborted fast enough the saved icon still shows up
-- Format for different screen sizes
 - Restructure the create button on the different project list pages to attach a new project to a parent if needed
-- Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
 - Add indication if what parent each sub project has on the general list page
 - Refactor create project modal to allow user to select type when on the project list page
-- Add the transition-colors class to all buttons
 - Fix overscroll color behavior for scrollable divs
 
 ## Implimentation
