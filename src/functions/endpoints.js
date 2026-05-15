@@ -60,8 +60,8 @@ export function updateProjectApi(projectId, updates) {
 }
 
 export function getProjectsApi(filters) {
-    if (filters.typeId < 1 || filters.typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${filters.typeId}` } };
-    if (filters.visibility < 1 || filters.visibility > 4) return { status: 400, data: { error: `Invalid project visibility id: ${filters.visibility}` } };
+    if (filters.typeId < 1 || filters.typeId > 5) return { status: 400, data: { error: `Invalid project type id: ${filters.typeId}` } };
+    if (filters.visibility < 1 || filters.visibility > 5) return { status: 400, data: { error: `Invalid project visibility id: ${filters.visibility}` } };
 
     /*
         If successful, returns the status and a list of project objects

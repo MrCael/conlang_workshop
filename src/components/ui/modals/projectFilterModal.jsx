@@ -76,8 +76,6 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
     Child Of?
     Last Edited Date
     Owner
-    Deleted
-    Visibility
     Shared
 
     Order By:

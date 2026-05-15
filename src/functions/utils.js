@@ -320,6 +320,7 @@ export function getProjectTypes() {
         { value: 2, label: "Family" },
         { value: 3, label: "Language" },
         { value: 4, label: "Dialect" },
+        { value: 5, label: "All" }
     ];
 }
 
@@ -328,6 +329,7 @@ export function getVisibilityTypes() {
         { value: 1, label: "Private" },
         { value: 2, label: "Invite Only" },
         { value: 3, label: "Public" },
-        { value: 4, label: "Unlisted" }
+        { value: 4, label: "Unlisted" },
+        { value: 5, label: "All" }
     ];
 }

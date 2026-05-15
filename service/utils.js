@@ -139,8 +139,14 @@ export function getPort() {
     This function provides projects for each project list page as well as each project view page.
 */
 export async function getProjects(user_id, type_id, parent_id = null, deleted = false, visibility = 1) {
-    let params = [type_id, user_id];
-    let filters = [`p.type = $1`, `p.owner_id = $2`];
+    let params = [user_id];
+    let filters = [`p.owner_id = $1`];
+    let order = ["p.pinned DESC"];
+
+    if (type_id < 5) {
+        params.push(type_id);
+        filters.push(`p.type = $${params.length}`);
+    } else order.push("p.type ASC");
 
     if (parent_id !== null) {
         params.push(parent_id);
@@ -150,8 +156,12 @@ export async function getProjects(user_id, type_id, parent_id = null, deleted = 
     params.push(deleted == "true" ? "TRUE" : "FALSE");
     filters.push(`p.deleted = $${params.length}`);
 
-    params.push(visibility);
-    filters.push(`p.visibility = $${params.length}`);
+    if (visibility < 5) {
+        params.push(visibility);
+        filters.push(`p.visibility = $${params.length}`);
+    }
+
+    order.push("p.last_updated_at DESC");
 
     const projects = await withDBAppUser(user_id, async (client) => {
         const result = await client.query(
@@ -159,7 +169,7 @@ export async function getProjects(user_id, type_id, parent_id = null, deleted = 
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
             WHERE ${filters.join(" AND ")}
-            ORDER BY p.pinned DESC, p.last_updated_at DESC;`,
+            ORDER BY ${order.join(", ")};`,
             params
         );
 
