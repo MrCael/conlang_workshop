@@ -136,9 +136,7 @@ export function Signup() {
             }
         }
 
-        if (!valid && invalidInputs.length > 0) {
-            invalidInputs[0].current.focus();
-        }
+        if (!valid && invalidInputs.length > 0) invalidInputs[0].current.focus();
     };
 
     setAllowScroll(false);

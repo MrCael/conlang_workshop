@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../../functions/utils";
 
 const inputBoxVariants = cva(
-    "inline-flex items-center border border-slate-300 rounded-lg focus-within:border-violet-400",
+    "inline-flex items-center border border-slate-300 rounded-2xl focus-within:border-violet-400",
     {
         variants: {
             width: {
@@ -23,7 +23,7 @@ const inputBoxVariants = cva(
     }
 );
 
-export const InputBox = forwardRef(function InputBox({ type, placeholder, className, width, onChange = () => {}, CondIcon, autoFocus = false }, ref) {
+export const InputBox = forwardRef(({ type, placeholder, className, width, onChange = () => {}, CondIcon, autoFocus = false }, ref) => {
     return (
         <label className={className}>
             <div className={cn(inputBoxVariants({ width }))}>

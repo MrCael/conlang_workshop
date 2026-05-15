@@ -44,7 +44,7 @@ const sourceVariants = cva(
     }
 );
 
-export const Icon = forwardRef(function Icon({ variant, Source, onClick, className, notifications = false, size = 24, strokeWidth = 2, ...props }, ref) {    
+export const Icon = forwardRef(({ variant, Source, onClick, className, notifications = false, size = 24, strokeWidth = 2, ...props }, ref) => {    
     return (
         <button ref={ref} className={cn(buttonVariants({ variant }))} onClick={onClick} {...props}>
             <Source className={cn(sourceVariants({ variant, notifications, className }))} size={size} strokeWidth={strokeWidth} />

@@ -4,7 +4,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { forwardRef } from "react";
 
-export const Modal = forwardRef(function Modal({ isOpen = false, children }, ref) {
+export const Modal = forwardRef(({ isOpen = false, children }, ref) => {
     if (!isOpen) return null;
 
     return createPortal(

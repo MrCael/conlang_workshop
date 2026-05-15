@@ -36,15 +36,15 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
 
     return (
         <Modal ref={ref} isOpen={isOpen}>
-            <Card variant="form" className="flex flex-col items-start gap-4">
-                <p className="font-bold">
+            <Card variant="form" className="flex flex-col items-start gap-4 w-100">
+                <p className="text-2xl font-semibold">
                     Filters
                 </p>
                 <div className="flex flex-col gap-2 w-full">
                     <p>
                         Project Type
                     </p>
-                    <Select value={typeId} setValue={setTypeId} options={getProjectTypes()} />
+                    <Select value={typeId} setValue={setTypeId} options={getProjectTypes(true)} />
                 </div>
                 <div className="flex flex-col gap-2 w-full">
                     <p>

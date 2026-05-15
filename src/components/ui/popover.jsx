@@ -31,7 +31,7 @@ const popoverVariants = cva(
     }
 );
 
-const PopoverBody = forwardRef(function PopoverBody({ anchorRef, data, position, borderColor }, ref) {
+const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref) => {
     const rect = anchorRef.current.getBoundingClientRect();
     const style = getPopoverPositionOffsets(position, rect);
 

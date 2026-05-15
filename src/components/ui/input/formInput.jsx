@@ -11,7 +11,7 @@ import { Error } from "../error";
 import { Icon as IconButton } from "../icon";
 import { InputBox } from "./inputBox";
 
-export const Input = forwardRef(function Input({ type = "text", title, placeholder, onChange, error, children = null, autoFocus = false }, ref) {
+export const Input = forwardRef(({ type = "text", title, placeholder, onChange, error, children = null, autoFocus = false }, ref) => {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   
