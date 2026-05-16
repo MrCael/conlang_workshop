@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
@@ -14,14 +14,14 @@ import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 import { Select } from "../input/select";
 import { Error } from "../error";
-import { GroupSelect } from "../input/groupSelect";
 
 export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filterTypeId }) {
-    const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : undefined);
-    const [parentId, setParentId] = useState(undefined);
+    const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : "");
+    const [parentId, setParentId] = useState("");
     const [parentOptions, setParentOptions] = useState([]);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
+    
     const [titleError, setTitleError] = useState(null);
     const [typeError, setTypeError] = useState(null);
     const [parentError, setParentError] = useState(null);
@@ -31,8 +31,8 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
     const parentRef = useRef();
 
     const closeModal = () => {
-        setTypeId(filterTypeId != 5 ? filterTypeId : undefined);
-        setParentId(undefined);
+        setTypeId(filterTypeId != 5 ? filterTypeId : "");
+        setParentId("");
         setTitle("");
         setDescription("");
         setTitleError(null);
@@ -50,13 +50,13 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         setTypeError(null);
         setParentError(null);
 
-        if (typeId === undefined) {
+        if (typeId === "") {
             setTypeError("Project must have a type");
             valid = false;
             invalidInputs.push(typeRef);
         }
 
-        if (typeId > 1 && parentId === undefined) {
+        if (Number(typeId) > 1 && parentId === "") {
             setParentError("Project must have a parent");
             valid = false;
             invalidInputs.push(parentRef);
@@ -74,23 +74,28 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         } else invalidInputs[0].current.focus();
     };
 
-    const getProjectsForSelect = async () => {
-        const result = await getProjectsForDropdownApi();
-        const data = result.data;
+    const getProjectsForSelect = useCallback(async () => {
+        /* Whenever the list changes, remove the previous selection. */
+        setParentId("");
 
-        if (result.status !== 200) {
-            console.log("Error fetching projects for dropdown:", data.error);
-            return [];
-        } else setParentOptions(data.groups);
-    };
+        if (Number(typeId) > 1) {
+            const result = await getProjectsForDropdownApi(typeId);
+            const data = result.data;
+
+            if (result.status !== 200) {
+                console.log(`Error fetching projects for dropdown: ${data.error}`);
+                setParentOptions([]);
+            } else setParentOptions(data.projects);
+        } else setParentOptions([]);
+    }, [typeId]);
 
     useEffect(() => {
         setTypeId(filterTypeId != 5 ? filterTypeId : undefined);
     }, [filterTypeId]);
 
-    useEffect(() => { /* This needs to run after every new project created with this modal */
+    useEffect(() => {
         getProjectsForSelect();
-    }, []);
+    }, [getProjectsForSelect]);
 
     return (
         <Modal ref={ref} isOpen={isOpen}>
@@ -102,17 +107,17 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
                     <p>
                         Project Type
                     </p>
-                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={typeId === undefined} />
+                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} />
                     <Error message={typeError} />
                 </div>
-                {typeId > 1 && <div className="flex flex-col gap-2 w-full">
+                {Number(typeId) > 1 && <div className="flex flex-col gap-2 w-full">
                     <p>
                         Parent Project
                     </p>
-                    <GroupSelect ref={parentRef} value={parentId} setValue={setParentId} groups={parentOptions} placeholder="Select a parent" />
+                    <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" />
                     <Error message={parentError} />
                 </div>}
-                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId !== undefined} />
+                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
                     <textarea onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>

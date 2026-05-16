@@ -436,21 +436,17 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
 });
 
 apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
+    const { parent_type_id } = req.query;
     const user_id = req.user.user_id;
 
     try {
         const projects = await withDBAppUser(user_id, async (client) => {
             const result = await client.query(
-                `SELECT id, title,
-                    CASE
-                        WHEN type = 1 THEN 'Ecosystems'
-                        WHEN type = 2 THEN 'Families'
-                        WHEN type = 3 THEN 'Languages'
-                    END AS plural_type
+                `SELECT id::varchar AS value, title AS label
                 FROM cw_projects
-                WHERE owner_id = $1 AND type < 4 AND deleted = FALSE
+                WHERE owner_id = $1 AND type = $2 AND deleted = FALSE
                 ORDER BY type ASC, last_updated_at DESC;`,
-                [user_id]
+                [user_id, parent_type_id]
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
@@ -458,16 +454,7 @@ apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res
             return result.rows;
         });
 
-        const groups = [];
-
-        for (const project of projects) {
-            const group = groups.find(group => group.label === project.plural_type);
-
-            if (!group) groups.push({ label: project.plural_type, options: [{ label: project.title, value: project.id }] });
-            else group.options.push({ label: project.title, value: project.id });
-        }
-
-        return res.status(200).json({ groups });
+        return res.status(200).json({ projects });
     } catch (err) {
         console.log(err);
 

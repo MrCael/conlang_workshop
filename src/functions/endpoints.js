@@ -93,6 +93,7 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
     return callEndpoint(api.post, `/projects/${parentId}`, { type_id: parentTypeId + 1, title, description});
 }
 
-export async function getProjectsForDropdownApi() {
-    return callEndpoint(api.get, `/projects/meta/dropdown`);
+export async function getProjectsForDropdownApi(typeId) {
+    if (!typeId || typeId < 2 || typeId > 4) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
+    return callEndpoint(api.get, `/projects/meta/dropdown?parent_type_id=${typeId - 1}`);
 }
