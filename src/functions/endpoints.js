@@ -92,3 +92,7 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
     */
     return callEndpoint(api.post, `/projects/${parentId}`, { type_id: parentTypeId + 1, title, description});
 }
+
+export async function getProjectsForDropdownApi() {
+    return callEndpoint(api.get, `/projects/meta/dropdown`);
+}

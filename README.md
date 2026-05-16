@@ -40,6 +40,9 @@ These are some potential UI/UX fixes/features to add:
 - Add indication if what parent each sub project has on the general list page
 - Refactor create project modal to allow user to select type when on the project list page
 - Fix overscroll color behavior for scrollable divs
+- Add parens around all arrow functions params
+- Possibly move fetching project labels back to the frontend
+- Change the `type` column to `type_id` and add a `type_name` column to the get projectts query that is not kept explicitly within the database
 
 ## Implimentation
 

@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
 import { extendTextBox, getProjectTypes } from "../../../functions/utils";
+import { getProjectsForDropdownApi } from "../../../functions/endpoints";
 
 /* Internal Components */
 import { Modal } from "./modal";
@@ -13,18 +14,25 @@ import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 import { Select } from "../input/select";
 import { Error } from "../error";
+import { GroupSelect } from "../input/groupSelect";
 
 export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filterTypeId }) {
     const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : undefined);
+    const [parentId, setParentId] = useState(undefined);
+    const [parentOptions, setParentOptions] = useState([]);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [titleError, setTitleError] = useState(null);
     const [typeError, setTypeError] = useState(null);
+    const [parentError, setParentError] = useState(null);
 
     const titleRef = useRef();
     const typeRef = useRef();
+    const parentRef = useRef();
 
     const closeModal = () => {
+        setTypeId(filterTypeId != 5 ? filterTypeId : undefined);
+        setParentId(undefined);
         setTitle("");
         setDescription("");
         setTitleError(null);
@@ -40,11 +48,18 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
 
         setTitleError(null);
         setTypeError(null);
+        setParentError(null);
 
         if (typeId === undefined) {
             setTypeError("Project must have a type");
             valid = false;
             invalidInputs.push(typeRef);
+        }
+
+        if (typeId > 1 && parentId === undefined) {
+            setParentError("Project must have a parent");
+            valid = false;
+            invalidInputs.push(parentRef);
         }
 
         if (title.length === 0) {
@@ -59,9 +74,23 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         } else invalidInputs[0].current.focus();
     };
 
+    const getProjectsForSelect = async () => {
+        const result = await getProjectsForDropdownApi();
+        const data = result.data;
+
+        if (result.status !== 200) {
+            console.log("Error fetching projects for dropdown:", data.error);
+            return [];
+        } else setParentOptions(data.groups);
+    };
+
     useEffect(() => {
         setTypeId(filterTypeId != 5 ? filterTypeId : undefined);
     }, [filterTypeId]);
+
+    useEffect(() => { /* This needs to run after every new project created with this modal */
+        getProjectsForSelect();
+    }, []);
 
     return (
         <Modal ref={ref} isOpen={isOpen}>
@@ -73,9 +102,16 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
                     <p>
                         Project Type
                     </p>
-                    <Select ref={typeRef} value={typeId} setValue={setTypeId} title="Type" options={getProjectTypes()} placeholder="Select a type" autoFocus={typeId === undefined} />
+                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={typeId === undefined} />
                     <Error message={typeError} />
                 </div>
+                {typeId > 1 && <div className="flex flex-col gap-2 w-full">
+                    <p>
+                        Parent Project
+                    </p>
+                    <GroupSelect ref={parentRef} value={parentId} setValue={setParentId} groups={parentOptions} placeholder="Select a parent" />
+                    <Error message={parentError} />
+                </div>}
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId !== undefined} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>

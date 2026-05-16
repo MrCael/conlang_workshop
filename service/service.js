@@ -435,6 +435,46 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
     }
 });
 
+apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
+    const user_id = req.user.user_id;
+
+    try {
+        const projects = await withDBAppUser(user_id, async (client) => {
+            const result = await client.query(
+                `SELECT id, title,
+                    CASE
+                        WHEN type = 1 THEN 'Ecosystems'
+                        WHEN type = 2 THEN 'Families'
+                        WHEN type = 3 THEN 'Languages'
+                    END AS plural_type
+                FROM cw_projects
+                WHERE owner_id = $1 AND type < 4 AND deleted = FALSE
+                ORDER BY type ASC, last_updated_at DESC;`,
+                [user_id]
+            );
+
+            /* Update later to include projects user has access to but doesn't own by joining with permissions table */
+
+            return result.rows;
+        });
+
+        const groups = [];
+
+        for (const project of projects) {
+            const group = groups.find(group => group.label === project.plural_type);
+
+            if (!group) groups.push({ label: project.plural_type, options: [{ label: project.title, value: project.id }] });
+            else group.options.push({ label: project.title, value: project.id });
+        }
+
+        return res.status(200).json({ groups });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint is a default error handler */
 app.use((err, _req, res, _next) => {
     return res.status(500).send({ type: err.name, message: err.message });
