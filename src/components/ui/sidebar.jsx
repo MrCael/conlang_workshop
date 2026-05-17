@@ -21,7 +21,7 @@ export function Sidebar({ getSidebarItems, isCollapsed, setIsCollapsed, tools = 
         >
             {sidebarItems.map((item, index) => (
                 <div key={index} className="relative group mx-2.25" onClick={item.onClick}>
-                    <button className="flex items-center px-2.75 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-200 duration-250 cursor-pointer outline-none">
+                    <button className="flex items-center px-2.75 py-2.5 w-full rounded-full hover:bg-violet-500 focus:bg-violet-500 transition-colors duration-200 cursor-pointer outline-none">
                         <span>
                             <item.Source />
                         </span>

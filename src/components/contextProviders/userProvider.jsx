@@ -41,7 +41,10 @@ export function UserProvider({ children }) {
 
     const logout = useCallback(async () => {
         await logoutApi();
-        setUserSession((draft) => { draft.user = null });
+
+        setUserSession((draft) => {
+            draft.user = null;
+        });
     }, []);
 
     const runGetMe = useCallback(async () => {

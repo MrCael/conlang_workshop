@@ -19,7 +19,7 @@ export function useOnClickOutside(callback, refs) {
 
     useEffect(() => {
         const handleClick = (e) => {
-            if (refs.every(ref => ref.current) && !refs.some(ref => ref.current.contains(e.target))) {
+            if (refs.every((ref) => ref.current) && !refs.some((ref) => ref.current.contains(e.target))) {
                 callbackRef.current(e);
             }
         };
@@ -28,7 +28,7 @@ export function useOnClickOutside(callback, refs) {
 
         return () => {
             document.removeEventListener("mousedown", handleClick);
-        }
+        };
     }, [refs]);
 
     return refs;
@@ -64,7 +64,7 @@ export function useOnKeyPressed(callback, keyList, ref = useRef()) {
 
     useEffect(() => {
         const handleKeyPress = (e) => {
-            if (ref.current && keyList.some(key => e.key === key)) {
+            if (ref.current && keyList.some((key) => e.key === key)) {
                 callbackRef.current(e);
             }
         };
@@ -73,7 +73,7 @@ export function useOnKeyPressed(callback, keyList, ref = useRef()) {
 
         return () => {
             document.removeEventListener("keydown", handleKeyPress);
-        }
+        };
     }, [ref]);
 
     return ref;

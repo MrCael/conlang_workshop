@@ -469,7 +469,7 @@ app.use((err, _req, res, _next) => {
 
 /* This endpoint returns the application's default page if the path is unknown */
 app.use((_req, res) => {
-    res.sendFile("index.html", { root: "public" });
+    return res.sendFile("index.html", { root: "public" });
 });
 
 /* This endpoint listens for api calls */

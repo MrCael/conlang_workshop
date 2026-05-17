@@ -112,7 +112,7 @@ function UserMenu() {
 }
 
 export function LoggedInNav() {
-    const [haveUnread, setHaveUnread] = useState(notifications.some(notification => notification.isRead == false));
+    const [haveUnread, setHaveUnread] = useState(notifications.some((notification) => !notification.isRead));
     const [notificationsShown, setNotificationsShown] = useState(false);
     const [userMenuShown, setUserMenuShown] = useState(false);
 

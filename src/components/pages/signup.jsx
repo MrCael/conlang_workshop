@@ -89,7 +89,7 @@ export function Signup() {
             invalidInputs.push(emailRef);
         }
 
-        if (passwordRequirements.some(req => !req.condition)) {
+        if (passwordRequirements.some((req) => !req.condition)) {
             setPasswordError("Password is not valid");
             valid = false;
             invalidInputs.push(passwordRef);

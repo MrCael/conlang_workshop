@@ -34,7 +34,7 @@ export function Projects() {
     }, [filters]);
 
     const refreshProjects = useCallback((callback) => {
-        setListData(draft => {
+        setListData((draft) => {
             draft.projects = callback(draft.projects);
         });
     }, []);
@@ -42,7 +42,7 @@ export function Projects() {
     const createProject = useCallback(async (title, description) => {
         const result = await createProjectApi(filters.typeId, title, description);
 
-        if (result.status === 201) refreshProjects(projects => [result.data.project, ...projects]);
+        if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating project:", result.data.error);
     }, [filters.typeId]);
 

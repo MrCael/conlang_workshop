@@ -36,7 +36,7 @@ export function ViewProject() {
 
     const setProjectTitle = useCallback(async (title) => {
         if (title !== project.title) {
-            setProject(draft => {
+            setProject((draft) => {
                 draft.title = title;
             });
 
@@ -46,7 +46,7 @@ export function ViewProject() {
 
     const setProjectDescription = useCallback(async (description) => {
         if (description !== project.description) {
-            setProject(draft => {
+            setProject((draft) => {
                 draft.description = description;
             });
 
@@ -62,7 +62,7 @@ export function ViewProject() {
     }, [project_id]);
 
     const refreshSubProjects = useCallback((callback) => {
-        setProject(draft => {
+        setProject((draft) => {
             draft.sub_projects = callback(draft.sub_projects);
         });
     }, []);
@@ -70,7 +70,7 @@ export function ViewProject() {
     const createSubProject = useCallback(async (title, description) => {
         const result = await createSubProjectApi(project_id, project?.type, title, description);
 
-        if (result.status === 201) refreshSubProjects(projects => [result.data.project, ...projects]);
+        if (result.status === 201) refreshSubProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
     }, [project_id, project?.type]);
 
