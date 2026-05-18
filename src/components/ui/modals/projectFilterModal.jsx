@@ -50,7 +50,7 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
                     <p>
                         Visibility
                     </p>
-                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} />
+                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes(true)} />
                 </div>
                 <div onClick={() => setDeleted(!deleted)} className="group flex flex-row gap-2 items-center hover:cursor-pointer">
                     <span className={cn("flex items-center justify-center h-5 w-5 rounded-lg transition-colors duration-200", deleted ? "bg-violet-400" : "border border-slate-300 group-hover:border-violet-400 group-focus:border-violet-400")}>

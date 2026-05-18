@@ -314,6 +314,7 @@ export function extendTextBox(e) {
     e.target.style.height = `${e.target.scrollHeight}px`;
 }
 
+/* This function returns all project types for dropdowns, and returns a shortened list if the forFilter param is true */
 export function getProjectTypes(forFilter = false) {
      if (forFilter) return [
         { value: 1, label: "Ecosystem" },
@@ -330,12 +331,19 @@ export function getProjectTypes(forFilter = false) {
     ];
 }
 
-export function getVisibilityTypes() {
-    return [
+/* This function returns all visibility types for dropdowns, and returns a shortened list  if the forFilter param is true */
+export function getVisibilityTypes(forFilter = false) {
+    if (forFilter) return [
         { value: 1, label: "Private" },
         { value: 2, label: "Invite Only" },
         { value: 3, label: "Public" },
         { value: 4, label: "Unlisted" },
         { value: 5, label: "All" }
+    ];
+    else return [
+        { value: 1, label: "Private" },
+        { value: 2, label: "Invite Only" },
+        { value: 3, label: "Public" },
+        { value: 4, label: "Unlisted" }
     ];
 }

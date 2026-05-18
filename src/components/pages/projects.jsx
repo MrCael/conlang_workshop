@@ -16,8 +16,6 @@ import { Link as UILink } from "../ui/link";
 import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
-import { Modal } from "../ui/modals/modal";
-import { Card } from "../ui/card";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
@@ -39,8 +37,8 @@ export function Projects() {
         });
     }, []);
 
-    const createProject = useCallback(async (title, description) => {
-        const result = await createProjectApi(filters.typeId, title, description);
+    const createProject = useCallback(async (title, description, visibility) => {
+        const result = await createProjectApi(filters.typeId, title, description, visibility);
 
         if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating project:", result.data.error);

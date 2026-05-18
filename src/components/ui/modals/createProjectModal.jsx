@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
-import { extendTextBox, getProjectTypes } from "../../../functions/utils";
+import { extendTextBox, getProjectTypes, getVisibilityTypes } from "../../../functions/utils";
 import { getProjectsForDropdownApi } from "../../../functions/endpoints";
 
 /* Internal Components */
@@ -19,9 +19,10 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
     const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : "");
     const [parentId, setParentId] = useState("");
     const [parentOptions, setParentOptions] = useState([]);
+    const [visibility, setVisibility] = useState(1);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    
+
     const [titleError, setTitleError] = useState(null);
     const [typeError, setTypeError] = useState(null);
     const [parentError, setParentError] = useState(null);
@@ -33,6 +34,7 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
     const closeModal = () => {
         setTypeId(filterTypeId != 5 ? filterTypeId : "");
         setParentId("");
+        setVisibility(1);
         setTitle("");
         setDescription("");
         setTitleError(null);
@@ -69,8 +71,8 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         }
 
         if (valid) {
-            setIsModalOpen(false);
-            createProject(title, description);
+            createProject(title, description, visibility);
+            closeModal();
         } else invalidInputs[0].current.focus();
     };
 
@@ -117,6 +119,12 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
                     <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" />
                     <Error message={parentError} />
                 </div>}
+                <div className="flex flex-col gap-2 w-full">
+                    <p>
+                        Visibility
+                    </p>
+                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility"  />
+                </div>
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
