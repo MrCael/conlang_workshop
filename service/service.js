@@ -185,9 +185,8 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 });
 
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
-apiRouter.post("/projects{/:parent_id}", utils.authenticateUser, async (req, res) => {
-    const { parent_id = null } = req.params;
-    const { type_id, title, description, visibility } = req.body;
+apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
+    const { type_id, parent_id, title, description, visibility } = req.body;
     const user_id = req.user.user_id;
 
     try {

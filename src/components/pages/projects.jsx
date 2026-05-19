@@ -37,12 +37,12 @@ export function Projects() {
         });
     }, []);
 
-    const createProject = useCallback(async (title, description, visibility) => {
-        const result = await createProjectApi(filters.typeId, title, description, visibility);
+    const createProject = useCallback(async (typeId, title, description, visibility) => {
+        const result = await createProjectApi(typeId, title, description, visibility);
 
-        if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]);
+        if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]); /* This will need to be updated to account for projects not aligning with current filters */
         else console.log("Error creating project:", result.data.error);
-    }, [filters.typeId]);
+    }, [refreshProjects]);
 
     setAllowScroll(true);
 

@@ -34,13 +34,13 @@ export function getMeApi() {
 /* PROJECT ENDPOINTS */
 
 export function createProjectApi(typeId, title, description, visibility) {
-    if (!typeId) return { status: 400, data: { error: `Invalid project type: ${typeId}` } };
+    if (typeId < 1 || typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects`, { type_id: typeId, title, description, visibility });
+    return callEndpoint(api.post, `/projects`, { type_id: typeId, parent_id: null, title, description, visibility });
 }
 
 export function getProjectApi(projectId) {
