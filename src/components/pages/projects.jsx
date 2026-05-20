@@ -37,8 +37,8 @@ export function Projects() {
         });
     }, []);
 
-    const createProject = useCallback(async (typeId, parentId, title, description, visibility) => {
-        const result = await createProjectApi(typeId, parentId, title, description, visibility);
+    const createProject = useCallback(async (projectData) => {
+        const result = await createProjectApi(projectData);
 
         if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]); /* This will need to be updated to account for projects not aligning with current filters */
         else console.log("Error creating project:", result.data.error);

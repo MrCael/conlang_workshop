@@ -71,7 +71,7 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         }
 
         if (valid) {
-            createProject(typeId, parentId, title, description, visibility);
+            createProject({ typeId, parentId, title, description, visibility });
             closeModal();
         } else invalidInputs[0].current.focus();
     };
