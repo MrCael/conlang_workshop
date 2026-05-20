@@ -33,14 +33,22 @@ export function getMeApi() {
 
 /* PROJECT ENDPOINTS */
 
-export function createProjectApi(typeId, title, description, visibility) {
+export async function createProjectApi(typeId, parentId, title, description, visibility) {
     if (typeId < 1 || typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+
+    if (parentId) {
+        const parentObject = await getProjectApi(parentId);
+        
+        if (parentObject.status !== 200) return { status: parentObject.status, data: { error: `Parent project with id ${parentId} not found` } };
+        else if (parentObject.data.project.type !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentObject.data.project.type} cannot parent child project type ${typeId}` } };
+        /* The above check will need to change once project structure changes to allow languages to serve as both languages and families */
+    }
 
     /*
         If successful, returns the status and a new project object
         If unsuccessful, returns the status and a message
     */
-    return callEndpoint(api.post, `/projects`, { type_id: typeId, parent_id: null, title, description, visibility });
+    return callEndpoint(api.post, `/projects`, { type_id: typeId, parent_id: parentId ? parentId : null, title, description, visibility });
 }
 
 export function getProjectApi(projectId) {
@@ -95,5 +103,10 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
 
 export async function getProjectsForDropdownApi(typeId) {
     if (!typeId || typeId < 2 || typeId > 4) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
+
+    /*
+        If successful, returns a list of project ids and titles
+        If unsuccessful, returns the status and a message
+    */
     return callEndpoint(api.get, `/projects/meta/dropdown?parent_type_id=${typeId - 1}`);
 }

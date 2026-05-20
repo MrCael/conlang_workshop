@@ -71,7 +71,7 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
         }
 
         if (valid) {
-            createProject(typeId, title, description, visibility);
+            createProject(typeId, parentId, title, description, visibility);
             closeModal();
         } else invalidInputs[0].current.focus();
     };
@@ -92,7 +92,7 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
     }, [typeId]);
 
     useEffect(() => {
-        setTypeId(filterTypeId != 5 ? filterTypeId : undefined);
+        setTypeId(filterTypeId != 5 ? filterTypeId : "");
     }, [filterTypeId]);
 
     useEffect(() => {
