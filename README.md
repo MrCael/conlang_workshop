@@ -43,9 +43,7 @@ These are some potential UI/UX fixes/features to add:
 - Possibly move fetching project labels back to the frontend
 - Change the `type` column to `type_id` and add a `type_name` column to the get projects query that is not kept explicitly within the database
 - Remove the wierd jumping when clicking on tabs on the project view page
-- Fix how the create project modal and endpoints handles child creation
 - Refactor project structure so that languages serve the purpose of both languages and families
-- Redocument functions in the `endpoints.js` file
 - Edit the `createProjectApi` function to take in a single parameter with all necessary data instead of a parameter for each data point
 
 ## Implimentation

@@ -5,108 +5,125 @@ import { callEndpoint } from "./utils";
 
 /* AUTH ENDPOINTS */
 
+/*
+    This function calls the login endpoint with the given username and password.
+    If successful, it returns the status and a message.
+    If unsuccessful, it returns the status and a message.
+*/
 export function loginApi(username, password) {
-    /*  Returns the status and a message */
     return callEndpoint(api.post, "/login", { username, password });
 }
 
+/*
+    This function calls the signup endpoint with the given username, email, and password.
+    If successful, returns the status and a message.
+    If unsuccessful, returns the status and an object containing the invalid field and a message.
+*/
 export function signupApi(username, email, password) {
-    /*
-        If successful, returns the status and a message
-        If unsuccessful, returns the status and an object containing the invalid field and a message
-    */
     return callEndpoint(api.post, "/signup", { username, email, password });
 }
 
+/* This function calls the logout endpoint and returns the status and a message */
 export function logoutApi() {
-    /* Returns the status and a message */
     return callEndpoint(api.post, "/logout", {});
 }
 
+/*
+    This function calls the get me endpoint to get information about the current user.
+    If successful, returns the status and a user object.
+    If unsuccessful, returns the status and a message.
+*/
 export function getMeApi() {
-    /*
-        If successful, returns the status and a user object
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.get, "/me");
 }
 
 /* PROJECT ENDPOINTS */
 
+/*
+    This function calls the create project endpoint to create a new project with the given type, parent, title, description, and visibility.
+    If successful, returns the status and a new project object.
+    If unsuccessful, returns the status and a message.
+*/
 export async function createProjectApi(typeId, parentId, title, description, visibility) {
     if (typeId < 1 || typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
 
+    /* Check that if a parent id is provided, it is valid and of the correct type to be a parent */
     if (parentId) {
         const parentObject = await getProjectApi(parentId);
-        
+
         if (parentObject.status !== 200) return { status: parentObject.status, data: { error: `Parent project with id ${parentId} not found` } };
         else if (parentObject.data.project.type !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentObject.data.project.type} cannot parent child project type ${typeId}` } };
         /* The above check will need to change once project structure changes to allow languages to serve as both languages and families */
     }
 
-    /*
-        If successful, returns the status and a new project object
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.post, `/projects`, { type_id: typeId, parent_id: parentId ? parentId : null, title, description, visibility });
 }
 
+/*
+    This function calls the get project endpoint to get information about a project with the given id.
+    If successful, returns the status and the a project object.
+    If unsuccessful, returns the status and a message.
+*/
 export function getProjectApi(projectId) {
-    /*
-        If successful, returns the status and the a project object
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.get, `/projects/${projectId}`);
 }
 
+/*
+    This function calls the update project endpoint to update a project with the given id with the provided updates object.
+    If successful, returns the status and the updated project object.
+    If unsuccessful, returns the status and a message.
+*/
 export function updateProjectApi(projectId, updates) {
-    /*
-        If successful, returns the status and the updated project object
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.patch, `/projects/${projectId}`, updates);
 }
 
+/*
+    This function calls the get projects endpoint to get a list of projects filtered by the given filters object.
+    If successful, returns the status and a list of project objects
+    If unsuccessful, returns the status and a message
+*/
 export function getProjectsApi(filters) {
     if (filters.typeId < 1 || filters.typeId > 5) return { status: 400, data: { error: `Invalid project type id: ${filters.typeId}` } };
     if (filters.visibility < 1 || filters.visibility > 5) return { status: 400, data: { error: `Invalid project visibility id: ${filters.visibility}` } };
 
-    /*
-        If successful, returns the status and a list of project objects
-        If unsuccessful, returns the status and a message
-    */
    return callEndpoint(api.get, `/projects?type_id=${filters.typeId}&deleted=${filters.deleted}&visibility=${filters.visibility}`);
 }
 
+/*
+    This function calls the delete project endpoint to delete a project with the given id.
+    Returns the status and a message.
+*/
 export function deleteProjectApi(projectId) {
-    /* Returns the status and a message */
    return callEndpoint(api.delete, `/projects/${projectId}`);
 }
 
+/*
+    This function calls the duplicate project endpoint to create a copy of a project with the given id.
+    If successful, returns the status and the new project object
+    If unsuccessful, returns the status and a message
+*/
 export function duplicateProjectApi(projectId) {
-    /*
-        If successful, returns the status and the new project object
-        If unsuccessful, returns the status and a message
-    */
    return callEndpoint(api.post, `/projects/${projectId}/duplicate`);
 }
 
-export async function createSubProjectApi(parentId, parentTypeId, title, description) {
+/*
+    This function calls the create sub project endpoint to create a new project with the given parent id, parent type id, title, description, and visibility.
+    If successful, returns the status and a new project object
+    If unsuccessful, returns the status and a message
+*/
+export async function createSubProjectApi(parentId, parentTypeId, title, description) { /* This function may be able to be deleted */
     if (!parentTypeId || parentTypeId > 3) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
 
-    /*
-        If successful, returns the status and a new project object
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.post, `/projects/${parentId}`, { type_id: parentTypeId + 1, title, description});
 }
 
+/*
+    This function calls the get projects for dropdown endpoint to get a list of projects of a given type to be used as options in a dropdown menu when creating a new project.
+    If successful, returns a list of project ids and titles
+    If unsuccessful, returns the status and a message
+*/
 export async function getProjectsForDropdownApi(typeId) {
     if (!typeId || typeId < 2 || typeId > 4) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
 
-    /*
-        If successful, returns a list of project ids and titles
-        If unsuccessful, returns the status and a message
-    */
     return callEndpoint(api.get, `/projects/meta/dropdown?parent_type_id=${typeId - 1}`);
 }
