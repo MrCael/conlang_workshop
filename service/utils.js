@@ -82,7 +82,8 @@ export function authenticateUser(req, res, next) {
     if (!token) return res.status(401).json({ error: "Unauthorized" });
 
     try {
-        req.user = verifyToken(token, "access");
+        const { userId, role } = verifyToken(token, "access");
+        req.user = { id: userId, role };
         next();
     } catch {
         return res.status(401).json({ error: "Invalid token" });

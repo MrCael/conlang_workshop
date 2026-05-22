@@ -168,10 +168,12 @@ apiRouter.post("/logout", async (req, res) => {
 
 /* This endpoint is run each time the app component is mounted and it checks if the user is currently logged in */
 apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
-    const result = await withDBAppUser(req.user.userId, async (client) => {
+    const userId = req.user.id;
+
+    const result = await withDBAppUser(userId, async (client) => {
         const result = await client.query(
             "SELECT id, username, role FROM cw_users WHERE id = $1;",
-            [req.user.userId]
+            [userId]
         );
 
         return { rows: result.rowCount, user: result.rows[0] };
@@ -187,10 +189,10 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     const { typeId, parentId, title, description, visibility } = req.body;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
-        const project = await withDBAppUser(req.user.userId, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $1, $1)
@@ -214,7 +216,7 @@ apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
 /* This endpoint fetches project data from the database given a project id */
 apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
@@ -266,7 +268,7 @@ apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) =
 /* This endpoint updates a project in the database given a update object */
 apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
     const numValues = values.length;
@@ -298,7 +300,7 @@ apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res)
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const { typeId, deleted, visibility } = req.query;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
         const projects = await utils.getProjects(userId, typeId, null, deleted, visibility);
@@ -315,7 +317,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
 /* This endpoint deletes a project and all its children given a project id */
 apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
@@ -357,7 +359,7 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
 /* This endpoint duplicates a project given a project id */
 apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
@@ -423,7 +425,7 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
 
 apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
     const { parentTypeId } = req.query;
-    const userId = req.user.userId;
+    const userId = req.user.id;
 
     try {
         const projects = await withDBAppUser(userId, async (client) => {
