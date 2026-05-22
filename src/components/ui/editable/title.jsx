@@ -11,21 +11,20 @@ import { cn } from "../../../functions/utils";
 import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
 /* Internal Components */
-import { Icon as IconButton } from "../icon";
-import { SavedIndicator } from "../savedIndicator";
+import { EditButtonSaveIndicator } from "../editButtonSaveIndicator";
 
 export function Title({ title, setTitle, className }) {
     const [editing, setEditing] = useState(false);
-    const [savedVisible, setSavedVisible] = useState(false);
 
     const ref = useRef();
+    const indicatorRef = useRef();
 
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTitleBlur = (saving) => {
         if (editing) {
             if (saving && ref.current.value !== title) {
                 setTitle(ref.current.value);
-                setSavedVisible(true);
+                indicatorRef.current.handleSavedIndicator();
             }
             else ref.current.value = title
 
@@ -44,8 +43,7 @@ export function Title({ title, setTitle, className }) {
         If either enter key is pressed, blur the text area and save the edit 
     */
     useOnKeyPressed((e) => {
-        if (e.key === "Escape") handleTitleBlur(false);
-        else handleTitleBlur(true);
+        handleTitleBlur(e.key !== "Escape");
     }, ["Enter", "NumpadEnter", "Escape"], ref);
 
     /* Focus element when edit button is pressed */
@@ -53,26 +51,25 @@ export function Title({ title, setTitle, className }) {
         if (editing) ref.current.focus();
     }, [editing]);
 
+    let displayElement;
+
     if (editing) {
-        return (
-            <input
-                ref={ref}
-                type="text"
-                defaultValue={title}
-                className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)}
-            />
-        );
+        displayElement = <input
+            ref={ref}
+            type="text"
+            defaultValue={title}
+            className={cn("self-start field-sizing-content font-bold bg-slate-50 outline-none", className)}
+        />;
     } else {
-        return (
-            <div ref={ref} className="flex flex-row items-center">
-                <h1 className={cn("font-bold", className)}>
-                    {title}
-                </h1>
-                {!editing && <>
-                    <IconButton Source={SquarePen} onClick={() => setEditing(true)} size={20} />
-                    <SavedIndicator title="Title" visible={savedVisible} setVisible={setSavedVisible} />
-                </>}
-            </div>
-        );
+        displayElement = <h1 ref={ref} className={cn("font-bold", className)}>
+            {title}
+        </h1>;
     }
+
+    return (
+        <div className="flex flex-row items-center">
+            {displayElement}
+            <EditButtonSaveIndicator ref={indicatorRef} variant="default" editing={editing} onEdit={() => setEditing(true)} size={20} title="Title" />
+        </div>
+    );
 }

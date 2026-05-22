@@ -11,7 +11,7 @@ import { Fragment } from "react";
 import { Link } from "react-router-dom";
 
 /* Internal Functions */
-import { setAllowScroll, setPositionToParentTop } from "../../functions/utils";
+import { setAllowScroll } from "../../functions/utils";
 import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
@@ -123,7 +123,7 @@ export function ViewProject() {
                                 {project.title}
                             </p>
                         </div>}
-                        <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl px-6 pb-3 pt-2" />
+                        <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-5 pr-4 pb-3 pt-2" />
                         <p className="text-lg font-semibold pl-6">
                             {project?.labels.singular}
                         </p>
@@ -140,10 +140,8 @@ export function ViewProject() {
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} parentRef={scrollRef} />
                     {project.labels.child.plural && <div ref={titleRef} className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
-                            <h2 className="font-semibold text-2xl ml-6" onClick={() => setPositionToParentTop(scrollRef, titleRef)}>
-                                <a className="cursor-pointer">
-                                    {project.labels.child.plural}
-                                </a>
+                            <h2 className="font-semibold text-2xl ml-6">
+                                {project.labels.child.plural}
                             </h2>
                             {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                 <Plus /> <p>Create</p>

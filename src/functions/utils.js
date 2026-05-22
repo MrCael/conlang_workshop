@@ -230,13 +230,6 @@ export function shortenText(text, length) {
 }
 
 /*
-    This function scrolls a child that is being edited to the top of it's parent when editing is initiated
-*/
-export function setPositionToParentTop(parentRef, childRef) {
-    parentRef.current.scrollTop = childRef.current.offsetTop - parentRef.current.offsetTop - 8;
-}
-
-/*
     This function stops event propagation only if this function is attached to was clicked
     This allows a child to stop event propogation, while allowing a grandchild to pass events through
 */

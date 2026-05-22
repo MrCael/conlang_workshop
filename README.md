@@ -32,19 +32,16 @@ These are some potential UI/UX fixes/features to add:
 ### Small
 
 - Go over custom component names and make sure they all make sense
-- Possibly create a context to manage project information for the project list and view pages
 - Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
-- Fix bug where if field is edited, entered, and aborted fast enough the saved icon still shows up
-- Restructure the create button on the different project list pages to attach a new project to a parent if needed
 - Add indication if what parent each sub project has on the general list page
-- Refactor create project modal to allow user to select type when on the project list page
 - Fix overscroll color behavior for scrollable divs
 - Possibly move fetching project labels back to the frontend
 - Change the `type` column to `type_id` and add a `type_name` column to the get projects query that is not kept explicitly within the database
-- Remove the wierd jumping when clicking on tabs on the project view page
 - Refactor project structure so that languages serve the purpose of both languages and families
-- Edit the `createProjectApi` function to take in a single parameter with all necessary data instead of a parameter for each data point
+- Check that the create project modal works on project view page
+- Truncate white space the end of fields when saved to the database
+- Don't save an editable field if the content didn't change
 
 ## Implimentation
 

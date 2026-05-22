@@ -13,8 +13,7 @@ import { cn, shortenText, extendTextBox } from "../../../functions/utils";
 import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 
 /* Internal Components */
-import { Icon as IconButton } from "../icon";
-import { SavedIndicator } from "../savedIndicator";
+import { EditButtonSaveIndicator } from "../editButtonSaveIndicator";
 
 export function Field({ title, text, setText, parentRef, className = "" }) {
     const [editing, setEditing] = useState(false);
@@ -23,6 +22,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
     const [savedVisible, setSavedVisible] = useState(false);
 
     const ref = useRef();
+    const indicatorRef = useRef();
 
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTextBlur = (saving) => {
@@ -31,6 +31,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
                 setText(ref.current.value);
                 ref.current.value = fullShown ? ref.current.value : shortenText(ref.current.value, 128);
                 setSavedVisible(true);
+                indicatorRef.current.handleSavedIndicator();
             } else ref.current.value = fullShown ? text : shortenText(text, 128);
 
             ref.current.blur();
@@ -60,8 +61,7 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
         If either enter key is pressed, blur the text area and save the edit
     */
     useOnKeyPressed((e) => {
-        if (e.key === "Escape") handleTextBlur(false);
-        else handleTextBlur(true);
+        handleTextBlur(e.key !== "Escape");
     }, ["Enter", "NumpadEnter", "Escape"], ref);
 
     /* Focus element when edit button is pressed, set cursor to the end of the text, and set height to fit content */
@@ -84,12 +84,9 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
         <div className={cn("flex flex-col gap-2", className)}>
             <div className="flex flex-row items-center gap-2">
                 <h2 className="font-semibold text-2xl ml-6">
-                    <a className="cursor-pointer">{title}</a>
+                    {title}
                 </h2>
-                {!editing && <>
-                    <IconButton Source={SquarePen} onClick={editText} size={20} className="hover:text-violet-500 group-focus:text-violet-500" />
-                    <SavedIndicator title="Description" visible={savedVisible} setVisible={setSavedVisible} className="border-violet-500 text-violet-500" />
-                </>}
+                <EditButtonSaveIndicator ref={indicatorRef} variant="defaultDark" editing={editing} onEdit={editText} size={20} title="Description" />
             </div>
             <div className={cn("flex flex-col self-start rounded-4xl px-6 py-4 w-full gap-2", editing ? "bg-slate-50" : "bg-slate-200")}>
                 <textarea
