@@ -24,10 +24,11 @@ These are some potential UI/UX fixes/features to add:
 
 ### Large
 
-- Organize the README
+- Organize `README.md`
 - Open source the project?
 - Format for different screen sizes
 - Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
+- Organize `db_architecture.md`
 
 ### Small
 
