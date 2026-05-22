@@ -54,7 +54,7 @@ export async function createProjectApi(projectData) {
         const parentObject = await getProjectApi(parentId);
 
         if (parentObject.status !== 200) return { status: parentObject.status, data: { error: `Parent project with id ${parentId} not found` } };
-        else if (parentObject.data.project.type !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentObject.data.project.type} cannot parent child project type ${typeId}` } };
+        else if (parentObject.data.project.type_id !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentObject.data.project.type_id} cannot parent child project type ${typeId}` } };
         /* The above check will need to change once project structure changes to allow languages to serve as both languages and families */
     }
 

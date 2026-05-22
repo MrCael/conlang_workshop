@@ -33,16 +33,18 @@ These are some potential UI/UX fixes/features to add:
 ### Small
 
 - Go over custom component names and make sure they all make sense
-- Reconcile setting of all last_updated_at fields in database and codebase
 - Add a loading check to every page that needs to query the database
-- Add indication if what parent each sub project has on the general list page
+- Add indication if what parent each sub project has on the general list page, possibly the whole project path?
 - Fix overscroll color behavior for scrollable divs
 - Possibly move fetching project labels back to the frontend
-- Change the `type` column to `type_id` and add a `type_name` column to the get projects query that is not kept explicitly within the database
 - Refactor project structure so that languages serve the purpose of both languages and families
 - Check that the create project modal works on project view page
 - Truncate white space the end of fields when saved to the database
 - Don't save an editable field if the content didn't change
+- Remove the `deleted` field from the database and just judge off the `deleted_at` field
+- Save project list filters in database
+- Refactor where labels come from, just do this after refactoring project structure
+- Alter all variables to snake_case and reserve camelCase for custom components
 
 ## Implimentation
 

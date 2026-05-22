@@ -192,7 +192,7 @@ apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     try {
         const project = await withDBAppUser(req.user.user_id, async (client) => {
             const result = await client.query(
-                `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, visibility, created_by_id, last_updated_by_id)
+                `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $1, $1)
                 RETURNING *;`,
                 [user_id, type_id, parent_id, title, description, visibility]
@@ -233,10 +233,10 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
             const project = result.rows[0];
 
             /* Get project and sub project labels */
-            const labels = utils.getProjectTypeLabels(project.type);
+            const labels = utils.getProjectTypeLabels(project.type_id);
 
             /* Get sub projects */
-            const child_type_id = project.type < 4 ? project.type + 1 : null;
+            const child_type_id = project.type_id < 4 ? project.type_id + 1 : null;
             const sub_projects = await utils.getProjects(user_id, child_type_id, project_id);
 
             const path = await client.query(
@@ -375,13 +375,13 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
             /* Get full tree with depth for ordering purposes */
             const tree = await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id, type, parent_id, title, description, pinned, visibility, 0 AS depth
+                    SELECT id, type_id, parent_id, title, description, pinned, visibility, 0 AS depth
                     FROM cw_projects
                     WHERE id = $1 AND owner_id = $2
 
                     UNION ALL
 
-                    SELECT p.id, p.type, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
+                    SELECT p.id, p.type_id, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
                     FROM cw_projects p
                     JOIN tree t ON t.id = p.parent_id
                     WHERE p.owner_id = $2 AND p.deleted = FALSE
@@ -406,10 +406,10 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
                 const newTitle = isRoot ? `${node.title} (Copy)` : node.title;
 
                 const insertResult = await client.query(
-                    `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
+                    `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
                     VALUES ($1, $2, $3, $4, $5, $6, $7, $1, $1)
                     RETURNING *;`,
-                    [user_id, node.type, newParentId, newTitle, node.description, node.pinned, node.visibility]
+                    [user_id, node.type_id, newParentId, newTitle, node.description, node.pinned, node.visibility]
                 );
 
                 const newRow = insertResult.rows[0];
@@ -443,8 +443,8 @@ apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res
             const result = await client.query(
                 `SELECT id::varchar AS value, title AS label
                 FROM cw_projects
-                WHERE owner_id = $1 AND type = $2 AND deleted = FALSE
-                ORDER BY type ASC, last_updated_at DESC;`,
+                WHERE owner_id = $1 AND type_id = $2 AND deleted = FALSE
+                ORDER BY type_id ASC, last_updated_at DESC;`,
                 [user_id, parent_type_id]
             );
 

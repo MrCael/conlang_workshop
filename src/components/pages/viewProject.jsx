@@ -67,11 +67,11 @@ export function ViewProject() {
     }, []);
 
     const createSubProject = useCallback(async (title, description) => {
-        const result = await createSubProjectApi(project_id, project?.type, title, description);
+        const result = await createSubProjectApi(project_id, project?.type_id, title, description);
 
         if (result.status === 201) refreshSubProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
-    }, [project_id, project?.type]);
+    }, [project_id, project?.type_id]);
 
     const options = [
         {
