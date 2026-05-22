@@ -30,7 +30,6 @@ export function ViewProject() {
     const from = searchParams.get("from");
 
     const scrollRef = useRef();
-    const titleRef = useRef();
 
     const navigate = useNavigate();
 
@@ -137,8 +136,8 @@ export function ViewProject() {
                     </div>
                 </div>
                 <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
-                    <EditableField title="Description" text={project.description} setText={setProjectDescription} parentRef={scrollRef} />
-                    {project.labels.child.plural && <div ref={titleRef} className="flex flex-col gap-2">
+                    <EditableField title="Description" text={project.description} setText={setProjectDescription} />
+                    {project.labels.child.plural && <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">
                                 {project.labels.child.plural}

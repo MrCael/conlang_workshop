@@ -15,11 +15,10 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 /* Internal Components */
 import { EditButtonSaveIndicator } from "../editButtonSaveIndicator";
 
-export function Field({ title, text, setText, parentRef, className = "" }) {
+export function Field({ title, text, setText, className = "" }) {
     const [editing, setEditing] = useState(false);
     const [shownText, setShownText] = useState(text);
     const [fullShown, setFullShown] = useState(false);
-    const [savedVisible, setSavedVisible] = useState(false);
 
     const ref = useRef();
     const indicatorRef = useRef();
@@ -30,7 +29,6 @@ export function Field({ title, text, setText, parentRef, className = "" }) {
             if (saving && ref.current.value !== text) {
                 setText(ref.current.value);
                 ref.current.value = fullShown ? ref.current.value : shortenText(ref.current.value, 128);
-                setSavedVisible(true);
                 indicatorRef.current.handleSavedIndicator();
             } else ref.current.value = fullShown ? text : shortenText(text, 128);
 
