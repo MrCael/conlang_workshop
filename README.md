@@ -44,7 +44,9 @@ These are some potential UI/UX fixes/features to add:
 - Remove the `deleted` field from the database and just judge off the `deleted_at` field
 - Save project list filters in database
 - Refactor where labels come from, just do this after refactoring project structure
-- Alter all variables to snake_case and reserve camelCase for custom components
+- Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
+- Change `req.user.userId` to just `req.user.id` in `service.js`
+- Figure out what fields need to be selected for endpoints that fetch project data
 
 ## Implimentation
 

@@ -287,18 +287,18 @@ export function toRelativeDateString(dateString) {
 
 /* This function takes in a snake case position string and a rect object and returns the correct style offset for a popover */
 export function getPopoverPositionOffsets(position, rect) {
-    if (position === "top_left_top_right") return { top: rect.top, left: rect.right + 8 };
-    else if (position === "top_left_bottom_right") return { top: rect.bottom, left: rect.right };
-    else if (position === "top_left_bottom_left") return { top: rect.bottom + 8, left: rect.left };
-    else if (position === "top_right_bottom_right") return { top: rect.bottom + 8, left: rect.right, transform: "translate(-100%)" };
-    else if (position === "top_right_bottom_left") return { top: rect.bottom, left: rect.left, transform: "translateX(-100%)" };
-    else if (position === "top_right_top_left") return { top: rect.top, left: rect.left - 8, transform: "translateX(-100%)" };
-    else if (position === "bottom_right_bottom_left") return { top: rect.bottom, left: rect.left - 8, transform: "translate(-100%, -100%)"};
-    else if (position === "bottom_right_top_left") return { top: rect.top, left: rect.left, transform: "translate(-100%, -100%)" };
-    else if (position === "bottom_right_top_right") return { top: rect.top - 8, left: rect.right, transform: "translate(-100%, -100%)"};
-    else if (position === "bottom_left_top_left") return { top: rect.top - 8, left: rect.left, transform: "translateY(-100%)"};
-    else if (position === "bottom_left_top_right") return { top: rect.top, left: rect.right, transform: "translateY(-100%)" };
-    else if (position === "bottom_left_bottom_right") return { top: rect.bottom, left: rect.right + 8, transform: "translateY(-100%)"};
+    if (position === "topLeftTopRight") return { top: rect.top, left: rect.right + 8 };
+    else if (position === "topLeftBottomRight") return { top: rect.bottom, left: rect.right };
+    else if (position === "topLeftBottomLeft") return { top: rect.bottom + 8, left: rect.left };
+    else if (position === "topRightBottomRight") return { top: rect.bottom + 8, left: rect.right, transform: "translate(-100%)" };
+    else if (position === "topRightBottomLeft") return { top: rect.bottom, left: rect.left, transform: "translateX(-100%)" };
+    else if (position === "topRightTopLeft") return { top: rect.top, left: rect.left - 8, transform: "translateX(-100%)" };
+    else if (position === "bottomRightBottomLeft") return { top: rect.bottom, left: rect.left - 8, transform: "translate(-100%, -100%)"};
+    else if (position === "bottomRightTopLeft") return { top: rect.top, left: rect.left, transform: "translate(-100%, -100%)" };
+    else if (position === "bottomRightTopRight") return { top: rect.top - 8, left: rect.right, transform: "translate(-100%, -100%)"};
+    else if (position === "bottomLeftTopLeft") return { top: rect.top - 8, left: rect.left, transform: "translateY(-100%)"};
+    else if (position === "bottomLeftTopRight") return { top: rect.top, left: rect.right, transform: "translateY(-100%)" };
+    else if (position === "bottomLeftBottomRight") return { top: rect.bottom, left: rect.right + 8, transform: "translateY(-100%)"};
 }
 
 /* This function extends the height of a text area when the text inside reaches the bottom */

@@ -58,7 +58,7 @@ export function Tools() {
             </div>
             <div className="grid grid-cols-3 gap-8 place-items-center">
                 {toolCards.map((card, index) => {
-                    const Icon = card.icon; // Extract the lucide-react icon component from the card object
+                    const Icon = card.icon;
 
                     return (
                         <Card variant="feature" key={index}>

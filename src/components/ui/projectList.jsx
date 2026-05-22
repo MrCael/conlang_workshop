@@ -19,9 +19,9 @@ import { deleteProjectApi, duplicateProjectApi } from "../../functions/endpoints
 function ProjectListItem({ project, refresh, ...props }) {
     const navigate = useNavigate();
 
-    let lastEditedByString = `Last edited ${toRelativeDateString(project.last_updated_at)}`;
+    let lastEditedByString = `Last edited ${toRelativeDateString(project.lastUpdatedAt)}`;
 
-    if (project.collaborators) lastEditedByString += ` by ${project.last_updated_by_username}`;
+    if (project.collaborators) lastEditedByString += ` by ${project.lastUpdatedByUsername}`;
 
     const actions = {
         onOpen: useCallback(() => {
@@ -49,7 +49,7 @@ function ProjectListItem({ project, refresh, ...props }) {
                 <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
                     {project.title}
                 </UILink>
-                <OptionsPopover iconSize={22} position="top_right_top_left" borderColor="slate" actions={actions} />
+                <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} />
             </div>
             <p>
                 {shortenText(project.description, 100)}

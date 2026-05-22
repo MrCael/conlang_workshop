@@ -21,7 +21,7 @@ import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ViewProject() {
-    const { project_id } = useParams();
+    const { projectId } = useParams();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [project, setProject] = useImmer(null);
@@ -39,9 +39,9 @@ export function ViewProject() {
                 draft.title = title;
             });
 
-            await updateProjectApi(project_id, { title });
+            await updateProjectApi(projectId, { title });
         }
-    }, [project_id, project]);
+    }, [projectId, project]);
 
     const setProjectDescription = useCallback(async (description) => {
         if (description !== project.description) {
@@ -49,38 +49,38 @@ export function ViewProject() {
                 draft.description = description;
             });
 
-            await updateProjectApi(project_id, { description });
+            await updateProjectApi(projectId, { description });
         }
-    }, [project_id, project]);
+    }, [projectId, project]);
 
     const getProject = useCallback(async () => {
-        const result = await getProjectApi(project_id);
+        const result = await getProjectApi(projectId);
 
         if (result.status === 200) setProject(result.data.project);
         else console.log("Error fetching project:", result.data.error);
-    }, [project_id]);
+    }, [projectId]);
 
     const refreshSubProjects = useCallback((callback) => {
         setProject((draft) => {
-            draft.sub_projects = callback(draft.sub_projects);
+            draft.subProjects = callback(draft.subProjects);
         });
     }, []);
 
     const createSubProject = useCallback(async (title, description) => {
-        const result = await createSubProjectApi(project_id, project?.type_id, title, description);
+        const result = await createSubProjectApi(projectId, project?.typeId, title, description);
 
         if (result.status === 201) refreshSubProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
-    }, [project_id, project?.type_id]);
+    }, [projectId, project?.typeId]);
 
     const options = [
         {
             label: "Duplicate",
             onClick: useCallback(async () => {
-                const result = await duplicateProjectApi(project_id);
+                const result = await duplicateProjectApi(projectId);
 
                 navigate(`/projects/${result.data.project.id}`);
-            }, [navigate, project_id])
+            }, [navigate, projectId])
         },
         {
             label: "Share",
@@ -89,11 +89,11 @@ export function ViewProject() {
         {
             label: "Delete",
             onClick: useCallback(async () => {
-                await deleteProjectApi(project_id);
+                await deleteProjectApi(projectId);
 
-                if (project?.parent_id !== null) navigate(`/projects/${project?.parent_id}`);
+                if (project?.parentId !== null) navigate(`/projects/${project?.parentId}`);
                 else navigate("/projects");
-            }, [navigate, project_id, project?.parent_id])
+            }, [navigate, projectId, project?.parentId])
         }
     ];
 
@@ -101,7 +101,7 @@ export function ViewProject() {
 
     useEffect(() => {
         getProject();
-    }, [project_id]);
+    }, [projectId]);
 
     if (project) {
         return (
@@ -142,11 +142,11 @@ export function ViewProject() {
                             <h2 className="font-semibold text-2xl ml-6">
                                 {project.labels.child.plural}
                             </h2>
-                            {project.sub_projects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
+                            {project.subProjects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList projects={project.sub_projects} labels={project.labels.child} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
+                        <ProjectList projects={project.subProjects} labels={project.labels.child} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
                     </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">

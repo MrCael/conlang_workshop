@@ -60,7 +60,7 @@ apiRouter.post("/login", async (req, res) => {
     try {
         const { accessToken, refreshToken, user } = await withDBAppUser(null, async (client) => {
             const result = await client.query(
-                "SELECT id, username, password_hash, role FROM cw_users WHERE username = $1;",
+                `SELECT id, username, password_hash AS "passwordHash", role FROM cw_users WHERE username = $1;`,
                 [username]
             );
 
@@ -68,7 +68,7 @@ apiRouter.post("/login", async (req, res) => {
             if (result.rows.length === 0) throw new Error("INVALID_CREDENTIALS");
 
             const user = result.rows[0];
-            const valid = await compare(password, user.password_hash);
+            const valid = await compare(password, user.passwordHash);
 
             /* Don't tell user that password was incorrect, just that something was */
             if (!valid) throw new Error("INVALID_CREDENTIALS");
@@ -108,7 +108,7 @@ apiRouter.post("/refresh", async (req, res) => {
     const tokenHash = utils.hashToken(token);
 
     try {
-        const { accessToken, refreshToken } = await withDBAppUser(payload.user_id, async (client) => {
+        const { accessToken, refreshToken } = await withDBAppUser(payload.userId, async (client) => {
             const deleteResult = await client.query(
                 "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW() RETURNING *;",
                 [tokenHash]
@@ -118,12 +118,12 @@ apiRouter.post("/refresh", async (req, res) => {
 
             const roleResult = await client.query(
                 "SELECT role FROM cw_users WHERE id = $1;",
-                [payload.user_id]
+                [payload.userId]
             );
 
-            const { accessToken, refreshToken } = utils.generateTokens(payload.user_id, roleResult.rows[0].role, "user");
+            const { accessToken, refreshToken } = utils.generateTokens(payload.userId, roleResult.rows[0].role, "user");
 
-            await utils.hashAndStoreRefreshToken(client, refreshToken, payload.user_id);
+            await utils.hashAndStoreRefreshToken(client, refreshToken, payload.userId);
 
             return { accessToken, refreshToken };
         });
@@ -168,10 +168,10 @@ apiRouter.post("/logout", async (req, res) => {
 
 /* This endpoint is run each time the app component is mounted and it checks if the user is currently logged in */
 apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
-    const result = await withDBAppUser(req.user.user_id, async (client) => {
+    const result = await withDBAppUser(req.user.userId, async (client) => {
         const result = await client.query(
             "SELECT id, username, role FROM cw_users WHERE id = $1;",
-            [req.user.user_id]
+            [req.user.userId]
         );
 
         return { rows: result.rowCount, user: result.rows[0] };
@@ -186,19 +186,19 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
-    const { type_id, parent_id, title, description, visibility } = req.body;
-    const user_id = req.user.user_id;
+    const { typeId, parentId, title, description, visibility } = req.body;
+    const userId = req.user.userId;
 
     try {
-        const project = await withDBAppUser(req.user.user_id, async (client) => {
+        const project = await withDBAppUser(req.user.userId, async (client) => {
             const result = await client.query(
                 `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $1, $1)
                 RETURNING *;`,
-                [user_id, type_id, parent_id, title, description, visibility]
+                [userId, typeId, parentId, title, description, visibility]
             );
 
-            if (parent_id !== null) await utils.updateParentLastUpdated(client, user_id, parent_id);
+            if (parentId !== null) await utils.updateParentLastUpdated(client, userId, parentId);
 
             return result.rows[0];
         });
@@ -212,17 +212,15 @@ apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
 });
 
 /* This endpoint fetches project data from the database given a project id */
-apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) => {
-    const { project_id } = req.params;
-    const user_id = req.user.user_id;
-    
+apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) => {
+    const { projectId } = req.params;
+    const userId = req.user.userId;
+
     try {
-        const project = await withDBAppUser(user_id, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT *
-                FROM cw_projects
-                WHERE id = $1 AND owner_id = $2;`,
-                [project_id, user_id]
+                `SELECT *, type_id AS "typeId", parent_id AS "parentId" FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
+                [projectId, userId]
             );
 
             /*
@@ -233,30 +231,26 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
             const project = result.rows[0];
 
             /* Get project and sub project labels */
-            const labels = utils.getProjectTypeLabels(project.type_id);
+            const labels = utils.getProjectTypeLabels(project.typeId);
 
             /* Get sub projects */
-            const child_type_id = project.type_id < 4 ? project.type_id + 1 : null;
-            const sub_projects = await utils.getProjects(user_id, child_type_id, project_id);
+            const childTypeId = project.typeId < 4 ? project.typeId + 1 : null;
+            const subProjects = await utils.getProjects(userId, childTypeId, projectId);
 
             const path = await client.query(
                 `WITH RECURSIVE project_path AS (
-                    SELECT id, title, parent_id
-                    FROM cw_projects
-                    WHERE id = $1
+                    SELECT id, title, parent_id FROM cw_projects WHERE id = $1
 
                     UNION ALL
 
-                    SELECT p.id, p.title, p.parent_id
-                    FROM cw_projects p
-                    JOIN project_path pp ON pp.parent_id = p.id
+                    SELECT p.id, p.title, p.parent_id FROM cw_projects p JOIN project_path pp ON pp.parent_id = p.id
                 ) SELECT *
                 FROM project_path
                 ORDER BY id ASC;`,
-                [project.parent_id]
+                [project.parentId]
             );
 
-            return { ...project, labels, sub_projects, path: path.rows };
+            return { ...project, labels, subProjects, path: path.rows };
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
@@ -270,22 +264,22 @@ apiRouter.get("/projects/:project_id", utils.authenticateUser, async (req, res) 
 });
 
 /* This endpoint updates a project in the database given a update object */
-apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res) => {
-    const { project_id } = req.params;
-    const user_id = req.user.user_id;
+apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res) => {
+    const { projectId } = req.params;
+    const userId = req.user.userId;
 
     const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
     const numValues = values.length;
 
     try {
-        const project = await withDBAppUser(user_id, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
             const result = await client.query(
                 `UPDATE cw_projects
                 SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
                 WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1}
                 RETURNING *;`,
-                [...values, user_id, project_id]
+                [...values, userId, projectId]
             );
 
             return result.rows[0];
@@ -303,12 +297,12 @@ apiRouter.patch("/projects/:project_id", utils.authenticateUser, async (req, res
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { type_id, deleted, visibility } = req.query;
-    const user_id = req.user.user_id;
+    const { typeId, deleted, visibility } = req.query;
+    const userId = req.user.userId;
 
     try {
-        const projects = await utils.getProjects(user_id, type_id, null, deleted, visibility);
-        const labels = utils.getProjectTypeLabels(type_id);
+        const projects = await utils.getProjects(userId, typeId, null, deleted, visibility);
+        const labels = utils.getProjectTypeLabels(typeId);
 
         return res.status(200).json({ projects, labels });
     } catch (err) {
@@ -319,38 +313,33 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
 });
 
 /* This endpoint deletes a project and all its children given a project id */
-apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, res) => {
-    const { project_id } = req.params;
-    const user_id = req.user.user_id;
+apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res) => {
+    const { projectId } = req.params;
+    const userId = req.user.userId;
 
     try {
-        const project = await withDBAppUser(user_id, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id
-                    FROM cw_projects
-                    WHERE id = $1
+                    SELECT id FROM cw_projects WHERE id = $1
 
                     UNION ALL
 
-                    SELECT p.id
-                    FROM cw_projects p
-                    JOIN tree t ON t.id = p.parent_id
-                    WHERE p.deleted = FALSE
+                    SELECT p.id FROM cw_projects p JOIN tree t ON t.id = p.parent_id WHERE p.deleted = FALSE
                 ), updated as (
                     UPDATE cw_projects
                     SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING *
-                ) SELECT *
+                ) SELECT *, parent_id AS "parentId"
                 FROM updated
                 WHERE id = $1;`,
-                [project_id, user_id]
+                [projectId, userId]
             );
 
             const deleted = result.rows[0];
 
-            if (deleted.parent_id !== null) await utils.updateParentLastUpdated(client, user_id, deleted.parent_id);
+            if (deleted.parentId !== null) await utils.updateParentLastUpdated(client, userId, deleted.parentId);
 
             return deleted;
         });
@@ -366,18 +355,16 @@ apiRouter.delete("/projects/:project_id", utils.authenticateUser, async (req, re
 });
 
 /* This endpoint duplicates a project given a project id */
-apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async (req, res) => {
-    const { project_id } = req.params;
-    const user_id = req.user.user_id;
+apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (req, res) => {
+    const { projectId } = req.params;
+    const userId = req.user.userId;
 
     try {
-        const project = await withDBAppUser(user_id, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             /* Get full tree with depth for ordering purposes */
             const tree = await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id, type_id, parent_id, title, description, pinned, visibility, 0 AS depth
-                    FROM cw_projects
-                    WHERE id = $1 AND owner_id = $2
+                    SELECT id, type_id, parent_id, title, description, pinned, visibility, 0 AS depth FROM cw_projects WHERE id = $1 AND owner_id = $2
 
                     UNION ALL
 
@@ -385,31 +372,31 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
                     FROM cw_projects p
                     JOIN tree t ON t.id = p.parent_id
                     WHERE p.owner_id = $2 AND p.deleted = FALSE
-                ) SELECT *
+                ) SELECT *, type_id AS "typeId", parent_id AS "parentId"
                 FROM tree
                 ORDER BY depth ASC;`,
-                [project_id, user_id]
+                [projectId, userId]
             );
 
             if (tree.rowCount === 0) throw new Error("ASSET_NOT_FOUND");
 
             const nodes = tree.rows;
 
-            /* Mapping: old_id -> new_id */
+            /* Mapping: oldId -> newId */
             const idMap = new Map();
             let finalResult;
 
             /* Insert nodes in order (breadth first) */
             for (const node of nodes) {
-                const isRoot = node.id == project_id;
-                const newParentId = idMap.has(node.parent_id) ? idMap.get(node.parent_id) : node.parent_id;
+                const isRoot = node.id == projectId;
+                const newParentId = idMap.has(node.parentId) ? idMap.get(node.parentId) : node.parentId;
                 const newTitle = isRoot ? `${node.title} (Copy)` : node.title;
 
                 const insertResult = await client.query(
                     `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
                     VALUES ($1, $2, $3, $4, $5, $6, $7, $1, $1)
                     RETURNING *;`,
-                    [user_id, node.type_id, newParentId, newTitle, node.description, node.pinned, node.visibility]
+                    [userId, node.typeId, newParentId, newTitle, node.description, node.pinned, node.visibility]
                 );
 
                 const newRow = insertResult.rows[0];
@@ -435,17 +422,17 @@ apiRouter.post("/projects/:project_id/duplicate", utils.authenticateUser, async 
 });
 
 apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
-    const { parent_type_id } = req.query;
-    const user_id = req.user.user_id;
+    const { parentTypeId } = req.query;
+    const userId = req.user.userId;
 
     try {
-        const projects = await withDBAppUser(user_id, async (client) => {
+        const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `SELECT id::varchar AS value, title AS label
                 FROM cw_projects
                 WHERE owner_id = $1 AND type_id = $2 AND deleted = FALSE
                 ORDER BY type_id ASC, last_updated_at DESC;`,
-                [user_id, parent_type_id]
+                [userId, parentTypeId]
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */

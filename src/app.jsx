@@ -63,7 +63,7 @@ function AppContent() {
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/projects" element={<Projects />} />
-                                    <Route path="/projects/:project_id" element={<ViewProject />} />
+                                    <Route path="/projects/:projectId" element={<ViewProject />} />
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />

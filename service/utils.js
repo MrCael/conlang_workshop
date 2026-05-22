@@ -31,15 +31,15 @@ export function useMiddleware(app) {
 }
 
 /* This export function generates an access token and a refresh token */
-export function generateTokens(user_id, user_role) {
+export function generateTokens(userId, role) {
     const accessToken = jwt.sign(
-        { user_id: user_id, role: user_role },
+        { userId, role },
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" }
     );
 
     const refreshToken = jwt.sign(
-        { user_id: user_id },
+        { userId },
         env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" }
     );
@@ -48,13 +48,13 @@ export function generateTokens(user_id, user_role) {
 }
 
 /* This export function hashes and stores a refresh token in the database */
-export async function hashAndStoreRefreshToken(client, refreshToken, user_id) {
+export async function hashAndStoreRefreshToken(client, refreshToken, userId) {
     const refreshTokenHash = hashToken(refreshToken);
 
     await client.query(
         `INSERT INTO cw_refresh_tokens (user_id, token_hash, expires_at)
         VALUES ($1, $2, NOW() + INTERVAL '7 days');`,
-        [user_id, refreshTokenHash]
+        [userId, refreshTokenHash]
     );
 }
 
@@ -138,18 +138,18 @@ export function getPort() {
     This function returns a list of project objects given a type and an optional parent id.
     This function provides projects for each project list page as well as each project view page.
 */
-export async function getProjects(user_id, type_id, parent_id = null, deleted = false, visibility = 1) {
-    let params = [user_id];
+export async function getProjects(userId, typeId, parentId = null, deleted = false, visibility = 1) {
+    let params = [userId];
     let filters = [`p.owner_id = $1`];
     let order = ["p.pinned DESC"];
 
-    if (type_id < 5) {
-        params.push(type_id);
+    if (typeId < 5) {
+        params.push(typeId);
         filters.push(`p.type_id = $${params.length}`);
     } else order.push("p.type_id ASC");
 
-    if (parent_id !== null) {
-        params.push(parent_id);
+    if (parentId !== null) {
+        params.push(parentId);
         filters.push(`p.parent_id = $${params.length}`);
     }
 
@@ -163,9 +163,9 @@ export async function getProjects(user_id, type_id, parent_id = null, deleted = 
 
     order.push("p.last_updated_at DESC");
 
-    const projects = await withDBAppUser(user_id, async (client) => {
+    const projects = await withDBAppUser(userId, async (client) => {
         const result = await client.query(
-            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at, u.username AS last_updated_by_username
+            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername"
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
             WHERE ${filters.join(" AND ")}
@@ -185,18 +185,18 @@ export async function getProjects(user_id, type_id, parent_id = null, deleted = 
 }
 
 /* This function updates a parent project's last updated fields given a parent id */
-export async function updateParentLastUpdated(client, user_id, parent_id) {
+export async function updateParentLastUpdated(client, userId, parentId) {
     await client.query(
         `UPDATE cw_projects SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
-        [user_id, parent_id]
+        [userId, parentId]
     );
 }
 
 /* This function gets labels relevant to a project given a type id */
-export function getProjectTypeLabels(type_id) {
-    if (type_id == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Family", plural: "Families" } };
-    else if (type_id == 2) return { singular: "Family", plural: "Families", child: { singular: "Language", plural: "Languages" } };
-    else if (type_id == 3) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
-    else if (type_id == 4) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
+export function getProjectTypeLabels(typeId) {
+    if (typeId == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Family", plural: "Families" } };
+    else if (typeId == 2) return { singular: "Family", plural: "Families", child: { singular: "Language", plural: "Languages" } };
+    else if (typeId == 3) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
+    else if (typeId == 4) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
     else return { singular: null, plural: null, child: null };
 }

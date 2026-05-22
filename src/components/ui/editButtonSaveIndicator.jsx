@@ -17,8 +17,8 @@ import { Icon as IconButton } from "./icon";
 
 const MotionIconButton = motion.create(IconButton);
 
-const animateOut = { opacity: 0, transition: { duration: 0.1} };
-const animateIn = { opacity: 1, transition: { duration: 0.2} };
+const ANIMATE_OUT = { opacity: 0, transition: { duration: 0.1} };
+const ANIMATE_IN = { opacity: 1, transition: { duration: 0.2} };
 
 const savedIndicatorVariants = cva(
     "border rounded-full px-2 ml-4 cursor-default",
@@ -39,9 +39,9 @@ function SavedIndicator({ variant, title, visible, className = "" }) {
     return (
         <AnimatePresence>
             {visible && <motion.div
-                initial={animateOut}
-                animate={animateIn}
-                exit={animateOut}
+                initial={ANIMATE_OUT}
+                animate={ANIMATE_IN}
+                exit={ANIMATE_OUT}
                 className={cn(savedIndicatorVariants({ variant, className }))}
             >
                 {title} Saved
@@ -80,9 +80,9 @@ export const EditButtonSaveIndicator = forwardRef(({ variant, editing, onEdit, s
         <>
             <AnimatePresence initial={false}>
                 {!editing && <MotionIconButton
-                    initial={animateOut}
-                    animate={animateIn}
-                    exit={animateOut}
+                    initial={ANIMATE_OUT}
+                    animate={ANIMATE_IN}
+                    exit={ANIMATE_OUT}
                     variant={variant}
                     Source={SquarePen}
                     onClick={handleEditStart}
