@@ -22,6 +22,8 @@ export function Title({ title, setTitle, className }) {
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTitleBlur = (saving) => {
         if (editing) {
+            ref.current.value = ref.current.value.trim();
+            
             if (saving && ref.current.value !== title) {
                 setTitle(ref.current.value);
                 indicatorRef.current.handleSavedIndicator();

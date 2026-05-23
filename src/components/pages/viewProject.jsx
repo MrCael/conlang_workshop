@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, updateProjectApi, createSubProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -66,8 +66,8 @@ export function ViewProject() {
         });
     }, []);
 
-    const createSubProject = useCallback(async (title, description) => {
-        const result = await createSubProjectApi(projectId, project?.typeId, title, description);
+    const createSubProject = useCallback(async (projectData) => {
+        const result = await createProjectApi(projectData);
 
         if (result.status === 201) refreshSubProjects((projects) => [result.data.project, ...projects]);
         else console.log("Error creating sub project:", result.data.error);
@@ -106,7 +106,7 @@ export function ViewProject() {
     if (project) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <CreateProjectModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} createProject={createSubProject} type={project.labels.child.singular} />
+                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={project?.typeId + 1} filterParentId={project.id ?? ""} disableTypeSelect disableParentSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
                         {project.path.length > 0 && <div className="flex flex-row items-center gap-1 pl-6 my-2">

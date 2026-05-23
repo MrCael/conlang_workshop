@@ -26,6 +26,8 @@ export function Field({ title, text, setText, className = "" }) {
     /* This function handles saving and aborting edits to the text area as well as blurring the field and changing the editing status */
     const handleTextBlur = (saving) => {
         if (editing) {
+            ref.current.value = ref.current.value.trim();
+            
             if (saving && ref.current.value !== text) {
                 setText(ref.current.value);
                 ref.current.value = fullShown ? ref.current.value : shortenText(ref.current.value, 128);

@@ -221,7 +221,7 @@ apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) =
     try {
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT *, type_id AS "typeId", parent_id AS "parentId" FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
+                `SELECT id, type_id AS "typeId", parent_id AS "parentId", title, description FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
                 [projectId, userId]
             );
 
@@ -246,7 +246,7 @@ apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) =
                     UNION ALL
 
                     SELECT p.id, p.title, p.parent_id FROM cw_projects p JOIN project_path pp ON pp.parent_id = p.id
-                ) SELECT *
+                ) SELECT id, title
                 FROM project_path
                 ORDER BY id ASC;`,
                 [project.parentId]
@@ -333,7 +333,7 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
                     SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING *
-                ) SELECT *, parent_id AS "parentId"
+                ) SELECT id, parent_id AS "parentId"
                 FROM updated
                 WHERE id = $1;`,
                 [projectId, userId]
@@ -374,7 +374,7 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
                     FROM cw_projects p
                     JOIN tree t ON t.id = p.parent_id
                     WHERE p.owner_id = $2 AND p.deleted = FALSE
-                ) SELECT *, type_id AS "typeId", parent_id AS "parentId"
+                ) SELECT id, type_id AS "typeId", parent_id AS "parentId", title, description, pinned, visibility
                 FROM tree
                 ORDER BY depth ASC;`,
                 [projectId, userId]

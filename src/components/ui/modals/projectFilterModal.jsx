@@ -15,7 +15,7 @@ import { Modal } from "./modal";
 import { Card } from "../card";
 import { Select } from "../input/select";
 
-export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen }) {
+export function ProjectFilterModal({ isOpen, setIsOpen, filters, setFilters }) {
     const [typeId, setTypeId] = useState(filters.typeId);
     const [deleted, setDeleted] = useState(filters.deleted);
     const [visibility, setVisibility] = useState(filters.visibility);
@@ -24,12 +24,12 @@ export function ProjectFilterModal({ isOpen, filters, setFilters, setIsModalOpen
         setTypeId(filters.typeId);
         setDeleted(filters.deleted);
         setVisibility(filters.visibility);
-        setIsModalOpen(false);
+        setIsOpen(false);
     };
 
     const applyFilters = () => {
         setFilters({ typeId, deleted, visibility });
-        setIsModalOpen(false);
+        setIsOpen(false);
     };
 
     const ref = useOnKeyPressed((e) => closeModal(), ["Escape"]);

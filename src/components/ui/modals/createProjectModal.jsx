@@ -15,9 +15,9 @@ import { Input as UIInput } from "../input/formInput";
 import { Select } from "../input/select";
 import { Error } from "../error";
 
-export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filterTypeId }) {
+export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterParentId = "", disableTypeSelect = false, disableParentSelect = false }) {
     const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : "");
-    const [parentId, setParentId] = useState("");
+    const [parentId, setParentId] = useState(String(filterParentId));
     const [parentOptions, setParentOptions] = useState([]);
     const [visibility, setVisibility] = useState(1);
     const [title, setTitle] = useState("");
@@ -30,16 +30,17 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
     const titleRef = useRef();
     const typeRef = useRef();
     const parentRef = useRef();
+    const descriptionRef = useRef();
 
     const closeModal = () => {
         setTypeId(filterTypeId != 5 ? filterTypeId : "");
-        setParentId("");
+        setParentId(filterParentId);
         setVisibility(1);
         setTitle("");
         setDescription("");
         setTitleError(null);
         setTypeError(null);
-        setIsModalOpen(false);
+        setIsOpen(false);
     };
 
     const ref = useOnKeyPressed((e) => closeModal(), ["Escape"]);
@@ -64,21 +65,24 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
             invalidInputs.push(parentRef);
         }
 
-        if (title.length === 0) {
+        if (title.length === 0 || !/\S/.test(title)) {
             setTitleError("Project must have a title");
             valid = false;
             invalidInputs.push(titleRef);
+            titleRef.current.value = "";
         }
 
+        if (!/\S/.test(description)) descriptionRef.current.value = "";
+
         if (valid) {
-            createProject({ typeId, parentId, title, description, visibility });
+            createProject({ typeId, parentId, title: title.trim(), description: description.trim(), visibility });
             closeModal();
         } else invalidInputs[0].current.focus();
     };
 
     const getProjectsForSelect = useCallback(async () => {
-        /* Whenever the list changes, remove the previous selection. */
-        setParentId("");
+        /* Whenever the list changes, remove the previous selection. Only do this if the parent select is enabled. */
+        if (!disableParentSelect) setParentId("");
 
         if (Number(typeId) > 1) {
             const result = await getProjectsForDropdownApi(typeId);
@@ -109,14 +113,14 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
                     <p>
                         Project Type
                     </p>
-                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} />
+                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} disabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
                 {Number(typeId) > 1 && <div className="flex flex-col gap-2 w-full">
                     <p>
                         Parent Project
                     </p>
-                    <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" />
+                    <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" disabled={disableParentSelect} />
                     <Error message={parentError} />
                 </div>}
                 <div className="flex flex-col gap-2 w-full">
@@ -128,7 +132,7 @@ export function CreateProjectModal({ isOpen, setIsModalOpen, createProject, filt
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
-                    <textarea onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
+                    <textarea ref={descriptionRef} onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
                 </div>
                 <div className="flex flex-row gap-16 self-center">
                     <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">

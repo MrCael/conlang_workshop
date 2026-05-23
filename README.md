@@ -27,7 +27,7 @@ These are some potential UI/UX fixes/features to add:
 - Organize `README.md`
 - Open source the project?
 - Format for different screen sizes
-- Create a new homepage (maybe don't do this until a significant amount of other features are implemented)
+- Create a new homepage (Don't do this until the entire website takes shape. That way I'll know what to include.)
 - Organize `db_architecture.md`
 
 ### Small
@@ -38,14 +38,11 @@ These are some potential UI/UX fixes/features to add:
 - Fix overscroll color behavior for scrollable divs
 - Possibly move fetching project labels back to the frontend
 - Refactor project structure so that languages serve the purpose of both languages and families
-- Check that the create project modal works on project view page
-- Truncate white space the end of fields when saved to the database
-- Don't save an editable field if the content didn't change
 - Remove the `deleted` field from the database and just judge off the `deleted_at` field
 - Save project list filters in database
 - Refactor where labels come from, just do this after refactoring project structure
 - Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
-- Figure out what fields need to be selected for endpoints that fetch project data
+- Add a deleted indicator when projects are deleted similar to the saved indicator
 
 ## Implimentation
 
