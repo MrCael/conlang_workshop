@@ -104,7 +104,7 @@ export function ViewProject() {
     if (project) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={project?.typeId + 1} filterParentId={project.id ?? ""} disableTypeSelect disableParentSelect />
+                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={project?.typeId + 1} filterParentId={project.id} disableTypeSelect disableParentSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
                         {project.path.length > 0 && <div className="flex flex-row items-center gap-1 pl-6 my-2">

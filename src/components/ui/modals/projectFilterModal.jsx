@@ -16,14 +16,14 @@ import { Card } from "../card";
 import { Select } from "../input/select";
 
 export function ProjectFilterModal({ isOpen, setIsOpen, filters, setFilters }) {
-    const [typeId, setTypeId] = useState(filters.typeId);
-    const [deleted, setDeleted] = useState(filters.deleted);
-    const [visibility, setVisibility] = useState(filters.visibility);
+    const [typeId, setTypeId] = useState(filters.typeId ?? "");
+    const [deleted, setDeleted] = useState(filters.deleted ?? "");
+    const [visibility, setVisibility] = useState(filters.visibility ?? "");
 
     const closeModal = () => {
-        setTypeId(filters.typeId);
-        setDeleted(filters.deleted);
-        setVisibility(filters.visibility);
+        setTypeId(filters.typeId ?? "");
+        setDeleted(filters.deleted ?? "");
+        setVisibility(filters.visibility ?? "");
         setIsOpen(false);
     };
 

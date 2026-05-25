@@ -16,8 +16,8 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 
 export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterParentId = "", disableTypeSelect = false, disableParentSelect = false }) {
-    const [typeId, setTypeId] = useState(filterTypeId != 5 ? filterTypeId : "");
-    const [parentId, setParentId] = useState(String(filterParentId));
+    const [typeId, setTypeId] = useState(String(filterTypeId != 5 ? filterTypeId : ""));
+    const [parentId, setParentId] = useState(String(filterParentId ?? ""));
     const [parentOptions, setParentOptions] = useState([]);
     const [visibility, setVisibility] = useState(1);
     const [title, setTitle] = useState("");
@@ -33,8 +33,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     const descriptionRef = useRef();
 
     const closeModal = () => {
-        setTypeId(filterTypeId != 5 ? filterTypeId : "");
-        setParentId(filterParentId);
+        setTypeId(String(filterTypeId != 5 ? filterTypeId : ""));
+        setParentId(String(filterParentId ?? ""));
         setVisibility(1);
         setTitle("");
         setDescription("");
@@ -96,7 +96,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     }, [typeId]);
 
     useEffect(() => {
-        setTypeId(filterTypeId != 5 ? filterTypeId : "");
+        setTypeId(String(filterTypeId != 5 ? filterTypeId : ""));
     }, [filterTypeId]);
 
     useEffect(() => {
