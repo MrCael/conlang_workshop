@@ -44,9 +44,16 @@ function ProjectListItem({ project, refresh, ...props }) {
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
             <div className="flex flex-row justify-between items-center">
-                <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-2" to={`/projects/${project.id}`}>
-                    {project.title}
-                </UILink>
+                <div className="flex flex-row items-center gap-2">
+                    <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.id}`}>
+                        {project.title}
+                    </UILink>
+                    {project.deleted && (
+                        <span className="border border-violet-400 rounded-full px-2 py-0.5 text-sm text-violet-400">
+                            deleted
+                        </span>
+                    )}
+                </div>
                 <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} />
             </div>
             <p>

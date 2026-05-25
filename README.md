@@ -43,9 +43,9 @@ These are some potential UI/UX fixes/features to add:
 - Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
 - Add a deleted indicator when projects are deleted similar to the saved indicator (and possibly a created indicator as well)
 - Change the delete link in the options popover to restore when project has been deleted
-- Add a deleted indicator on the project list page next to the project name when deleted filter is set
+- Format all conditionally rendered components so that the component starts on a new line and the block ends on a new line
 
 ## Implimentation
 
 These are implimentation notes
-- Notifications should be a fetch-on-open system with periodic automatic queries to simulate a real-time feel without needing WebSocket connections
+- Notifications should be a fetch-on-open system and should be real-time when logged in

@@ -165,7 +165,7 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
 
     const projects = await withDBAppUser(userId, async (client) => {
         const result = await client.query(
-            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername"
+            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", p.deleted_at IS NOT NULL AS deleted
             FROM cw_projects p
             LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
             WHERE ${filters.join(" AND ")}
