@@ -424,17 +424,22 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
 });
 
 apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
-    const { parentTypeId } = req.query;
+    const { typeId } = req.query;
     const userId = req.user.id;
+
+    const parentTypeIds = [typeId - 1];
+
+    if (typeId == 2) parentTypeIds.push(2);
 
     try {
         const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id::varchar AS value, title AS label
-                FROM cw_projects
-                WHERE owner_id = $1 AND type_id = $2 AND deleted_at IS NULL
-                ORDER BY type_id ASC, last_updated_at DESC;`,
-                [userId, parentTypeId]
+                `SELECT t.plural AS "typePlural", p.id::varchar AS id, p.title AS title
+                FROM cw_project_types t
+                JOIN cw_projects p ON p.type_id = t.id
+                WHERE p.owner_id = $1 AND t.id = ANY($2) AND p.deleted_at IS NULL
+                ORDER BY t.id ASC, p.last_updated_at DESC;`,
+                [userId, parentTypeIds]
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
@@ -442,7 +447,18 @@ apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res
             return result.rows;
         });
 
-        return res.status(200).json({ projects });
+        const groups = projects.reduce((accumulator, project) => {
+            const typeTitle = project.typePlural;
+
+            if (!accumulator[typeTitle]) accumulator[typeTitle] = [];
+
+            accumulator[typeTitle].push({ value: project.id, label: project.title });
+
+            return accumulator;
+        }, {});
+
+
+        return res.status(200).json({ groups });
     } catch (err) {
         console.log(err);
 

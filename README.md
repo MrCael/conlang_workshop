@@ -43,6 +43,7 @@ These are some potential UI/UX fixes/features to add:
 - Add a deleted indicator when projects are deleted similar to the saved indicator (and possibly a created indicator as well)
 - Change the delete link in the options popover to restore when project has been deleted
 - Add a indicator that filters have changed on the project list page
+- Possibly create a loading check for the parent project select
 
 ## Implimentation
 

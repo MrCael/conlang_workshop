@@ -136,7 +136,8 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
     If unsuccessful, returns the status and a message
 */
 export async function getProjectsForDropdownApi(typeId) {
-    if (!typeId || typeId < 2 || typeId > 3) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
+    if (!typeId || typeId > 3) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+    if (typeId < 2) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
 
-    return callEndpoint(api.get, `/projects/meta/dropdown?parentTypeId=${typeId - 1}`);
+    return callEndpoint(api.get, `/projects/meta/dropdown?typeId=${typeId}`);
 }

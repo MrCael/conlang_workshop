@@ -14,11 +14,12 @@ import { Card } from "../card";
 import { Input as UIInput } from "../input/formInput";
 import { Select } from "../input/select";
 import { Error } from "../error";
+import { GroupSelect } from "../input/groupSelect";
 
 export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterParentId = "", disableTypeSelect = false, disableParentSelect = false }) {
-    const [typeId, setTypeId] = useState(String(filterTypeId != "4" ? filterTypeId : ""));
-    const [parentId, setParentId] = useState(String(filterParentId ?? ""));
-    const [parentOptions, setParentOptions] = useState([]);
+    const [typeId, setTypeId] = useState(filterTypeId != 4 ? filterTypeId : "");
+    const [parentId, setParentId] = useState(filterParentId ?? "");
+    const [parentOptions, setParentOptions] = useState({});
     const [visibility, setVisibility] = useState("1");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -33,8 +34,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     const descriptionRef = useRef();
 
     const closeModal = () => {
-        setTypeId(String(filterTypeId != "4" ? filterTypeId : ""));
-        setParentId(String(filterParentId ?? ""));
+        setTypeId(filterTypeId != 4 ? filterTypeId : "");
+        setParentId(filterParentId ?? "");
         setVisibility("1");
         setTitle("");
         setDescription("");
@@ -61,7 +62,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
             invalidInputs.push(typeRef);
         }
 
-        if (Number(typeId) > 1 && parentId === "") {
+        if (typeId > 1 && parentId === "") {
             setParentError("Project must have a parent");
             valid = false;
             invalidInputs.push(parentRef);
@@ -86,19 +87,19 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         /* Whenever the list changes, remove the previous selection. Only do this if the parent select is enabled. */
         if (!disableParentSelect) setParentId("");
 
-        if (Number(typeId) > 1) {
+        if (typeId > 1) {
             const result = await getProjectsForDropdownApi(typeId);
             const data = result.data;
 
             if (result.status !== 200) {
                 console.log(`Error fetching projects for dropdown: ${data.error}`);
-                setParentOptions([]);
-            } else setParentOptions(data.projects);
-        } else setParentOptions([]);
+                setParentOptions({});
+            } else setParentOptions(data.groups);
+        } else setParentOptions({});
     }, [typeId]);
 
     useEffect(() => {
-        setTypeId(String(filterTypeId != "4" ? filterTypeId : ""));
+        setTypeId(filterTypeId != 4 ? filterTypeId : "");
     }, [filterTypeId]);
 
     useEffect(() => {
@@ -118,12 +119,12 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} manualDisabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
-                {Number(typeId) > 1 && (
+                {typeId > 1 && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
                             Parent Project
                         </p>
-                        <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
+                        <GroupSelect ref={parentRef} value={parentId} setValue={setParentId} groups={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
                         <Error message={parentError} />
                     </div>
                 )}
