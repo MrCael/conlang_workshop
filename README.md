@@ -34,15 +34,16 @@ These are some potential UI/UX fixes/features to add:
 
 - Go over custom component names and make sure they all make sense
 - Add a loading check to every page that needs to query the database
-- Add indication if what parent each sub project has on the general list page, possibly the whole project path?
+- Add indication of what parent each sub project has on the general list page, possibly the whole project path?
 - Fix overscroll color behavior for scrollable divs
 - Possibly move fetching project labels back to the frontend
 - Refactor project structure so that languages serve the purpose of both languages and families
-- Remove the `deleted` field from the database and just judge off the `deleted_at` field
 - Save project list filters in database
 - Refactor where labels come from, just do this after refactoring project structure
 - Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
-- Add a deleted indicator when projects are deleted similar to the saved indicator
+- Add a deleted indicator when projects are deleted similar to the saved indicator (and possibly a created indicator as well)
+- Change the delete link in the options popover to restore when project has been deleted
+- Add a deleted indicator on the project list page next to the project name when deleted filter is set
 
 ## Implimentation
 

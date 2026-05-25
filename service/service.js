@@ -327,10 +327,10 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
 
                     UNION ALL
 
-                    SELECT p.id FROM cw_projects p JOIN tree t ON t.id = p.parent_id WHERE p.deleted = FALSE
+                    SELECT p.id FROM cw_projects p JOIN tree t ON t.id = p.parent_id WHERE p.deleted_at IS NULL
                 ), updated as (
                     UPDATE cw_projects
-                    SET deleted = TRUE, deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
+                    SET deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING *
                 ) SELECT id, parent_id AS "parentId"
@@ -373,7 +373,7 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
                     SELECT p.id, p.type_id, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
                     FROM cw_projects p
                     JOIN tree t ON t.id = p.parent_id
-                    WHERE p.owner_id = $2 AND p.deleted = FALSE
+                    WHERE p.owner_id = $2 AND p.deleted_at IS NULL
                 ) SELECT id, type_id AS "typeId", parent_id AS "parentId", title, description, pinned, visibility
                 FROM tree
                 ORDER BY depth ASC;`,
@@ -432,7 +432,7 @@ apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res
             const result = await client.query(
                 `SELECT id::varchar AS value, title AS label
                 FROM cw_projects
-                WHERE owner_id = $1 AND type_id = $2 AND deleted = FALSE
+                WHERE owner_id = $1 AND type_id = $2 AND deleted_at IS NULL
                 ORDER BY type_id ASC, last_updated_at DESC;`,
                 [userId, parentTypeId]
             );

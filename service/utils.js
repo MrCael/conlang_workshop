@@ -154,8 +154,7 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
         filters.push(`p.parent_id = $${params.length}`);
     }
 
-    params.push(deleted == "true" ? "TRUE" : "FALSE");
-    filters.push(`p.deleted = $${params.length}`);
+    filters.push(`p.deleted_at IS ${deleted == "true" ? "NOT NULL" : "NULL"}`);
 
     if (visibility < 5) {
         params.push(visibility);
