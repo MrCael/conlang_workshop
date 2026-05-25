@@ -48,6 +48,7 @@ export async function createProjectApi(projectData) {
     const { typeId, parentId, title, description, visibility } = projectData;
     
     if (typeId < 1 || typeId > 3) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+    else if (typeId === 1) return { status: 400, data: { error: `Projects of type ${typeId} cannot have a parent project` } };
 
     /* Check that if a parent id is provided, it is valid and of the correct type to be a parent */
     if (parentId) {
@@ -56,8 +57,7 @@ export async function createProjectApi(projectData) {
         const parentTypeId = parentProject.data.project.typeId;
 
         if (apiStatus !== 200) return { status: apiStatus, data: { error: `Parent project with id ${parentId} not found` } };
-        else if (parentTypeId !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentTypeId} cannot parent child project type ${typeId}` } };
-        /* The above check will need to change once project structure changes to allow languages to serve as both languages and families */
+        else if ((typeId === 2 && parentTypeId > 2) || (typeId === 3 && parentTypeId !== 2)) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot parent child project type ${typeId}` } };
     }
 
     return callEndpoint(api.post, `/projects`, { typeId, parentId: parentId ? parentId : null, title, description, visibility });

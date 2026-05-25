@@ -44,6 +44,7 @@ These are some potential UI/UX fixes/features to add:
 - Change the delete link in the options popover to restore when project has been deleted
 - Add a indicator that filters have changed on the project list page
 - Possibly create a loading check for the parent project select
+- Add error indicator when editing the database fails
 
 ## Implimentation
 
