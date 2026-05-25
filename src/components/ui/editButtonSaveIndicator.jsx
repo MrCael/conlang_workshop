@@ -38,14 +38,16 @@ const savedIndicatorVariants = cva(
 function SavedIndicator({ variant, title, visible, className = "" }) {
     return (
         <AnimatePresence>
-            {visible && <motion.div
-                initial={ANIMATE_OUT}
-                animate={ANIMATE_IN}
-                exit={ANIMATE_OUT}
-                className={cn(savedIndicatorVariants({ variant, className }))}
-            >
-                {title} Saved
-            </motion.div>}
+            {visible && (
+                <motion.div
+                    initial={ANIMATE_OUT}
+                    animate={ANIMATE_IN}
+                    exit={ANIMATE_OUT}
+                    className={cn(savedIndicatorVariants({ variant, className }))}
+                >
+                    {title} Saved
+                </motion.div>
+            )}
         </AnimatePresence>
     );
 }
@@ -79,15 +81,17 @@ export const EditButtonSaveIndicator = forwardRef(({ variant, editing, onEdit, s
     return (
         <>
             <AnimatePresence initial={false}>
-                {!editing && <MotionIconButton
-                    initial={ANIMATE_OUT}
-                    animate={ANIMATE_IN}
-                    exit={ANIMATE_OUT}
-                    variant={variant}
-                    Source={SquarePen}
-                    onClick={handleEditStart}
-                    size={size}
-                />}
+                {!editing && (
+                    <MotionIconButton
+                        initial={ANIMATE_OUT}
+                        animate={ANIMATE_IN}
+                        exit={ANIMATE_OUT}
+                        variant={variant}
+                        Source={SquarePen}
+                        onClick={handleEditStart}
+                        size={size}
+                    />
+                )}
             </AnimatePresence>
             <SavedIndicator variant={variant} title={title} visible={savedVisible} />
         </>

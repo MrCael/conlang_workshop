@@ -49,22 +49,24 @@ export function Projects() {
             <CreateProjectModal isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterTypeId={filters.typeId} />
             <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={setFilters} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
-            {false && <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
-                <div className="flex flex-col text-start items-start">
-                    <h1 className="font-bold text-2xl mb-3">
-                        Continue Editing <UILink to="#" variant="inline" className="text-violet-400">Taqva-miir</UILink>
-                    </h1>
-                    <p className="flex flex-row text-slate-500 gap-2">
-                        Last worked on: <span className="flex flex-row items-center text-slate-800 gap-2">Grammar <ArrowRight size={20} /> Verb Agreement</span>
-                    </p>
-                    <p className="text-slate-500">
-                        Today
-                    </p>
+            {false && (
+                <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
+                    <div className="flex flex-col text-start items-start">
+                        <h1 className="font-bold text-2xl mb-3">
+                            Continue Editing <UILink to="#" variant="inline" className="text-violet-400">Taqva-miir</UILink>
+                        </h1>
+                        <p className="flex flex-row text-slate-500 gap-2">
+                            Last worked on: <span className="flex flex-row items-center text-slate-800 gap-2">Grammar <ArrowRight size={20} /> Verb Agreement</span>
+                        </p>
+                        <p className="text-slate-500">
+                            Today
+                        </p>
+                    </div>
+                    <div className="flex items-center">
+                        <Button variant="solid" size="md" className="">Resume Editing</Button>
+                    </div>
                 </div>
-                <div className="flex items-center">
-                    <Button variant="solid" size="md" className="">Resume Editing</Button>
-                </div>
-            </div>}
+            )}
             <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex flex-row m-2 mb-5 gap-3">
                     <h1 className="font-bold text-4xl pl-4">
@@ -74,9 +76,11 @@ export function Projects() {
                         <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
                             <ListFilter size={20} />
                         </button>
-                        {listData.projects.length !== 0 && <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
-                            <Plus /> Create
-                        </button>}
+                        {listData.projects.length !== 0 && (
+                            <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                                <Plus /> Create
+                            </button>
+                        )}
                     </div>
                 </div>
                 <ProjectList projects={listData.projects} labels={listData.labels} refresh={getProjects} createProject={() => setCreateModalOpen(true)} />

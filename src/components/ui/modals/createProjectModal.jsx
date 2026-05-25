@@ -116,13 +116,15 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} disabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
-                {Number(typeId) > 1 && <div className="flex flex-col gap-2 w-full">
-                    <p>
-                        Parent Project
-                    </p>
-                    <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" disabled={disableParentSelect} />
-                    <Error message={parentError} />
-                </div>}
+                {Number(typeId) > 1 && (
+                    <div className="flex flex-col gap-2 w-full">
+                        <p>
+                            Parent Project
+                        </p>
+                        <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" disabled={disableParentSelect} />
+                        <Error message={parentError} />
+                    </div>
+                )}
                 <div className="flex flex-col gap-2 w-full">
                     <p>
                         Visibility

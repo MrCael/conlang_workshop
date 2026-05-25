@@ -107,19 +107,21 @@ export function ViewProject() {
                 <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={project?.typeId + 1} filterParentId={project.id} disableTypeSelect disableParentSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
-                        {project.path.length > 0 && <div className="flex flex-row items-center gap-1 pl-6 my-2">
-                            {project.path.map((parent, index) => (
-                                <Fragment key={index}>
-                                    <Link to={`/projects/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
-                                        {parent.title}
-                                    </Link>
-                                    <ChevronRight size={20} />
-                                </Fragment>
-                            ))}
-                            <p className="font-semibold text-violet-400">
-                                {project.title}
-                            </p>
-                        </div>}
+                        {project.path.length > 0 && (
+                            <div className="flex flex-row items-center gap-1 pl-6 my-2">
+                                {project.path.map((parent, index) => (
+                                    <Fragment key={index}>
+                                        <Link to={`/projects/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
+                                            {parent.title}
+                                        </Link>
+                                        <ChevronRight size={20} />
+                                    </Fragment>
+                                ))}
+                                <p className="font-semibold text-violet-400">
+                                    {project.title}
+                                </p>
+                            </div>
+                        )}
                         <EditableTitle title={project.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-5 pr-4 pb-3 pt-2" />
                         <p className="text-lg font-semibold pl-6">
                             {project?.labels.singular}
@@ -135,17 +137,21 @@ export function ViewProject() {
                 </div>
                 <div className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} />
-                    {project.labels.child.plural && <div className="flex flex-col gap-2">
-                        <div className="flex fles-row justify-between items-center">
-                            <h2 className="font-semibold text-2xl ml-6">
-                                {project.labels.child.plural}
-                            </h2>
-                            {project.subProjects.length !== 0 && <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
-                                <Plus /> <p>Create</p>
-                            </button>}
+                    {project.labels.child.plural && (
+                        <div className="flex flex-col gap-2">
+                            <div className="flex fles-row justify-between items-center">
+                                <h2 className="font-semibold text-2xl ml-6">
+                                    {project.labels.child.plural}
+                                </h2>
+                                {project.subProjects.length !== 0 && (
+                                    <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
+                                        <Plus /> <p>Create</p>
+                                    </button>
+                                )}
+                            </div>
+                            <ProjectList projects={project.subProjects} labels={project.labels.child} refresh={getSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
                         </div>
-                        <ProjectList projects={project.subProjects} labels={project.labels.child} refresh={getSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
-                    </div>}
+                    )}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">

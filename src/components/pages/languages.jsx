@@ -54,7 +54,11 @@ function LanguageListItem({ language, ...props }) {
                 <ProgressBar progress={progressData.progress} />
             </div>
             <div className="flex flex-col gap-1">
-                {language.collaborators.length > 0 && <p>Collaborators: {language.collaborators.join(", ")}</p>}
+                {language.collaborators.length > 0 && (
+                    <p>
+                        Collaborators: {language.collaborators.join(", ")}
+                    </p>
+                )}
                 <div className="flex flex-row text-slate-500 text-sm gap-4">
                     <p>Last edited {language.lastEditedTime} by {language.lastEditedUser}</p>
                     <p>Created on: {language.createdDate} by {language.createdUser}</p>

@@ -24,9 +24,11 @@ export const Select = forwardRef(({ value, setValue, options = [], placeholder =
         <RadixSelect.Root value={value ?? ""} onValueChange={setValue} disabled={disabled}>
             <RadixSelect.Trigger ref={ref} className="flex items-center justify-between w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-800 transition-colors duration-200 enabled:hover:border-violet-400 outline-none enabled:focus:border-violet-400 data-[state=open]:border-violet-400 enabled:hover:cursor-pointer">
                 <RadixSelect.Value placeholder={placeholder} />
-                {!disabled && <RadixSelect.Icon>
-                    <ChevronDown className="h-4 w-4" />
-                </RadixSelect.Icon>}
+                {!disabled && (
+                    <RadixSelect.Icon>
+                        <ChevronDown className="h-4 w-4" />
+                    </RadixSelect.Icon>
+                )}
             </RadixSelect.Trigger>
             <RadixSelect.Portal>
                 <RadixSelect.Content position="popper" sideOffset={3} onCloseAutoFocus={(e) => e.preventDefault()} className="w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-slate-300 bg-slate-50 p-1 animate-in fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out">
