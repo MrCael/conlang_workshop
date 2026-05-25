@@ -311,16 +311,14 @@ export function extendTextBox(e) {
 export function getProjectTypes(forFilter = false) {
      if (forFilter) return [
         { value: "1", label: "Ecosystem" },
-        { value: "2", label: "Family" },
-        { value: "3", label: "Language" },
-        { value: "4", label: "Dialect" },
-        { value: "5", label: "All" }
+        { value: "2", label: "Language" },
+        { value: "3", label: "Dialect" },
+        { value: "4", label: "All" }
     ];
     else return [
         { value: "1", label: "Ecosystem" },
-        { value: "2", label: "Family" },
-        { value: "3", label: "Language" },
-        { value: "4", label: "Dialect" }
+        { value: "2", label: "Language" },
+        { value: "3", label: "Dialect" },
     ];
 }
 

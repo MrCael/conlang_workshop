@@ -16,10 +16,10 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 
 export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterParentId = "", disableTypeSelect = false, disableParentSelect = false }) {
-    const [typeId, setTypeId] = useState(String(filterTypeId != 5 ? filterTypeId : ""));
+    const [typeId, setTypeId] = useState(String(filterTypeId != "4" ? filterTypeId : ""));
     const [parentId, setParentId] = useState(String(filterParentId ?? ""));
     const [parentOptions, setParentOptions] = useState([]);
-    const [visibility, setVisibility] = useState(1);
+    const [visibility, setVisibility] = useState("1");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
 
@@ -33,9 +33,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     const descriptionRef = useRef();
 
     const closeModal = () => {
-        setTypeId(String(filterTypeId != 5 ? filterTypeId : ""));
+        setTypeId(String(filterTypeId != "4" ? filterTypeId : ""));
         setParentId(String(filterParentId ?? ""));
-        setVisibility(1);
+        setVisibility("1");
         setTitle("");
         setDescription("");
         setTitleError(null);
@@ -43,7 +43,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         setIsOpen(false);
     };
 
-    const ref = useOnKeyPressed((e) => closeModal(), ["Escape"]);
+    const ref = useOnKeyPressed((e) => {
+        closeModal();
+    }, ["Escape"]);
 
     const modalValidation = async () => {
         let valid = true;
@@ -96,7 +98,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     }, [typeId]);
 
     useEffect(() => {
-        setTypeId(String(filterTypeId != 5 ? filterTypeId : ""));
+        setTypeId(String(filterTypeId != "4" ? filterTypeId : ""));
     }, [filterTypeId]);
 
     useEffect(() => {
@@ -113,7 +115,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     <p>
                         Project Type
                     </p>
-                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} disabled={disableTypeSelect} />
+                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} manualDisabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
                 {Number(typeId) > 1 && (
@@ -121,7 +123,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                         <p>
                             Parent Project
                         </p>
-                        <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" disabled={disableParentSelect} />
+                        <Select ref={parentRef} value={parentId} setValue={setParentId} options={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
                         <Error message={parentError} />
                     </div>
                 )}

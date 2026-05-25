@@ -36,14 +36,13 @@ These are some potential UI/UX fixes/features to add:
 - Add a loading check to every page that needs to query the database
 - Add indication of what parent each sub project has on the general list page, possibly the whole project path?
 - Fix overscroll color behavior for scrollable divs
-- Possibly move fetching project labels back to the frontend
 - Refactor project structure so that languages serve the purpose of both languages and families
 - Save project list filters in database
-- Refactor where labels come from, just do this after refactoring project structure
+- Refactor where labels come from, just do this after refactoring project structure (do this after refactoring project structure)
 - Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
 - Add a deleted indicator when projects are deleted similar to the saved indicator (and possibly a created indicator as well)
 - Change the delete link in the options popover to restore when project has been deleted
-- Format all conditionally rendered components so that the component starts on a new line and the block ends on a new line
+- Add a indicator that filters have changed on the project list page
 
 ## Implimentation
 

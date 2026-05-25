@@ -144,7 +144,7 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
     let filters = [`p.owner_id = $1`];
     let order = ["p.pinned DESC"];
 
-    if (typeId < 5) {
+    if (typeId < 4) {
         params.push(typeId);
         filters.push(`p.type_id = $${params.length}`);
     } else order.push("p.type_id ASC");
@@ -194,9 +194,8 @@ export async function updateParentLastUpdated(client, userId, parentId) {
 
 /* This function gets labels relevant to a project given a type id */
 export function getProjectTypeLabels(typeId) {
-    if (typeId == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Family", plural: "Families" } };
-    else if (typeId == 2) return { singular: "Family", plural: "Families", child: { singular: "Language", plural: "Languages" } };
-    else if (typeId == 3) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
-    else if (typeId == 4) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
+    if (typeId == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } };
+    else if (typeId == 2) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
+    else if (typeId == 3) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
     else return { singular: null, plural: null, child: null };
 }

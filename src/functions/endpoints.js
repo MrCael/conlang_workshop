@@ -47,7 +47,7 @@ export function getMeApi() {
 export async function createProjectApi(projectData) {
     const { typeId, parentId, title, description, visibility } = projectData;
     
-    if (typeId < 1 || typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+    if (typeId < 1 || typeId > 3) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
 
     /* Check that if a parent id is provided, it is valid and of the correct type to be a parent */
     if (parentId) {
@@ -89,7 +89,7 @@ export function updateProjectApi(projectId, updates) {
 export async function getProjectsApi(filters) {
     const { typeId, parentId = null, deleted, visibility } = filters;
 
-    if (typeId < 1 || typeId > 5) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+    if (typeId < 1 || typeId > 4) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
     if (visibility < 1 || visibility > 5) return { status: 400, data: { error: `Invalid project visibility id: ${visibility}` } };
 
     if (parentId) {
@@ -125,7 +125,7 @@ export function duplicateProjectApi(projectId) {
     If unsuccessful, returns the status and a message
 */
 export async function createSubProjectApi(parentId, parentTypeId, title, description) { /* This function may be able to be deleted */
-    if (!parentTypeId || parentTypeId > 3) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
+    if (!parentTypeId || parentTypeId > 2) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
 
     return callEndpoint(api.post, `/projects/${parentId}`, { typeId: parentTypeId + 1, title, description});
 }
@@ -136,7 +136,7 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
     If unsuccessful, returns the status and a message
 */
 export async function getProjectsForDropdownApi(typeId) {
-    if (!typeId || typeId < 2 || typeId > 4) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
+    if (!typeId || typeId < 2 || typeId > 3) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
 
     return callEndpoint(api.get, `/projects/meta/dropdown?parentTypeId=${typeId - 1}`);
 }

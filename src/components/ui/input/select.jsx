@@ -11,7 +11,9 @@ import { ChevronDown, Check } from "lucide-react";
 import { Modal } from "../modals/modal";
 import { Card } from "../card";
 
-export const Select = forwardRef(({ value, setValue, options = [], placeholder = "Select an option", autoFocus = false, disabled = false }, ref) => {
+export const Select = forwardRef(({ value, setValue, options = [], placeholder = "Select an option", autoFocus = false, manualDisabled = false }, ref) => {
+    const disabled = manualDisabled || options.length === 0;
+
     useEffect(() => {
         const frameId = requestAnimationFrame(() => {
             if (autoFocus) ref.current.focus();
@@ -22,7 +24,7 @@ export const Select = forwardRef(({ value, setValue, options = [], placeholder =
 
     return (
         <RadixSelect.Root value={value ?? ""} onValueChange={setValue} disabled={disabled}>
-            <RadixSelect.Trigger ref={ref} className="flex items-center justify-between w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-800 transition-colors duration-200 enabled:hover:border-violet-400 outline-none enabled:focus:border-violet-400 data-[state=open]:border-violet-400 enabled:hover:cursor-pointer">
+            <RadixSelect.Trigger ref={ref} className="flex items-center justify-between w-full rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-800 transition-colors duration-200 enabled:hover:border-violet-400 outline-none enabled:focus:border-violet-400 data-[state=open]:border-violet-400 enabled:hover:cursor-pointer disabled:bg-slate-100 disabled:border-slate-200 disabled:text-slate-400">
                 <RadixSelect.Value placeholder={placeholder} />
                 {!disabled && (
                     <RadixSelect.Icon>
