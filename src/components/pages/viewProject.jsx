@@ -135,7 +135,7 @@ export function ViewProject() {
                         ))}
                     </div>
                 </div>
-                <div className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
+                <div className="flex-1 flex flex-col gap-2 rounded-4xl border border-violet-300 bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} />
                     {project.labels.child.plural && (
                         <div className="flex flex-col gap-2">

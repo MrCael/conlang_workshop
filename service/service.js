@@ -303,7 +303,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const userId = req.user.id;
 
     try {
-        const projects = await utils.getProjects(userId, Number(typeId), Number(parentId), deleted, Number(visibility));
+        const projects = await utils.newGetProjects(userId, { /* projectType: Number(typeId), parentId: Number(parentId), */ deleted: deleted == "true", visibility: Number(visibility) });
         const labels = utils.getProjectTypeLabels(Number(typeId));
 
         return res.status(200).json({ projects, labels });

@@ -135,6 +135,73 @@ export function getPort() {
     return env.PORT;
 }
 
+export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, deleted = false, visibility = 1 } = {}) {
+    const params = [userId];
+    const queries = [];
+    
+    /* Build Ecosystem Query */
+    const includeEcosystems = projectType !== "linguisticNode" && !nodeType && !parentId;
+
+    if (includeEcosystems) {
+        const ecosystemFiltes = ["e.owner_id = $1", `e.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
+
+        /* Possibly move this to a separate funtion */
+        if (visibility < 5) {
+            params.push(visibility);
+            ecosystemFiltes.push(`e.visibility = $${params.length}`);
+        }
+
+        queries.push(
+            `SELECT e.id, 'ecosystem' AS "projectType", NULL AS "nodeType", e.title, e.description, e.pinned, e.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", e.deleted_at IS NOT NULL AS deleted
+            FROM cw_ecosystems e
+            LEFT JOIN cw_users u ON u.id = e.last_updated_by_id
+            WHERE ${ecosystemFiltes.join(" AND ")}`
+        );
+    }
+
+    /* Build Linguistic Node Query */
+    const includeLinguisticNodes = projectType !== "ecosystem";
+
+    if (includeLinguisticNodes) {
+        const linguisticNodeFilters = ["l.owner_id = $1", `l.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
+
+        if (visibility < 5) {
+            params.push(visibility);
+            linguisticNodeFilters.push(`l.visibility = $${params.length}`);
+        }
+
+        if (nodeType) {
+            params.push(nodeType);
+            linguisticNodeFilters.push(`l.type_id = $${params.length}`);
+        }
+
+        if (parentId) {
+            params.push(parentId);
+            linguisticNodeFilters.push(`l.parent_id = $${params.length}`);
+        }
+
+        queries.push(
+            `SELECT l.id, 'linguisticNode' AS "projectType", l.type_id AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
+            FROM cw_linguistic_nodes l
+            LEFT JOIN cw_users u ON u.id = l.last_updated_by_id
+            WHERE ${linguisticNodeFilters.join(" AND ")}`
+        );
+    }
+
+    const finalQuery = `
+        ${queries.join("\nUNION ALL\n")}
+        ORDER BY pinned DESC, "nodeType" ASC NULLS FIRST, "lastUpdatedAt" DESC;
+    `;
+
+    const projects = await withDBAppUser(userId, async (client) => {
+        const result = await client.query(finalQuery, params);
+
+        return result.rows;
+    });
+
+    return projects;
+}
+
 /*
     This function returns a list of project objects given a type and an optional parent id.
     This function provides projects for each project list page as well as each project view page.
@@ -154,7 +221,7 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
         filters.push(`p.parent_id = $${params.length}`);
     }
 
-    filters.push(`p.deleted_at IS ${deleted == "true" ? "NOT NULL" : "NULL"}`);
+    filters.push(`p.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`);
 
     if (visibility < 5) {
         params.push(visibility);
