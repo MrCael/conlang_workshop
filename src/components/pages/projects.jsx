@@ -22,7 +22,7 @@ export function Projects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ typeId: 1, deleted: false, visibility: 1 });
+    const [filters, setFilters] = useState({ typeId: 1, parentId: null, deleted: false, visibility: 5 });
 
     const getProjects = useCallback(async () => {
         const result = await getProjectsApi(filters);
@@ -31,18 +31,12 @@ export function Projects() {
         else console.log("Error fetching projects:", result.data.error);
     }, [filters]);
 
-    const refreshProjects = useCallback((callback) => {
-        setListData((draft) => {
-            draft.projects = callback(draft.projects);
-        });
-    }, []);
-
     const createProject = useCallback(async (projectData) => {
         const result = await createProjectApi(projectData);
 
-        if (result.status === 201) refreshProjects((projects) => [result.data.project, ...projects]); /* This will need to be updated to account for projects not aligning with current filters */
+        if (result.status === 201) getProjects();
         else console.log("Error creating project:", result.data.error);
-    }, [refreshProjects]);
+    }, [getProjects]);
 
     setAllowScroll(true);
 
@@ -85,7 +79,7 @@ export function Projects() {
                         </button>}
                     </div>
                 </div>
-                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
+                <ProjectList projects={listData.projects} labels={listData.labels} refresh={getProjects} createProject={() => setCreateModalOpen(true)} />
             </div>
         </div>
     );

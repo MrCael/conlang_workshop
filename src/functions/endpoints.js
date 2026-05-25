@@ -51,10 +51,12 @@ export async function createProjectApi(projectData) {
 
     /* Check that if a parent id is provided, it is valid and of the correct type to be a parent */
     if (parentId) {
-        const parentObject = await getProjectApi(parentId);
+        const parentProject = await getProjectApi(parentId);
+        const apiStatus = parentProject.status;
+        const parentTypeId = parentProject.data.project.typeId;
 
-        if (parentObject.status !== 200) return { status: parentObject.status, data: { error: `Parent project with id ${parentId} not found` } };
-        else if (parentObject.data.project.typeId !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentObject.data.project.typeId} cannot parent child project type ${typeId}` } };
+        if (apiStatus !== 200) return { status: apiStatus, data: { error: `Parent project with id ${parentId} not found` } };
+        else if (parentTypeId !== typeId - 1) return { status: 400, data: { error: `Parent project type ${parentTypeId} cannot parent child project type ${typeId}` } };
         /* The above check will need to change once project structure changes to allow languages to serve as both languages and families */
     }
 
@@ -84,11 +86,20 @@ export function updateProjectApi(projectId, updates) {
     If successful, returns the status and a list of project objects
     If unsuccessful, returns the status and a message
 */
-export function getProjectsApi(filters) {
-    if (filters.typeId < 1 || filters.typeId > 5) return { status: 400, data: { error: `Invalid project type id: ${filters.typeId}` } };
-    if (filters.visibility < 1 || filters.visibility > 5) return { status: 400, data: { error: `Invalid project visibility id: ${filters.visibility}` } };
+export async function getProjectsApi(filters) {
+    const { typeId, parentId = null, deleted, visibility } = filters;
 
-   return callEndpoint(api.get, `/projects?typeId=${filters.typeId}&deleted=${filters.deleted}&visibility=${filters.visibility}`);
+    if (typeId < 1 || typeId > 5) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+    if (visibility < 1 || visibility > 5) return { status: 400, data: { error: `Invalid project visibility id: ${visibility}` } };
+
+    if (parentId) {
+        const parentProject = await getProjectApi(parentId);
+        const apiStatus = parentProject.status;
+
+        if (apiStatus !== 200) return { status: apiStatus, data: { error: `Parent project with id ${parentId} not found` } };
+    }
+
+   return callEndpoint(api.get, `/projects?typeId=${typeId}&deleted=${deleted}&visibility=${visibility}${parentId ? `&parentId=${parentId}` : ''}`);
 }
 
 /*

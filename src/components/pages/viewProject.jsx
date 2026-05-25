@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useRef, useEffect, useCallback, useState } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useImmer } from "use-immer";
 
@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -23,13 +23,8 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 export function ViewProject() {
     const { projectId } = useParams();
 
-    const [searchParams, setSearchParams] = useSearchParams();
     const [project, setProject] = useImmer(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const from = searchParams.get("from");
-
-    const scrollRef = useRef();
 
     const navigate = useNavigate();
 
@@ -60,16 +55,19 @@ export function ViewProject() {
         else console.log("Error fetching project:", result.data.error);
     }, [projectId]);
 
-    const refreshSubProjects = useCallback((callback) => {
-        setProject((draft) => {
-            draft.subProjects = callback(draft.subProjects);
+    const getSubProjects = useCallback(async () => {
+        const result = await getProjectsApi({ typeId: project?.typeId + 1, parentId: projectId, deleted: false, visibility: 5 });
+
+        if (result.status === 200) setProject((draft) => {
+            draft.subProjects = result.data.projects;
         });
-    }, []);
+        else console.log("Error fetching sub projects:", result.data.error);
+    }, [projectId, project?.typeId]);
 
     const createSubProject = useCallback(async (projectData) => {
         const result = await createProjectApi(projectData);
 
-        if (result.status === 201) refreshSubProjects((projects) => [result.data.project, ...projects]);
+        if (result.status === 201) getSubProjects();
         else console.log("Error creating sub project:", result.data.error);
     }, [projectId, project?.typeId]);
 
@@ -135,7 +133,7 @@ export function ViewProject() {
                         ))}
                     </div>
                 </div>
-                <div ref={scrollRef} className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
+                <div className="flex-1 flex flex-col gap-2 rounded-4xl bg-violet-300 p-2 pr-3 overflow-y-scroll">
                     <EditableField title="Description" text={project.description} setText={setProjectDescription} />
                     {project.labels.child.plural && <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
@@ -146,7 +144,7 @@ export function ViewProject() {
                                 <Plus /> <p>Create</p>
                             </button>}
                         </div>
-                        <ProjectList projects={project.subProjects} labels={project.labels.child} refresh={refreshSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
+                        <ProjectList projects={project.subProjects} labels={project.labels.child} refresh={getSubProjects} createProject={() => setIsModalOpen(true)} parentName={project.title} />
                     </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">

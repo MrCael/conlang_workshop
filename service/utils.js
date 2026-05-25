@@ -149,7 +149,7 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
         filters.push(`p.type_id = $${params.length}`);
     } else order.push("p.type_id ASC");
 
-    if (parentId !== null) {
+    if (parentId) {
         params.push(parentId);
         filters.push(`p.parent_id = $${params.length}`);
     }

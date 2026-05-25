@@ -29,17 +29,15 @@ function ProjectListItem({ project, refresh, ...props }) {
         }, [navigate, project.id]),
 
         onDuplicate: useCallback(async () => {
-            const result = await duplicateProjectApi(project.id);
-
-            refresh((projects) => [result.data.project, ...projects]);
+            await duplicateProjectApi(project.id);
+            refresh();
         }, [refresh, project.id]),
 
         onShare: useCallback(() => {}, []),
 
         onDelete: useCallback(async () => {
-            const result = await deleteProjectApi(project.id);
-
-            refresh((projects) => projects.filter((project) => project.id != result.data.project.id));
+            await deleteProjectApi(project.id);
+            refresh();
         }, [refresh, project.id])
     };
 
