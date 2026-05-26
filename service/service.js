@@ -211,6 +211,31 @@ apiRouter.post("/ecosystems", utils.authenticateUser, async (req, res) => {
     }
 });
 
+/* This endpoint creates a new linguistic node given an ecosystem id and an optional parent node id */
+apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => {
+    const { ecosystemId, parentId, title, description, visibility } = req.body;
+    const userId = req.user.id;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, title, description, visibility, created_by_id, last_updated_by_id)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+                RETURNING *;`,
+                [userId, ecosystemId, parentId, title, description, visibility, userId]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(201).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     const { typeId, parentId, title, description, visibility } = req.body;
@@ -523,7 +548,7 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
     try {
         const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT n.id::varchar AS id, n.title AS title, e.title AS "ecosystemTitle"
+                `SELECT CONCAT('Descends from ', n.title) AS label, CONCAT(e.id, ':', n.id) AS value, e.id AS "ecosystemId", e.title AS "ecosystemTitle"
                 FROM cw_linguistic_nodes n
                 JOIN cw_ecosystems e ON e.id = n.ecosystem_id
                 WHERE n.owner_id = $1 AND n.deleted_at IS NULL
@@ -539,9 +564,9 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
         const groups = projects.reduce((accumulator, project) => {
             const ecosystemTitle = project.ecosystemTitle;
 
-            if (!accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [];
+            if (!accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [{ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}` }];
 
-            accumulator[ecosystemTitle].push({ value: project.id, label: project.title });
+            accumulator[ecosystemTitle].push({ value: project.value, label: project.label });
 
             return accumulator;
         }, {});

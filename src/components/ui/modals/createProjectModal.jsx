@@ -16,9 +16,9 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
 
-export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterParentId = "", disableTypeSelect = false, disableParentSelect = false }) {
+export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterPlacement = "", disableTypeSelect = false, disableParentSelect = false }) {
     const [typeId, setTypeId] = useState(filterTypeId != 4 ? filterTypeId : "");
-    const [parentId, setParentId] = useState(filterParentId ?? "");
+    const [placement, setPlacement] = useState(filterPlacement ?? "");
     const [parentOptions, setParentOptions] = useState({});
     const [visibility, setVisibility] = useState("1");
     const [title, setTitle] = useState("");
@@ -35,7 +35,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
 
     const closeModal = () => {
         setTypeId(filterTypeId != 4 ? filterTypeId : "");
-        setParentId(filterParentId ?? "");
+        setPlacement(filterPlacement ?? "");
         setVisibility("1");
         setTitle("");
         setDescription("");
@@ -64,8 +64,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
             invalidInputs.push(typeRef);
         }
 
-        if (typeId > 1 && parentId === "") {
-            setParentError("Project must have a parent");
+        if (typeId > 1 && placement === "") {
+            setParentError("Project must have a placement");
             valid = false;
             invalidInputs.push(parentRef);
         }
@@ -80,8 +80,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         if (!/\S/.test(description)) descriptionRef.current.value = "";
 
         if (valid) {
-            createProject({ typeId, parentId, title: title.trim(), description: description.trim(), visibility });
+            createProject({ typeId, placement, title: title.trim(), description: description.trim(), visibility });
             closeModal();
+            getProjectsForSelect();
         } else invalidInputs[0].current.focus();
     };
 
@@ -119,9 +120,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                 {typeId != 1 && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
-                            Parent Project
+                            Placement
                         </p>
-                        <GroupSelect ref={parentRef} value={parentId} setValue={setParentId} groups={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
+                        <GroupSelect ref={parentRef} value={placement} setValue={setPlacement} groups={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
                         <Error message={parentError} />
                     </div>
                 )}
