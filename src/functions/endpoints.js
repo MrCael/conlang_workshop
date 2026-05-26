@@ -63,6 +63,13 @@ export async function createProjectApi(projectData) {
     return callEndpoint(api.post, `/projects`, { typeId, parentId: parentId ? parentId : null, title, description, visibility });
 }
 
+export async function newCreateProjectApi(projectData) {
+    const { typeId, parentId, title, description, visibility } = projectData;
+
+    if (typeId === "1") return callEndpoint(api.post, "/ecosystems", { title, description, visibility });
+    else return { status: 400, data: { error: `Projects of type ${typeId} cannot be created with this endpoint` } };
+}
+
 /*
     This function calls the get project endpoint to get information about a project with the given id.
     If successful, returns the status and the a project object.

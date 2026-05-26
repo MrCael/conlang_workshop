@@ -186,6 +186,31 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     }
 });
 
+/* This endpoint creates a new ecosystem */
+apiRouter.post("/ecosystems", utils.authenticateUser, async (req, res) => {
+    const { title, description, visibility } = req.body;
+    const userId = req.user.id;
+
+    try {
+        const ecosystem = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `INSERT INTO cw_ecosystems (owner_id, title, description, visibility, created_by_id, last_updated_by_id)
+                VALUES ($1, $2, $3, $4, $1, $1)
+                RETURNING *;`,
+                [userId, title, description, visibility]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(201).json({ ecosystem });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
 apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
     const { typeId, parentId, title, description, visibility } = req.body;
