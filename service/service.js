@@ -448,23 +448,87 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
     }
 });
 
-apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
-    const { typeId } = req.query;
+// apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
+//     const { typeId } = req.query;
+//     const userId = req.user.id;
+
+//     const parentTypeIds = [typeId - 1];
+
+//     if (typeId == 2) parentTypeIds.push(2);
+
+//     try {
+//         const projects = await withDBAppUser(userId, async (client) => {
+//             const result = await client.query(
+//                 `SELECT t.plural AS "typePlural", p.id::varchar AS id, p.title AS title
+//                 FROM cw_project_types t
+//                 JOIN cw_projects p ON p.type_id = t.id
+//                 WHERE p.owner_id = $1 AND t.id = ANY($2) AND p.deleted_at IS NULL
+//                 ORDER BY t.id ASC, p.last_updated_at DESC;`,
+//                 [userId, parentTypeIds]
+//             );
+
+//             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
+
+//             return result.rows;
+//         });
+
+//         const groups = projects.reduce((accumulator, project) => {
+//             const typeTitle = project.typePlural;
+
+//             if (!accumulator[typeTitle]) accumulator[typeTitle] = [];
+
+//             accumulator[typeTitle].push({ value: project.id, label: project.title });
+
+//             return accumulator;
+//         }, {});
+
+
+//         return res.status(200).json({ groups });
+//     } catch (err) {
+//         console.log(err);
+
+//         return res.status(500).json({ error: "Server error" });
+//     }
+// });
+
+/* This endpoint gets a list of ecosystems for a dropdown menu when creating a new language node */
+apiRouter.get("/ecosystems/meta/dropdown", utils.authenticateUser, async (req, res) => {
     const userId = req.user.id;
 
-    const parentTypeIds = [typeId - 1];
+    try {
+        const ecosystems = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `SELECT id::varchar AS value, title AS label
+                FROM cw_ecosystems
+                WHERE owner_id = $1
+                ORDER BY last_updated_at DESC;`,
+                [userId]
+            );
 
-    if (typeId == 2) parentTypeIds.push(2);
+            return result.rows;
+        });
+
+        return res.status(200).json({ ecosystems });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint gets a list of linguistic nodes grouped by ecosystem for a dropdown menu when creating a new language node */
+apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (req, res) => {
+    const userId = req.user.id;
 
     try {
         const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT t.plural AS "typePlural", p.id::varchar AS id, p.title AS title
-                FROM cw_project_types t
-                JOIN cw_projects p ON p.type_id = t.id
-                WHERE p.owner_id = $1 AND t.id = ANY($2) AND p.deleted_at IS NULL
-                ORDER BY t.id ASC, p.last_updated_at DESC;`,
-                [userId, parentTypeIds]
+                `SELECT n.id::varchar AS id, n.title AS title, e.title AS "ecosystemTitle"
+                FROM cw_linguistic_nodes n
+                JOIN cw_ecosystems e ON e.id = n.ecosystem_id
+                WHERE n.owner_id = $1 AND n.deleted_at IS NULL
+                ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC, n.last_updated_at DESC;`,
+                [userId]
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
@@ -473,15 +537,14 @@ apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res
         });
 
         const groups = projects.reduce((accumulator, project) => {
-            const typeTitle = project.typePlural;
+            const ecosystemTitle = project.ecosystemTitle;
 
-            if (!accumulator[typeTitle]) accumulator[typeTitle] = [];
+            if (!accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [];
 
-            accumulator[typeTitle].push({ value: project.id, label: project.title });
+            accumulator[ecosystemTitle].push({ value: project.id, label: project.title });
 
             return accumulator;
         }, {});
-
 
         return res.status(200).json({ groups });
     } catch (err) {

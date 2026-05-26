@@ -137,14 +137,7 @@ export async function createSubProjectApi(parentId, parentTypeId, title, descrip
     return callEndpoint(api.post, `/projects/${parentId}`, { typeId: parentTypeId + 1, title, description});
 }
 
-/*
-    This function calls the get projects for dropdown endpoint to get a list of projects of a given type to be used as options in a dropdown menu when creating a new project.
-    If successful, returns a list of project ids and titles
-    If unsuccessful, returns the status and a message
-*/
-export async function getProjectsForDropdownApi(typeId) {
-    if (!typeId || typeId > 3) return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
-    if (typeId < 2) return { status: 400, data: { error: `Project type ${typeId} cannot have a parent project` } };
 
-    return callEndpoint(api.get, `/projects/meta/dropdown?typeId=${typeId}`);
+export async function getLinguisticNodesForDropdownApi() {
+    return callEndpoint(api.get, `/linguistic-nodes/meta/dropdown`);
 }

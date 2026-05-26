@@ -6,7 +6,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
 import { extendTextBox, getProjectTypes, getVisibilityTypes } from "../../../functions/utils";
-import { getProjectsForDropdownApi } from "../../../functions/endpoints";
+import { getLinguisticNodesForDropdownApi } from "../../../functions/endpoints";
 
 /* Internal Components */
 import { Modal } from "./modal";
@@ -24,13 +24,13 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
 
-    const [titleError, setTitleError] = useState(null);
     const [typeError, setTypeError] = useState(null);
     const [parentError, setParentError] = useState(null);
+    const [titleError, setTitleError] = useState(null);
 
-    const titleRef = useRef();
     const typeRef = useRef();
     const parentRef = useRef();
+    const titleRef = useRef();
     const descriptionRef = useRef();
 
     const closeModal = () => {
@@ -39,7 +39,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         setVisibility("1");
         setTitle("");
         setDescription("");
+
         setTitleError(null);
+        setParentError(null);
         setTypeError(null);
         setIsOpen(false);
     };
@@ -52,9 +54,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         let valid = true;
         let invalidInputs = [];
 
-        setTitleError(null);
         setTypeError(null);
         setParentError(null);
+        setTitleError(null);
 
         if (typeId === "") {
             setTypeError("Project must have a type");
@@ -84,19 +86,14 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     };
 
     const getProjectsForSelect = useCallback(async () => {
-        /* Whenever the list changes, remove the previous selection. Only do this if the parent select is enabled. */
-        if (!disableParentSelect) setParentId("");
+        const result = await getLinguisticNodesForDropdownApi();
+        const data = result.data;
 
-        if (typeId > 1) {
-            const result = await getProjectsForDropdownApi(typeId);
-            const data = result.data;
-
-            if (result.status !== 200) {
-                console.log(`Error fetching projects for dropdown: ${data.error}`);
-                setParentOptions({});
-            } else setParentOptions(data.groups);
-        } else setParentOptions({});
-    }, [typeId]);
+        if (result.status !== 200) {
+            console.log(`Error fetching projects for dropdown: ${data.error}`);
+            setParentOptions({});
+        } else setParentOptions(data.groups);
+    }, []);
 
     useEffect(() => {
         setTypeId(filterTypeId != 4 ? filterTypeId : "");
@@ -119,7 +116,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} manualDisabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
-                {typeId > 1 && (
+                {typeId != 1 && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
                             Parent Project

@@ -96,8 +96,8 @@ export function ProjectList({ projects, labels, refresh, createProject, parentNa
     } else {
         return (
             <div className={cn("flex-1 flex flex-col rounded-4xl p-2 pr-3 gap-2 min-h-0 overflow-y-auto", !parentName ? "bg-violet-300" : "bg-slate-200 max-h-100")}>
-                {projects.map((project) => (
-                    <ProjectListItem key={project.id} project={project} refresh={refresh} />
+                {projects.map((project, index) => (
+                    <ProjectListItem key={index} project={project} refresh={refresh} />
                 ))}
             </div>
         );
