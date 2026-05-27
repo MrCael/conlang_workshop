@@ -64,12 +64,12 @@ export async function createProjectApi(projectData) {
 }
 
 export async function newCreateProjectApi(projectData) {
-    const { typeId, placement, title, description, visibility } = projectData;
+    const { type, structure, title, description, visibility } = projectData;
 
-    if (typeId !== "1") {
-        const [ecosystemId, parentId] = placement.split(":");
+    if (type !== "ecosystem") {
+        const [ecosystemId, parentId] = structure.split(":");
 
-        return callEndpoint(api.post, "/linguistic-nodes", { ecosystemId, parentId: parentId ? parentId : null, title, description, visibility });
+        return callEndpoint(api.post, "/linguistic-nodes", { ecosystemId, parentId: parentId ? parentId : null, type, title, description, visibility });
     }
     else return callEndpoint(api.post, "/ecosystems", { title, description, visibility });
 }

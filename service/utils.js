@@ -189,8 +189,10 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
     }
 
     const finalQuery = `
-        ${queries.join("\nUNION ALL\n")}
-        ORDER BY pinned DESC, "nodeType" ASC NULLS FIRST, "lastUpdatedAt" DESC;
+        SELECT * FROM (
+            ${queries.join("\nUNION ALL\n")}
+        ) AS projects
+        ORDER BY array_position(ARRAY['language', 'dialect'], "nodeType") NULLS FIRST, pinned DESC, "lastUpdatedAt" DESC;
     `;
 
     const projects = await withDBAppUser(userId, async (client) => {

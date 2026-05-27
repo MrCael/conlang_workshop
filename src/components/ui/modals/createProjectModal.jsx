@@ -16,32 +16,32 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
 
-export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterType, filterPlacement = "", disableTypeSelect = false, disableParentSelect = false }) {
+export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterType, filterStructure = "", disableTypeSelect = false, disableParentSelect = false }) {
     const [type, setType] = useState(filterType !== "all" ? filterType : "");
-    const [placement, setPlacement] = useState(filterPlacement ?? "");
-    const [parentOptions, setParentOptions] = useState({});
+    const [structure, setStructure] = useState(filterStructure);
+    const [structureOptions, setStructureOptions] = useState({});
     const [visibility, setVisibility] = useState("private");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
 
     const [typeError, setTypeError] = useState(null);
-    const [parentError, setParentError] = useState(null);
+    const [structureError, setStructureError] = useState(null);
     const [titleError, setTitleError] = useState(null);
 
     const typeRef = useRef();
-    const parentRef = useRef();
+    const structureRef = useRef();
     const titleRef = useRef();
     const descriptionRef = useRef();
 
     const closeModal = () => {
         setType(filterType !== "all" ? filterType : "");
-        setPlacement(filterPlacement ?? "");
+        setStructure(filterStructure);
         setVisibility("private");
         setTitle("");
         setDescription("");
 
         setTitleError(null);
-        setParentError(null);
+        setStructureError(null);
         setTypeError(null);
         setIsOpen(false);
     };
@@ -55,7 +55,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         let invalidInputs = [];
 
         setTypeError(null);
-        setParentError(null);
+        setStructureError(null);
         setTitleError(null);
 
         if (type === "") {
@@ -64,10 +64,10 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
             invalidInputs.push(typeRef);
         }
 
-        if (type > 1 && placement === "") {
-            setParentError("Project must have a placement");
+        if (type !== "ecosystem" && structure === "") {
+            setStructureError("Project must have a structure");
             valid = false;
-            invalidInputs.push(parentRef);
+            invalidInputs.push(structureRef);
         }
 
         if (title.length === 0 || !/\S/.test(title)) {
@@ -80,7 +80,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         if (!/\S/.test(description)) descriptionRef.current.value = "";
 
         if (valid) {
-            createProject({ type, placement, title: title.trim(), description: description.trim(), visibility });
+            createProject({ type, structure, title: title.trim(), description: description.trim(), visibility });
             closeModal();
             getProjectsForSelect();
         } else invalidInputs[0].current.focus();
@@ -92,8 +92,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
 
         if (result.status !== 200) {
             console.log(`Error fetching projects for dropdown: ${data.error}`);
-            setParentOptions({});
-        } else setParentOptions(data.groups);
+            setStructureOptions({});
+        } else setStructureOptions(data.groups);
     }, []);
 
     useEffect(() => {
@@ -122,8 +122,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                         <p>
                             Descendant Of
                         </p>
-                        <GroupSelect ref={parentRef} value={placement} setValue={setPlacement} groups={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
-                        <Error message={parentError} />
+                        <GroupSelect ref={structureRef} value={structure} setValue={setStructure} groups={structureOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
+                        <Error message={structureError} />
                     </div>
                 )}
                 <div className="flex flex-col gap-2 w-full">

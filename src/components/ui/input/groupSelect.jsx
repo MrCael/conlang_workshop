@@ -39,11 +39,11 @@ export const GroupSelect = forwardRef(({ value, setValue, groups = {}, placehold
                     <RadixSelect.Viewport>
                         {Object.entries(groups).map(([label, options], index) => (
                             <RadixSelect.Group key={index} className="flex flex-col gap-1">
-                                <RadixSelect.Label className="px-3 py-1 text-xs text-slate-500">
+                                <RadixSelect.Label className="px-2 py-1 text-xs font-semibold text-slate-500">
                                     {label}
                                 </RadixSelect.Label>
                                 {options.map((option, index) => (
-                                    <RadixSelect.Item key={index} value={option.value} className="relative flex cursor-pointer select-none items-center rounded-xl ml-2 px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 data-highlighted:bg-violet-100 data-[state=checked]:bg-violet-100">
+                                    <RadixSelect.Item key={index} value={option.value} className="relative flex cursor-pointer select-none items-center rounded-xl ml-3 px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 data-highlighted:bg-violet-100 data-[state=checked]:bg-violet-100">
                                         <RadixSelect.ItemText>
                                             {option.label}
                                         </RadixSelect.ItemText>

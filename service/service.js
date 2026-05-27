@@ -213,16 +213,16 @@ apiRouter.post("/ecosystems", utils.authenticateUser, async (req, res) => {
 
 /* This endpoint creates a new linguistic node given an ecosystem id and an optional parent node id */
 apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => {
-    const { ecosystemId, parentId, title, description, visibility } = req.body;
+    const { ecosystemId, parentId, type, title, description, visibility } = req.body;
     const userId = req.user.id;
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, title, description, visibility, created_by_id, last_updated_by_id)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+                `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, visibility, created_by_id, last_updated_by_id)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
                 RETURNING *;`,
-                [userId, ecosystemId, parentId, title, description, visibility, userId]
+                [userId, ecosystemId, parentId, type, title, description, visibility, userId]
             );
 
             return result.rows[0];
