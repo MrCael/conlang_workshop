@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useImmer } from "use-immer";
 
 /* External Components */
@@ -9,7 +9,7 @@ import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectsApi, createProjectApi, newCreateProjectApi, newGetProjectsApi } from "../../functions/endpoints";
+import { newCreateProjectApi, newGetProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
@@ -24,11 +24,15 @@ export function Projects() {
     const [filterModalOpen, setFilterModalOpen] = useState(false);
     const [filters, setFilters] = useState({ type: "ecosystem", deleted: false, visibility: "all" });
 
+    const createProjectRef = useRef();
+
     const getProjects = useCallback(async () => {
         const result = await newGetProjectsApi(filters);
 
-        if (result.status === 200) setListData(result.data);
-        else console.log("Error fetching projects:", result.data.error);
+        if (result.status === 200) {
+            setListData(result.data);
+            await createProjectRef.current?.refreshParentSelect();
+        } else console.log("Error fetching projects:", result.data.error);
     }, [filters]);
 
     const createProject = useCallback(async (projectData) => {
@@ -38,6 +42,11 @@ export function Projects() {
         else console.log("Error creating project:", result.data.error);
     }, [getProjects]);
 
+    const refreshProjects = useCallback(async () => {
+        await getProjects();
+        await createProjectRef.current?.refreshParentSelect();
+    }, [getProjects, createProjectRef.current?.refreshParentSelect]);
+
     setAllowScroll(true);
 
     useEffect(() => {
@@ -46,7 +55,7 @@ export function Projects() {
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
-            <CreateProjectModal isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
+            <CreateProjectModal ref={createProjectRef} isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
             <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={setFilters} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && (
@@ -83,7 +92,7 @@ export function Projects() {
                         )}
                     </div>
                 </div>
-                <ProjectList projects={listData.projects} labels={listData.labels} refresh={getProjects} createProject={() => setCreateModalOpen(true)} />
+                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
             </div>
         </div>
     );

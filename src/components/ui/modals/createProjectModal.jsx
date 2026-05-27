@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
 
 /* Internal Functions */
 import { useOnKeyPressed } from "../../../functions/hooks";
@@ -16,7 +16,7 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
 
-export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterType, filterStructure = "", disableTypeSelect = false, disableParentSelect = false }) {
+export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject, filterType, filterStructure = "", disableTypeSelect = false, disableParentSelect = false }, ref) => {
     const [type, setType] = useState(filterType !== "all" ? filterType : "");
     const [structure, setStructure] = useState(filterStructure);
     const [structureOptions, setStructureOptions] = useState({});
@@ -46,7 +46,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         setIsOpen(false);
     };
 
-    const ref = useOnKeyPressed((e) => {
+    const modalRef = useOnKeyPressed((e) => {
         closeModal();
     }, ["Escape"]);
 
@@ -96,6 +96,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         } else setStructureOptions(data.groups);
     }, []);
 
+    useImperativeHandle(ref, () => ({ refreshParentSelect: getProjectsForSelect }));
+
     useEffect(() => {
         setType(filterType !== "all" ? filterType : "");
     }, [filterType]);
@@ -105,7 +107,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     }, [getProjectsForSelect]);
 
     return (
-        <Modal ref={ref} isOpen={isOpen}>
+        <Modal ref={modalRef} isOpen={isOpen}>
             <Card variant="form" className="flex flex-col items-start gap-4 pb-6">
                 <p className="text-2xl font-semibold">
                     New Project
@@ -148,4 +150,4 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
             </Card>
         </Modal>
     );
-}
+});

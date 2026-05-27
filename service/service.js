@@ -379,6 +379,45 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
     }
 });
 
+/* This endpoint deletes an ecosystem and all its child linguistic nodes given an ecosystem id */
+apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, res) => {
+    const { ecosystemId } = req.params;
+    const userId = req.user.id;
+
+    const params = [userId, ecosystemId];
+
+    try {
+        const ecosystem = await withDBAppUser(userId, async (client) => {
+            await client.query(
+                `UPDATE cw_linguistic_nodes
+                SET deleted_at = NOW(), deleted_by_id = $1, last_updated_at = NOW(), last_updated_by_id = $1
+                WHERE ecosystem_id = $2 AND deleted_at IS NULL;`,
+                params
+            );
+
+            const result = await client.query(
+                `UPDATE cw_ecosystems
+                SET deleted_at = NOW(), deleted_by_id = $1, last_updated_at = NOW(), last_updated_by_id = $1
+                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NULL
+                RETURNING id;`,
+                params
+            );
+
+            /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
+
+            return result.rows[0];
+        });
+
+        if (!ecosystem) return res.status(404).json({ error: "Ecosystem not found" });
+
+        return res.status(200).json({ ecosystem });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint duplicates a project given a project id */
 apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;

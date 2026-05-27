@@ -138,6 +138,11 @@ export function deleteProjectApi(projectId) {
    return callEndpoint(api.delete, `/projects/${projectId}`);
 }
 
+export function newDeleteProjectApi(projectId, projectType) {
+    if (projectType === "ecosystem") return callEndpoint(api.delete, `/ecosystems/${projectId}`);
+    else return { status: 400, data: { error: `Projects of type ${projectType} not current supported with this endpoint` } };
+}
+
 /*
     This function calls the duplicate project endpoint to create a copy of a project with the given id.
     If successful, returns the status and the new project object
