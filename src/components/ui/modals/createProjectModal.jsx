@@ -120,7 +120,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                 {typeId != 1 && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
-                            Placement
+                            Descendant Of
                         </p>
                         <GroupSelect ref={parentRef} value={placement} setValue={setPlacement} groups={parentOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
                         <Error message={parentError} />

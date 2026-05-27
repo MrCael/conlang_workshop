@@ -113,6 +113,14 @@ export async function getProjectsApi(filters) {
    return callEndpoint(api.get, `/projects?typeId=${typeId}&deleted=${deleted}&visibility=${visibility}${parentId ? `&parentId=${parentId}` : ''}`);
 }
 
+export async function newGetProjectsApi(filters) {
+    const { typeId } = filters;
+
+    const projectType = typeId === "1" ? "ecosystem" : "linguisticNode";
+
+    return callEndpoint(api.get, `/projects?projectType=${projectType}`);
+}
+
 /*
     This function calls the delete project endpoint to delete a project with the given id.
     Returns the status and a message.

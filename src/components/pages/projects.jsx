@@ -9,7 +9,7 @@ import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectsApi, createProjectApi, newCreateProjectApi } from "../../functions/endpoints";
+import { getProjectsApi, createProjectApi, newCreateProjectApi, newGetProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
@@ -22,10 +22,10 @@ export function Projects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ typeId: "1", parentId: null, deleted: false, visibility: "5" });
+    const [filters, setFilters] = useState({ typeId: "1", deleted: false, visibility: "5" });
 
     const getProjects = useCallback(async () => {
-        const result = await getProjectsApi(filters);
+        const result = await newGetProjectsApi(filters);
 
         if (result.status === 200) setListData(result.data);
         else console.log("Error fetching projects:", result.data.error);

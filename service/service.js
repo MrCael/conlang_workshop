@@ -236,33 +236,6 @@ apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => 
     }
 });
 
-/* This endpoint creates a new project of a given type with an optional parent and returns the project object if successful */
-apiRouter.post("/projects", utils.authenticateUser, async (req, res) => {
-    const { typeId, parentId, title, description, visibility } = req.body;
-    const userId = req.user.id;
-
-    try {
-        const project = await withDBAppUser(userId, async (client) => {
-            const result = await client.query(
-                `INSERT INTO cw_projects (owner_id, type_id, parent_id, title, description, visibility, created_by_id, last_updated_by_id)
-                VALUES ($1, $2, $3, $4, $5, $6, $1, $1)
-                RETURNING *;`,
-                [userId, typeId, parentId, title, description, visibility]
-            );
-
-            if (parentId !== null) await utils.updateParentLastUpdated(client, userId, parentId);
-
-            return result.rows[0];
-        });
-
-        return res.status(201).json({ project });
-    } catch (err) {
-        console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
 /* This endpoint fetches project data from the database given a project id */
 apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;
@@ -349,14 +322,14 @@ apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res)
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { typeId, parentId = null, deleted, visibility } = req.query;
+    const { projectType, parentId = null, deleted, visibility } = req.query;
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { /* projectType: Number(typeId), parentId: Number(parentId), */ deleted: deleted == "true", visibility: Number(visibility) });
-        const labels = utils.getProjectTypeLabels(Number(typeId));
+        const projects = await utils.newGetProjects(userId, { projectType, /* parentId: Number(parentId), deleted: deleted == "true", visibility: Number(visibility) */ });
+        // const labels = utils.getProjectTypeLabels(Number(typeId));
 
-        return res.status(200).json({ projects, labels });
+        return res.status(200).json({ projects, labels: { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } } });
     } catch (err) {
         console.log(err);
 
@@ -473,74 +446,6 @@ apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (
     }
 });
 
-// apiRouter.get("/projects/meta/dropdown", utils.authenticateUser, async (req, res) => {
-//     const { typeId } = req.query;
-//     const userId = req.user.id;
-
-//     const parentTypeIds = [typeId - 1];
-
-//     if (typeId == 2) parentTypeIds.push(2);
-
-//     try {
-//         const projects = await withDBAppUser(userId, async (client) => {
-//             const result = await client.query(
-//                 `SELECT t.plural AS "typePlural", p.id::varchar AS id, p.title AS title
-//                 FROM cw_project_types t
-//                 JOIN cw_projects p ON p.type_id = t.id
-//                 WHERE p.owner_id = $1 AND t.id = ANY($2) AND p.deleted_at IS NULL
-//                 ORDER BY t.id ASC, p.last_updated_at DESC;`,
-//                 [userId, parentTypeIds]
-//             );
-
-//             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
-
-//             return result.rows;
-//         });
-
-//         const groups = projects.reduce((accumulator, project) => {
-//             const typeTitle = project.typePlural;
-
-//             if (!accumulator[typeTitle]) accumulator[typeTitle] = [];
-
-//             accumulator[typeTitle].push({ value: project.id, label: project.title });
-
-//             return accumulator;
-//         }, {});
-
-
-//         return res.status(200).json({ groups });
-//     } catch (err) {
-//         console.log(err);
-
-//         return res.status(500).json({ error: "Server error" });
-//     }
-// });
-
-/* This endpoint gets a list of ecosystems for a dropdown menu when creating a new language node */
-apiRouter.get("/ecosystems/meta/dropdown", utils.authenticateUser, async (req, res) => {
-    const userId = req.user.id;
-
-    try {
-        const ecosystems = await withDBAppUser(userId, async (client) => {
-            const result = await client.query(
-                `SELECT id::varchar AS value, title AS label
-                FROM cw_ecosystems
-                WHERE owner_id = $1
-                ORDER BY last_updated_at DESC;`,
-                [userId]
-            );
-
-            return result.rows;
-        });
-
-        return res.status(200).json({ ecosystems });
-    } catch (err) {
-        console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
 /* This endpoint gets a list of linguistic nodes grouped by ecosystem for a dropdown menu when creating a new language node */
 apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (req, res) => {
     const userId = req.user.id;
@@ -548,11 +453,11 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
     try {
         const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT CONCAT('Descends from ', n.title) AS label, CONCAT(e.id, ':', n.id) AS value, e.id AS "ecosystemId", e.title AS "ecosystemTitle"
-                FROM cw_linguistic_nodes n
-                JOIN cw_ecosystems e ON e.id = n.ecosystem_id
-                WHERE n.owner_id = $1 AND n.deleted_at IS NULL
-                ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC, n.last_updated_at DESC;`,
+                `SELECT e.id AS "ecosystemId", e.title AS "ecosystemTitle", n.id AS "nodeId", n.title AS "nodeTitle"
+                FROM cw_ecosystems e
+                LEFT JOIN cw_linguistic_nodes n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.deleted_at IS NULL
+                WHERE e.owner_id = $1 AND e.deleted_at IS NULL
+                ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC NULLS LAST, n.last_updated_at DESC NULLS LAST;`,
                 [userId]
             );
 
@@ -563,10 +468,11 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
 
         const groups = projects.reduce((accumulator, project) => {
             const ecosystemTitle = project.ecosystemTitle;
+            const nodeId = project.nodeId;
 
             if (!accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [{ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}` }];
 
-            accumulator[ecosystemTitle].push({ value: project.value, label: project.label });
+            if (nodeId) accumulator[ecosystemTitle].push({ value: `${project.ecosystemId}:${nodeId}`, label: project.nodeTitle });
 
             return accumulator;
         }, {});
