@@ -165,14 +165,14 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
     if (includeLinguisticNodes) {
         const linguisticNodeFilters = ["l.owner_id = $1", `l.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
 
-        if (visibility < 5) {
+        if (visibility) {
             params.push(visibility);
             linguisticNodeFilters.push(`l.visibility = $${params.length}`);
         }
 
         if (nodeType) {
             params.push(nodeType);
-            linguisticNodeFilters.push(`l.type_id = $${params.length}`);
+            linguisticNodeFilters.push(`l.type = $${params.length}`);
         }
 
         if (parentId) {
@@ -181,7 +181,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         }
 
         queries.push(
-            `SELECT l.id, 'linguisticNode' AS "projectType", l.type_id AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
+            `SELECT l.id, 'linguisticNode' AS "projectType", l.type AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
             FROM cw_linguistic_nodes l
             LEFT JOIN cw_users u ON u.id = l.last_updated_by_id
             WHERE ${linguisticNodeFilters.join(" AND ")}`
@@ -213,8 +213,8 @@ export async function getProjects(userId, typeId, parentId = null, deleted = fal
 
     if (typeId < 4) {
         params.push(typeId);
-        filters.push(`p.type_id = $${params.length}`);
-    } else order.push("p.type_id ASC");
+        filters.push(`p.type = $${params.length}`);
+    } else order.push("p.type ASC");
 
     if (parentId) {
         params.push(parentId);

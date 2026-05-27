@@ -16,11 +16,11 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
 
-export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTypeId, filterPlacement = "", disableTypeSelect = false, disableParentSelect = false }) {
-    const [typeId, setTypeId] = useState(filterTypeId != 4 ? filterTypeId : "");
+export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterType, filterPlacement = "", disableTypeSelect = false, disableParentSelect = false }) {
+    const [type, setType] = useState(filterType !== "all" ? filterType : "");
     const [placement, setPlacement] = useState(filterPlacement ?? "");
     const [parentOptions, setParentOptions] = useState({});
-    const [visibility, setVisibility] = useState("1");
+    const [visibility, setVisibility] = useState("private");
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
 
@@ -34,9 +34,9 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     const descriptionRef = useRef();
 
     const closeModal = () => {
-        setTypeId(filterTypeId != 4 ? filterTypeId : "");
+        setType(filterType !== "all" ? filterType : "");
         setPlacement(filterPlacement ?? "");
-        setVisibility("1");
+        setVisibility("private");
         setTitle("");
         setDescription("");
 
@@ -58,13 +58,13 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         setParentError(null);
         setTitleError(null);
 
-        if (typeId === "") {
+        if (type === "") {
             setTypeError("Project must have a type");
             valid = false;
             invalidInputs.push(typeRef);
         }
 
-        if (typeId > 1 && placement === "") {
+        if (type > 1 && placement === "") {
             setParentError("Project must have a placement");
             valid = false;
             invalidInputs.push(parentRef);
@@ -80,7 +80,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
         if (!/\S/.test(description)) descriptionRef.current.value = "";
 
         if (valid) {
-            createProject({ typeId, placement, title: title.trim(), description: description.trim(), visibility });
+            createProject({ type, placement, title: title.trim(), description: description.trim(), visibility });
             closeModal();
             getProjectsForSelect();
         } else invalidInputs[0].current.focus();
@@ -97,8 +97,8 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
     }, []);
 
     useEffect(() => {
-        setTypeId(filterTypeId != 4 ? filterTypeId : "");
-    }, [filterTypeId]);
+        setType(filterType !== "all" ? filterType : "");
+    }, [filterType]);
 
     useEffect(() => {
         getProjectsForSelect();
@@ -114,10 +114,10 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     <p>
                         Project Type
                     </p>
-                    <Select ref={typeRef} value={typeId} setValue={setTypeId} options={getProjectTypes()} placeholder="Select a type" autoFocus={!typeId} manualDisabled={disableTypeSelect} />
+                    <Select ref={typeRef} value={type} setValue={setType} options={getProjectTypes()} placeholder="Select a type" autoFocus={!type} manualDisabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
-                {typeId != 1 && (
+                {type != "ecosystem" && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
                             Descendant Of
@@ -132,7 +132,7 @@ export function CreateProjectModal({ isOpen, setIsOpen, createProject, filterTyp
                     </p>
                     <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility"  />
                 </div>
-                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={typeId} />
+                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
                     <textarea ref={descriptionRef} onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>

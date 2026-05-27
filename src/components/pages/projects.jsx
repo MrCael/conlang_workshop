@@ -22,7 +22,7 @@ export function Projects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ typeId: "1", deleted: false, visibility: "all" });
+    const [filters, setFilters] = useState({ type: "ecosystem", deleted: false, visibility: "all" });
 
     const getProjects = useCallback(async () => {
         const result = await newGetProjectsApi(filters);
@@ -46,7 +46,7 @@ export function Projects() {
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
-            <CreateProjectModal isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterTypeId={filters.typeId} />
+            <CreateProjectModal isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
             <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={setFilters} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && (

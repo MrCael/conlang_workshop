@@ -16,19 +16,19 @@ import { Card } from "../card";
 import { Select } from "../input/select";
 
 export function ProjectFilterModal({ isOpen, setIsOpen, filters, setFilters }) {
-    const [typeId, setTypeId] = useState(filters.typeId ?? "");
+    const [type, setTypeId] = useState(filters.type ?? "");
     const [deleted, setDeleted] = useState(filters.deleted ?? "");
     const [visibility, setVisibility] = useState(filters.visibility ?? "");
 
     const closeModal = () => {
-        setTypeId(filters.typeId ?? "");
+        setTypeId(filters.type ?? "");
         setDeleted(filters.deleted ?? "");
         setVisibility(filters.visibility ?? "");
         setIsOpen(false);
     };
 
     const applyFilters = () => {
-        setFilters({ typeId, deleted, visibility });
+        setFilters({ type, deleted, visibility });
         setIsOpen(false);
     };
 
@@ -44,7 +44,7 @@ export function ProjectFilterModal({ isOpen, setIsOpen, filters, setFilters }) {
                     <p>
                         Project Type
                     </p>
-                    <Select value={typeId} setValue={setTypeId} options={getProjectTypes(true)} />
+                    <Select value={type} setValue={setTypeId} options={getProjectTypes(true)} />
                 </div>
                 <div className="flex flex-col gap-2 w-full">
                     <p>

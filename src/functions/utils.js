@@ -310,15 +310,15 @@ export function extendTextBox(e) {
 /* This function returns all project types for dropdowns, and returns a shortened list if the forFilter param is true */
 export function getProjectTypes(forFilter = false) {
      if (forFilter) return [
-        { value: "1", label: "Ecosystem" },
-        { value: "2", label: "Language" },
-        { value: "3", label: "Dialect" },
-        { value: "4", label: "All" }
+        { value: "ecosystem", label: "Ecosystem" },
+        { value: "language", label: "Language" },
+        { value: "dialect", label: "Dialect" },
+        { value: "all", label: "All" }
     ];
     else return [
-        { value: "1", label: "Ecosystem" },
-        { value: "2", label: "Language" },
-        { value: "3", label: "Dialect" },
+        { value: "ecosystem", label: "Ecosystem" },
+        { value: "language", label: "Language" },
+        { value: "dialect", label: "Dialect" },
     ];
 }
 
