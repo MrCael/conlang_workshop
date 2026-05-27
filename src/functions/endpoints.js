@@ -140,7 +140,8 @@ export function deleteProjectApi(projectId) {
 
 export function newDeleteProjectApi(projectId, projectType) {
     if (projectType === "ecosystem") return callEndpoint(api.delete, `/ecosystems/${projectId}`);
-    else return { status: 400, data: { error: `Projects of type ${projectType} not current supported with this endpoint` } };
+    else if (projectType === "linguisticNode") return callEndpoint(api.delete, `/linguistic-nodes/${projectId}`);
+    else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
 
 /*

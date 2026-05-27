@@ -346,7 +346,7 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id FROM cw_projects WHERE id = $1
+                    SELECT id FROM cw_projects WHERE id = $1 AND owner_id = $2
 
                     UNION ALL
 
@@ -356,11 +356,11 @@ apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res
                     SET deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING *
-                ) SELECT id, parent_id AS "parentId"
-                FROM updated
-                WHERE id = $1;`,
+                ) SELECT id, parent_id AS "parentId" FROM updated WHERE id = $1;`,
                 [projectId, userId]
             );
+
+            /* Update to account for ecosystems the user has permission to edit */
 
             const deleted = result.rows[0];
 
@@ -387,7 +387,7 @@ apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req,
     const params = [userId, ecosystemId];
 
     try {
-        const ecosystem = await withDBAppUser(userId, async (client) => {
+        const project = await withDBAppUser(userId, async (client) => {
             await client.query(
                 `UPDATE cw_linguistic_nodes
                 SET deleted_at = NOW(), deleted_by_id = $1, last_updated_at = NOW(), last_updated_by_id = $1
@@ -408,9 +408,47 @@ apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req,
             return result.rows[0];
         });
 
-        if (!ecosystem) return res.status(404).json({ error: "Ecosystem not found" });
+        if (!project) return res.status(404).json({ error: "Ecosystem not found" });
 
-        return res.status(200).json({ ecosystem });
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint deletes a linguistic node and all its descendants given a node id */
+apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, res) => {
+    const { nodeId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `WITH RECURSIVE tree AS (
+                    SELECT id FROM cw_linguistic_nodes WHERE id = $1 AND owner_id = $2
+
+                    UNION ALL
+
+                    SELECT n.id FROM cw_linguistic_nodes n JOIN tree t ON t.id = n.parent_node_id WHERE n.deleted_at IS NULL
+                ), updated AS (
+                    UPDATE cw_linguistic_nodes
+                    SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NOW(), deleted_by_id = $2
+                    WHERE id IN (SELECT id FROM tree) AND owner_id = $2
+                    RETURNING id
+                ) SELECT id FROM updated WHERE id = $1`,
+                [nodeId, userId]
+            );
+
+            /* Will need to update this to select the root project being deleted if the user has permission, not only if they own it */
+
+            return result.rows[0];
+        });
+
+        if (!project) return res.status(404).json({ error: "Linguistic Node not found" });
+
+        return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
 
