@@ -135,7 +135,7 @@ export function getPort() {
     return env.PORT;
 }
 
-export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, deleted = false, visibility = 1 } = {}) {
+export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, visibility = 1, deleted = false } = {}) {
     const params = [userId];
     const queries = [];
     
@@ -146,7 +146,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         const ecosystemFiltes = ["e.owner_id = $1", `e.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
 
         /* Possibly move this to a separate funtion */
-        if (visibility < 5) {
+        if (visibility) {
             params.push(visibility);
             ecosystemFiltes.push(`e.visibility = $${params.length}`);
         }

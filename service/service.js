@@ -322,11 +322,11 @@ apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res)
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { projectType, parentId = null, deleted, visibility } = req.query;
+    const { projectType, visibility = null, deleted } = req.query;
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { projectType, /* parentId: Number(parentId), deleted: deleted == "true", visibility: Number(visibility) */ });
+        const projects = await utils.newGetProjects(userId, { projectType, visibility, deleted: deleted == "true" });
         // const labels = utils.getProjectTypeLabels(Number(typeId));
 
         return res.status(200).json({ projects, labels: { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } } });
