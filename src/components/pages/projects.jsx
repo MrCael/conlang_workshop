@@ -22,7 +22,7 @@ export function Projects() {
     const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ typeId: "1", deleted: false, visibility: "5" });
+    const [filters, setFilters] = useState({ typeId: "1", deleted: false, visibility: "all" });
 
     const getProjects = useCallback(async () => {
         const result = await newGetProjectsApi(filters);

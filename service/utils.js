@@ -135,7 +135,7 @@ export function getPort() {
     return env.PORT;
 }
 
-export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, visibility = 1, deleted = false } = {}) {
+export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, visibility = null, deleted = false } = {}) {
     const params = [userId];
     const queries = [];
     

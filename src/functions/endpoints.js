@@ -114,16 +114,15 @@ export async function getProjectsApi(filters) {
 }
 
 export async function newGetProjectsApi(filters) {
-    const { typeId, deleted, visibility } = filters;
+    const { typeId, visibility, deleted } = filters;
     const queryParams = [];
 
     if (typeId === "1") queryParams.push("projectType=ecosystem");
     else if (typeId === "2" || typeId === "3") queryParams.push("projectType=linguisticNode");
-    else if (typeId !== "4") return { status: 400, data: { error: `Invalid project type id: ${typeId}` } };
+
+    if (visibility !== "all") queryParams.push(`visibility=${visibility}`);
 
     queryParams.push(`deleted=${deleted}`);
-
-    if (visibility < 5) queryParams.push(`visibility=${visibility}`);
 
     return callEndpoint(api.get, `/projects?${queryParams.join("&")}`);
 }

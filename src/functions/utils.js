@@ -325,16 +325,16 @@ export function getProjectTypes(forFilter = false) {
 /* This function returns all visibility types for dropdowns, and returns a shortened list  if the forFilter param is true */
 export function getVisibilityTypes(forFilter = false) {
     if (forFilter) return [
-        { value: "1", label: "Private" },
-        { value: "2", label: "Invite Only" },
-        { value: "3", label: "Public" },
-        { value: "4", label: "Unlisted" },
-        { value: "5", label: "All" }
+        { value: "private", label: "Private" },
+        { value: "inviteOnly", label: "Invite Only" },
+        { value: "public", label: "Public" },
+        { value: "unlisted", label: "Unlisted" },
+        { value: "all", label: "All" }
     ];
     else return [
-        { value: "1", label: "Private" },
-        { value: "2", label: "Invite Only" },
-        { value: "3", label: "Public" },
-        { value: "4", label: "Unlisted" }
+        { value: "private", label: "Private" },
+        { value: "inviteOnly", label: "Invite Only" },
+        { value: "public", label: "Public" },
+        { value: "unlisted", label: "Unlisted" }
     ];
 }
