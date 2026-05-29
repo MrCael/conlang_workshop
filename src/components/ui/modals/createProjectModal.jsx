@@ -119,7 +119,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                     <Select ref={typeRef} value={type} setValue={setType} options={getProjectTypes()} placeholder="Select a type" autoFocus={!type} manualDisabled={disableTypeSelect} />
                     <Error message={typeError} />
                 </div>
-                {type != "ecosystem" && (
+                {type !== "ecosystem" && type !== "" && (
                     <div className="flex flex-col gap-2 w-full">
                         <p>
                             Descendant Of

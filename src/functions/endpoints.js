@@ -153,6 +153,11 @@ export function duplicateProjectApi(projectId) {
    return callEndpoint(api.post, `/projects/${projectId}/duplicate`);
 }
 
+export function newDuplicateProjectApi(projectId, projectType) {
+    if (projectType === "ecosystem") return callEndpoint(api.post, `/ecosystems/${projectId}/duplicate`);
+    else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
+}
+
 /*
     This function calls the create sub project endpoint to create a new project with the given parent id, parent type id, title, description, and visibility.
     If successful, returns the status and a new project object

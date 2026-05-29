@@ -51,7 +51,7 @@ export function Projects() {
 
     useEffect(() => {
         getProjects();
-    }, [filters, getProjects]);
+    }, [getProjects]);
 
     return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">

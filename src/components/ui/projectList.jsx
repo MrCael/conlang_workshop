@@ -14,7 +14,7 @@ import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
 import { shortenText, toRelativeDateString, cn } from "../../functions/utils";
-import { deleteProjectApi, newDeleteProjectApi, duplicateProjectApi } from "../../functions/endpoints";
+import { deleteProjectApi, newDeleteProjectApi, duplicateProjectApi, newDuplicateProjectApi } from "../../functions/endpoints";
 
 function ProjectListItem({ project, refresh, ...props }) {
     const navigate = useNavigate();
@@ -29,9 +29,9 @@ function ProjectListItem({ project, refresh, ...props }) {
         }, [navigate, project.id]),
 
         onDuplicate: useCallback(async () => {
-            await duplicateProjectApi(project.id);
+            await newDuplicateProjectApi(project.id, project.projectType);
             await refresh();
-        }, [refresh, project.id]),
+        }, [refresh, project.id, project.projectType]),
 
         onShare: useCallback(() => {}, []),
 
