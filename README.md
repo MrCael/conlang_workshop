@@ -22,6 +22,10 @@ These are some potential UI/UX fixes/features to add:
 
 ## TODO
 
+### Important
+
+- Investigate occurances where an unauthorized user isn't kicked out
+
 ### Large
 
 - Organize `README.md`

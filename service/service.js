@@ -538,6 +538,8 @@ apiRouter.post("/ecosystems/:ecosystemId/duplicate", utils.authenticateUser, asy
 
             const newEcosystem = result.rows[0];
 
+            if (!newEcosystem) throw new Error("ASSET_NOT_FOUND");
+
             /* Select all nodes in ecosystem */
             const tree = await client.query(
                 `WITH RECURSIVE tree AS (
@@ -578,10 +580,77 @@ apiRouter.post("/ecosystems/:ecosystemId/duplicate", utils.authenticateUser, asy
                 }
             }
 
-            return res.status(201).json({ project: newEcosystem });
+            return newEcosystem;
         });
+
+        return res.status(201).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message == "ASSET_NOT_FOUND") res.status(404).json({ error: "Project not found" });
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint duplicates a linguistic node given a node id */
+apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, async (req, res) => {
+    const { nodeId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const tree = await client.query(
+                `WITH RECURSIVE tree AS (
+                    SELECT id, parent_node_id AS "parentNodeId", 0 AS depth FROM cw_linguistic_nodes WHERE id = $1
+
+                    UNION ALL
+
+                    SELECT n.id, n.parent_node_id AS "parentNodeId", t.depth + 1
+                    FROM cw_linguistic_nodes AS n
+                    JOIN tree AS t ON t.id = n.parent_node_id
+                    WHERE n.deleted_at IS NULL
+                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth`,
+                [nodeId]
+            );
+
+            const nodes = tree.rows;
+
+            if (nodes.length === 0) throw new Error("ASSET_NOT_FOUND");
+
+            const idMap = new Map();
+            let finalResult;
+
+            /* Loop through nodes in ecosystem */
+            for (const node of nodes) {
+                const isRoot = node.id == nodeId;
+                const newParentId = node.parentNodeId == null ? null : idMap.get(node.parentNodeId);
+                const copyText = isRoot ? " (Copy)" : "";
+
+                /* Insert new row by selecting info from duplicated row */
+                const insertResult = await client.query(
+                    `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, pinned, visibility, created_at, created_by_id, last_updated_at, last_updated_by_id)
+                    SELECT $1, ecosystem_id, $2, type, CONCAT(title, $3::text), description, pinned, visibility, NOW(), $1, NOW(), $1 FROM cw_linguistic_nodes WHERE id = $4
+                    RETURNING id`,
+                    [userId, newParentId, copyText, node.id]
+                );
+
+                const newNode = insertResult.rows[0];
+
+                if (isRoot) finalResult = newNode
+
+                /* Store mapping for children to access */
+                idMap.set(node.id, newNode.id);
+            }
+
+            return finalResult;
+        });
+
+        return res.status(201).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        if (err.message == "ASSET_NOT_FOUND") res.status(404).json({ error: "Project not found" });
 
         return res.status(500).json({ error: "Server error" });
     }

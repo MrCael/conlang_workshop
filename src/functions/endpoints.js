@@ -155,6 +155,7 @@ export function duplicateProjectApi(projectId) {
 
 export function newDuplicateProjectApi(projectId, projectType) {
     if (projectType === "ecosystem") return callEndpoint(api.post, `/ecosystems/${projectId}/duplicate`);
+    else if (projectType === "linguisticNode") return callEndpoint(api.post, `/linguistic-nodes/${projectId}/duplicate`);
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
 
