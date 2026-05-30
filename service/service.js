@@ -288,6 +288,38 @@ apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) =
     }
 });
 
+/* This endpoint fetchs ecosystem data for the ecosystem view page given an ecosystem id */
+apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, res) => {
+    const { ecosystemId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const ecosystem = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `SELECT id, title, description FROM cw_ecosystems WHERE owner_id = $1 AND id = $2`,
+                [userId, ecosystemId]
+            );
+
+            /* Will need to join the permissions table later */
+
+            const children = await client.query(
+                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL`,
+                [ecosystemId]
+            );
+
+            return { ...result.rows[0], children: children.rows };
+        });
+
+        return res.status(200).json({ ecosystem });
+    } catch (err) {
+        console.log(err);
+
+        if (err.message === "INVALID_PROJECT_TYPE") return res.status(400).json({ error: `Invalid project type: ${projectType}` });
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
 /* This endpoint updates a project in the database given a update object */
 apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res) => {
     const { projectId } = req.params;

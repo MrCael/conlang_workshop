@@ -21,6 +21,7 @@ import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 import { ViewProject } from "./components/pages/viewProject";
+import { ViewEcosystem } from "./components/pages/viewEcosystem";
 
 import "./app.css";
 
@@ -63,7 +64,8 @@ function AppContent() {
                             <Route element={<ProtectedRouteWrapper />}>
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/projects" element={<Projects />} />
-                                    <Route path="/projects/:projectId" element={<ViewProject />} />
+                                    <Route path="/projects/ecosystems/:ecosystemId" element={<ViewEcosystem />} />
+                                    <Route path="/projects/linguistic-nodes/:nodeId" element={<ViewProject />} />
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />

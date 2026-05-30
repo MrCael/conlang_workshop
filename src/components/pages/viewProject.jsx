@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { getProjectApi, newGetProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -21,7 +21,7 @@ import { ProjectList } from "../ui/projectList";
 import { CreateProjectModal } from "../ui/modals/createProjectModal";
 
 export function ViewProject() {
-    const { projectId } = useParams();
+    const { projectType, projectId } = useParams();
 
     const [project, setProject] = useImmer(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,7 +49,7 @@ export function ViewProject() {
     }, [projectId, project]);
 
     const getProject = useCallback(async () => {
-        const result = await getProjectApi(projectId);
+        const result = await newGetProjectApi(projectId, projectType);
 
         if (result.status === 200) setProject(result.data.project);
         else console.log("Error fetching project:", result.data.error);

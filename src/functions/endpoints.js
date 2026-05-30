@@ -83,6 +83,12 @@ export function getProjectApi(projectId) {
     return callEndpoint(api.get, `/projects/${projectId}`);
 }
 
+export function newGetProjectApi(projectId, projectType) {
+    if (projectType === "ecosystem") return callEndpoint(api.get, `/ecosystems/${projectId}`);
+    else if (projectType === "linguisticNode") return callEndpoint(api.get, `/linguistic_nodes/${projectId}`);
+    else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
+}
+
 /*
     This function calls the update project endpoint to update a project with the given id with the provided updates object.
     If successful, returns the status and the updated project object.
@@ -158,18 +164,6 @@ export function newDuplicateProjectApi(projectId, projectType) {
     else if (projectType === "linguisticNode") return callEndpoint(api.post, `/linguistic-nodes/${projectId}/duplicate`);
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
-
-/*
-    This function calls the create sub project endpoint to create a new project with the given parent id, parent type id, title, description, and visibility.
-    If successful, returns the status and a new project object
-    If unsuccessful, returns the status and a message
-*/
-export async function createSubProjectApi(parentId, parentTypeId, title, description) { /* This function may be able to be deleted */
-    if (!parentTypeId || parentTypeId > 2) return { status: 400, data: { error: `Projects of type ${parentTypeId} cannot have sub projects` } };
-
-    return callEndpoint(api.post, `/projects/${parentId}`, { typeId: parentTypeId + 1, title, description});
-}
-
 
 export async function getLinguisticNodesForDropdownApi() {
     return callEndpoint(api.get, `/linguistic-nodes/meta/dropdown`);

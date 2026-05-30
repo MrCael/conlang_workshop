@@ -25,7 +25,7 @@ function ProjectListItem({ project, refresh, ...props }) {
 
     const actions = {
         onOpen: useCallback(() => {
-            navigate(`/projects/${project.id}`);
+            navigate(`/projects/${project.directory}/${project.id}`);
         }, [navigate, project.id]),
 
         onDuplicate: useCallback(async () => {
@@ -45,7 +45,7 @@ function ProjectListItem({ project, refresh, ...props }) {
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
             <div className="flex flex-row justify-between items-center">
                 <div className="flex flex-row items-center gap-2">
-                    <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.id}`}>
+                    <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
                         {project.title}
                     </UILink>
                     {project.deleted && (

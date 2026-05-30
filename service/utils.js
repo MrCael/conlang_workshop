@@ -152,7 +152,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         }
 
         queries.push(
-            `SELECT e.id, 'ecosystem' AS "projectType", NULL AS "nodeType", e.title, e.description, e.pinned, e.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", e.deleted_at IS NOT NULL AS deleted
+            `SELECT e.id, 'ecosystems' AS directory, 'ecosystem' AS "projectType", NULL AS "nodeType", e.title, e.description, e.pinned, e.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", e.deleted_at IS NOT NULL AS deleted
             FROM cw_ecosystems e
             LEFT JOIN cw_users u ON u.id = e.last_updated_by_id
             WHERE ${ecosystemFiltes.join(" AND ")}`
@@ -181,7 +181,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         }
 
         queries.push(
-            `SELECT l.id, 'linguisticNode' AS "projectType", l.type AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
+            `SELECT l.id, 'linguisticNodes' AS directory, 'linguisticNode' AS "projectType", l.type AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
             FROM cw_linguistic_nodes l
             LEFT JOIN cw_users u ON u.id = l.last_updated_by_id
             WHERE ${linguisticNodeFilters.join(" AND ")}`
