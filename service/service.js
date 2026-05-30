@@ -303,7 +303,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
             /* Will need to join the permissions table later */
 
             const children = await client.query(
-                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL;`,
+                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL ORDER BY last_updated_at DESC;`,
                 [ecosystemId]
             );
 
@@ -385,11 +385,11 @@ apiRouter.patch("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, 
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { projectType = null, nodeType = null, visibility = null, deleted } = req.query;
+    const { projectType = null, nodeType = null, parentId = null, visibility = null, deleted } = req.query;
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { projectType, nodeType, visibility, deleted: deleted == "true" });
+        const projects = await utils.newGetProjects(userId, { projectType, nodeType, parentId, visibility, deleted: deleted == "true" });
 
         return res.status(200).json({ projects, labels: { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } } });
     } catch (err) {

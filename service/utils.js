@@ -138,9 +138,13 @@ export function getPort() {
 export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, visibility = null, deleted = false } = {}) {
     const params = [userId];
     const queries = [];
+
+    const noParent = parentId === null;
+
+    if (!noParent) parentId = Number(parentId);
     
     /* Build Ecosystem Query */
-    const includeEcosystems = projectType !== "linguisticNode" && !nodeType && !parentId;
+    const includeEcosystems = projectType !== "linguisticNode" && !nodeType && noParent;
 
     if (includeEcosystems) {
         const ecosystemFiltes = ["e.owner_id = $1", `e.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
@@ -177,7 +181,9 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
 
         if (parentId) {
             params.push(parentId);
-            linguisticNodeFilters.push(`l.parent_id = $${params.length}`);
+            linguisticNodeFilters.push(`l.parent_node_id = $${params.length}`);
+        } else if (parentId === 0) {
+            linguisticNodeFilters.push(`l.parent_node_id IS NULL`);
         }
 
         queries.push(

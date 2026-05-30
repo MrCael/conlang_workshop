@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi, newGetProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -57,13 +57,14 @@ export function ViewEcosystem() {
     }, [ecosystemId]);
 
     const getSubProjects = useCallback(async () => {
-        const result = await getProjectsApi({ typeId: ecosystem?.typeId + 1, parentId: ecosystemId, deleted: false, visibility: 5 });
+        const result = await newGetProjectsApi({ type: "language", ecosystemId, parentId: 0, deleted: false, visibility: "all" });
+        const data = result.data;
 
         if (result.status === 200) setEcosystem((draft) => {
-            draft.children = result.data.projects;
+            draft.children = data.projects;
         });
-        else console.log("Error fetching sub projects:", result.data.error);
-    }, [ecosystemId, ecosystem?.typeId]);
+        else console.log("Error fetching sub projects:", data.error);
+    }, [ecosystemId]);
 
     const createSubProject = useCallback(async (projectData) => {
         const result = await newCreateProjectApi(projectData);

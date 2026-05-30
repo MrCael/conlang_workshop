@@ -125,13 +125,16 @@ export async function getProjectsApi(filters) {
 }
 
 export async function newGetProjectsApi(filters) {
-    const { type, visibility, deleted } = filters;
+    const { type, ecosystemId = null, parentId = null, visibility, deleted } = filters;
     const queryParams = [];
 
     if (type === "ecosystem") queryParams.push("projectType=ecosystem");
     else if (["language", "dialect"].includes(type)) {
         queryParams.push("projectType=linguisticNode");
         queryParams.push(`nodeType=${type}`);
+
+        if (ecosystemId) queryParams.push(`ecosystemId=${ecosystemId}`);
+        if (parentId !== null) queryParams.push(`parentId=${parentId}`);
     }
 
     if (visibility !== "all") queryParams.push(`visibility=${visibility}`);
