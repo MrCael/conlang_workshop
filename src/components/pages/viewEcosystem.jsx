@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, newGetProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, updateProjectApi, createProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -76,9 +76,9 @@ export function ViewEcosystem() {
         {
             label: "Duplicate",
             onClick: useCallback(async () => {
-                const result = await duplicateProjectApi(ecosystemId);
+                const result = await newDuplicateProjectApi(ecosystemId, "ecosystem");
 
-                navigate(`/projects/${result.data.ecosystem.id}`);
+                navigate(`/projects/ecosystems/${result.data.project.id}`);
             }, [navigate, ecosystemId])
         },
         {
@@ -88,11 +88,10 @@ export function ViewEcosystem() {
         {
             label: "Delete",
             onClick: useCallback(async () => {
-                await deleteProjectApi(ecosystemId);
+                await newDeleteProjectApi(ecosystemId, "ecosystem");
 
-                if (ecosystem?.parentId !== null) navigate(`/projects/${ecosystem?.parentId}`);
-                else navigate("/projects");
-            }, [navigate, ecosystemId, ecosystem?.parentId])
+                navigate("/projects");
+            }, [navigate, ecosystemId])
         }
     ];
 
