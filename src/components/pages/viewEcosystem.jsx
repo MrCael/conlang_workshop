@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -66,7 +66,7 @@ export function ViewEcosystem() {
     }, [ecosystemId, ecosystem?.typeId]);
 
     const createSubProject = useCallback(async (projectData) => {
-        const result = await createProjectApi(projectData);
+        const result = await newCreateProjectApi(projectData);
 
         if (result.status === 201) getSubProjects();
         else console.log("Error creating child:", result.data.error);
@@ -104,7 +104,7 @@ export function ViewEcosystem() {
     if (ecosystem) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={ecosystem?.typeId + 1} filterParentId={ecosystem.id} disableTypeSelect disableParentSelect />
+                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterType={"language"} filterStructure={`${ecosystem.id}:`} disableTypeSelect disableStructureSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
                         <EditableTitle title={ecosystem.title} setTitle={setEcosystemTitle} className="text-4xl rounded-4xl pl-5 pr-4 pb-3 pt-2" />

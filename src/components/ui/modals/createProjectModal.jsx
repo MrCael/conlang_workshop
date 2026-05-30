@@ -16,7 +16,7 @@ import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
 
-export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject, filterType, filterStructure = "", disableTypeSelect = false, disableParentSelect = false }, ref) => {
+export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject, filterType, filterStructure = "", disableTypeSelect = false, disableStructureSelect = false }, ref) => {
     const [type, setType] = useState(filterType !== "all" ? filterType : "");
     const [structure, setStructure] = useState(filterStructure);
     const [structureOptions, setStructureOptions] = useState({});
@@ -65,7 +65,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
         }
 
         if (type !== "ecosystem" && structure === "") {
-            setStructureError("Project must have a structure");
+            setStructureError("Project must be a descendant of another");
             valid = false;
             invalidInputs.push(structureRef);
         }
@@ -124,7 +124,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                         <p>
                             Descendant Of
                         </p>
-                        <GroupSelect ref={structureRef} value={structure} setValue={setStructure} groups={structureOptions} placeholder="Select a parent" manualDisabled={disableParentSelect} />
+                        <GroupSelect ref={structureRef} value={structure} setValue={setStructure} groups={structureOptions} placeholder="Select a parent" manualDisabled={disableStructureSelect} />
                         <Error message={structureError} />
                     </div>
                 )}
@@ -132,7 +132,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                     <p>
                         Visibility
                     </p>
-                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility"  />
+                    <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility" />
                 </div>
                 <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
                 <div className="flex flex-col gap-2 w-full">
