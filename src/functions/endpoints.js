@@ -98,6 +98,11 @@ export function updateProjectApi(projectId, updates) {
     return callEndpoint(api.patch, `/projects/${projectId}`, updates);
 }
 
+export function newUpdateProjectApi(projectType, projectId, updates) {
+    if (projectType === "ecosystem") return callEndpoint(api.patch, `ecosystems/${projectId}`, updates);
+    else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
+}
+
 /*
     This function calls the get projects endpoint to get a list of projects filtered by the given filters object.
     If successful, returns the status and a list of project objects

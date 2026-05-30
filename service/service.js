@@ -296,14 +296,14 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
     try {
         const ecosystem = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id, title, description FROM cw_ecosystems WHERE owner_id = $1 AND id = $2`,
+                `SELECT id, title, description FROM cw_ecosystems WHERE owner_id = $1 AND id = $2;`,
                 [userId, ecosystemId]
             );
 
             /* Will need to join the permissions table later */
 
             const children = await client.query(
-                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL`,
+                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL;`,
                 [ecosystemId]
             );
 
@@ -343,6 +343,37 @@ apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res)
         });
 
         if (!project) return res.status(404).json({ error: "Project not found" });
+
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint updates an ecosystem given an ecosystem id and an updates object */
+apiRouter.patch("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, res) => {
+    const { ecosystemId } = req.params;
+    const userId = req.user.id;
+
+    const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
+    const numValues = values.length;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_ecosystems
+                SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
+                WHERE owner_id = $${numValues + 1} AND id = $${numValues + 2}
+                RETURNING id;`,
+                [...values, userId, ecosystemId]
+            );
+
+            return result.rows[0]
+        });
+
+        if (!project) return res.status(404).json({ error: "Ecosystem not found" });
 
         return res.status(200).json({ project });
     } catch (err) {
@@ -468,7 +499,7 @@ apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req
                     SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NOW(), deleted_by_id = $2
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
                     RETURNING id
-                ) SELECT id FROM updated WHERE id = $1`,
+                ) SELECT id FROM updated WHERE id = $1;`,
                 [nodeId, userId]
             );
 
@@ -585,7 +616,7 @@ apiRouter.post("/ecosystems/:ecosystemId/duplicate", utils.authenticateUser, asy
                     FROM cw_linguistic_nodes AS n
                     JOIN tree AS t ON t.id = n.parent_node_id
                     WHERE n.deleted_at IS NULL
-                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth`,
+                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth;`,
                 [ecosystemId]
             );
 
@@ -603,7 +634,7 @@ apiRouter.post("/ecosystems/:ecosystemId/duplicate", utils.authenticateUser, asy
                     const insertResult = await client.query(
                         `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, pinned, visibility, created_at, created_by_id, last_updated_at, last_updated_by_id)
                         SELECT $1, $2, $3, type, title, description, pinned, visibility, NOW(), $1, NOW(), $1 FROM cw_linguistic_nodes WHERE id = $4
-                        RETURNING id`,
+                        RETURNING id;`,
                         [userId, newEcosystem.id, newParentId, node.id]
                     );
 
@@ -642,7 +673,7 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
                     FROM cw_linguistic_nodes AS n
                     JOIN tree AS t ON t.id = n.parent_node_id
                     WHERE n.deleted_at IS NULL
-                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth`,
+                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth;`,
                 [nodeId]
             );
 
@@ -663,7 +694,7 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
                 const insertResult = await client.query(
                     `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, pinned, visibility, created_at, created_by_id, last_updated_at, last_updated_by_id)
                     SELECT $1, ecosystem_id, $2, type, CONCAT(title, $3::text), description, pinned, visibility, NOW(), $1, NOW(), $1 FROM cw_linguistic_nodes WHERE id = $4
-                    RETURNING id`,
+                    RETURNING id;`,
                     [userId, newParentId, copyText, node.id]
                 );
 

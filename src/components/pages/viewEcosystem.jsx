@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, updateProjectApi, createProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -28,23 +28,23 @@ export function ViewEcosystem() {
 
     const navigate = useNavigate();
 
-    const setProjectTitle = useCallback(async (title) => {
+    const setEcosystemTitle = useCallback(async (title) => {
         if (title !== ecosystem?.title) {
             setEcosystem((draft) => {
                 draft.title = title;
             });
 
-            await updateProjectApi(ecosystemId, { title });
+            await newUpdateProjectApi("ecosystem", ecosystemId, { title });
         }
     }, [ecosystemId, ecosystem?.title]);
 
-    const setProjectDescription = useCallback(async (description) => {
+    const setEcosystemDescription = useCallback(async (description) => {
         if (description !== ecosystem?.description) {
             setEcosystem((draft) => {
                 draft.description = description;
             });
 
-            await updateProjectApi(ecosystemId, { description });
+            await newUpdateProjectApi("ecosystem", ecosystemId, { description });
         }
     }, [ecosystemId, ecosystem?.description]);
 
@@ -107,7 +107,7 @@ export function ViewEcosystem() {
                 <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={ecosystem?.typeId + 1} filterParentId={ecosystem.id} disableTypeSelect disableParentSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
-                        <EditableTitle title={ecosystem.title} setTitle={setProjectTitle} className="text-4xl rounded-4xl pl-5 pr-4 pb-3 pt-2" />
+                        <EditableTitle title={ecosystem.title} setTitle={setEcosystemTitle} className="text-4xl rounded-4xl pl-5 pr-4 pb-3 pt-2" />
                         <p className="text-lg font-semibold pl-6">
                             Ecosystem
                         </p>
@@ -121,7 +121,7 @@ export function ViewEcosystem() {
                     </div>
                 </div>
                 <div className="flex-1 flex flex-col gap-2 rounded-4xl border border-violet-300 bg-violet-300 p-2 pr-3 overflow-y-scroll">
-                    <EditableField title="Description" text={ecosystem.description} setText={setProjectDescription} />
+                    <EditableField title="Description" text={ecosystem.description} setText={setEcosystemDescription} />
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">
