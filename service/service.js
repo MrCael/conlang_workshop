@@ -303,7 +303,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
             /* Will need to join the permissions table later */
 
             const children = await client.query(
-                `SELECT id, title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL ORDER BY last_updated_at DESC;`,
+                `SELECT id, 'linguisticNodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL ORDER BY last_updated_at DESC;`,
                 [ecosystemId]
             );
 
