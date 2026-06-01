@@ -5,7 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { useCallback } from "react";
 
 /* External Components */
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
+import { Fragment } from "react";
+import { Link } from "react-router-dom";
 
 /* Internal Components */
 import { ProgressBar } from "../ui/progressBar";
@@ -16,7 +18,7 @@ import { OptionsPopover } from "./optionsPopover";
 import { shortenText, toRelativeDateString, cn } from "../../functions/utils";
 import { deleteProjectApi, newDeleteProjectApi, duplicateProjectApi, newDuplicateProjectApi } from "../../functions/endpoints";
 
-function ProjectListItem({ project, refresh, ...props }) {
+function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
     const navigate = useNavigate();
 
     let lastEditedByString = `Last edited ${toRelativeDateString(project.lastUpdatedAt)}`;
@@ -44,14 +46,36 @@ function ProjectListItem({ project, refresh, ...props }) {
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
             <div className="flex flex-row justify-between items-center">
-                <div className="flex flex-row items-center gap-2">
-                    <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
-                        {project.title}
-                    </UILink>
-                    {project.deleted && (
-                        <span className="border border-violet-400 rounded-full px-2 py-0.5 text-sm text-violet-400">
-                            deleted
-                        </span>
+                <div className="flex flex-col">
+                    {project.path.length > 0 && (
+                        <div className="flex flex-row items-center gap-1 my-2">
+                            {project.path.map((parent, index) => (
+                                <Fragment key={index}>
+                                    <Link to={`/projects/${parent.directory}/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
+                                        {parent.title}
+                                    </Link>
+                                    <ChevronRight size={20} />
+                                </Fragment>
+                            ))}
+                            <p className="font-semibold text-violet-400">
+                                {project.title}
+                            </p>
+                        </div>
+                    )}
+                    <div className="flex flex-row items-center gap-2">
+                        <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
+                            {project.title}
+                        </UILink>
+                        {project.deleted && (
+                            <span className="border border-violet-400 rounded-full px-2 py-0.5 text-sm text-violet-400">
+                                deleted
+                            </span>
+                        )}
+                    </div>
+                    {isMainPage && (
+                        <p className="text-lg font-semibold">
+                            {project.label}
+                        </p>
                     )}
                 </div>
                 <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} />
@@ -69,7 +93,7 @@ function ProjectListItem({ project, refresh, ...props }) {
     );
 }
 
-export function ProjectList({ projects, labels, refresh, createProject, parentName = null }) {
+export function ProjectList({ projects, labels, refresh, createProject, parentName = null, isMainPage = false }) {
     if (projects.length === 0) {
         let missingProjectsText;
         
@@ -97,7 +121,7 @@ export function ProjectList({ projects, labels, refresh, createProject, parentNa
         return (
             <div className={cn("flex-1 flex flex-col rounded-4xl p-2 pr-3 gap-2 min-h-0 overflow-y-auto", !parentName ? "bg-violet-300" : "bg-slate-200 max-h-100")}>
                 {projects.map((project, index) => (
-                    <ProjectListItem key={index} project={project} refresh={refresh} />
+                    <ProjectListItem key={index} project={project} refresh={refresh} isMainPage={isMainPage} />
                 ))}
             </div>
         );

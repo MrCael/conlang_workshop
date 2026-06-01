@@ -26,7 +26,7 @@ export function Projects() {
     const createProjectRef = useRef();
 
     const getProjects = useCallback(async () => {
-        const result = await newGetProjectsApi(filters);
+        const result = await newGetProjectsApi({ ...filters, getPath: true });
         const data = result.data;
 
         if (result.status === 200) {
@@ -92,7 +92,7 @@ export function Projects() {
                         )}
                     </div>
                 </div>
-                <ProjectList projects={projects} labels={{ singular: "Project", plural: "Projects" }} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
+                <ProjectList projects={projects} labels={{ singular: "Project", plural: "Projects" }} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} isMainPage />
             </div>
         </div>
     );

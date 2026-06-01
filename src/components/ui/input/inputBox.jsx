@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../../functions/utils";
 
 const inputBoxVariants = cva(
-    "inline-flex items-center border border-slate-300 rounded-2xl focus-within:border-violet-400",
+    "inline-flex items-center border border-slate-300 rounded-2xl focus-within:border-violet-400 pr-2",
     {
         variants: {
             width: {

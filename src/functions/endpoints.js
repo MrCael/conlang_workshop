@@ -126,23 +126,26 @@ export async function getProjectsApi(filters) {
 }
 
 export async function newGetProjectsApi(filters) {
-    const { type, ecosystemId = null, parentId = null, visibility, deleted } = filters;
-    const queryParams = [];
+    const { type, ecosystemId = null, parentId = null, visibility, deleted, getPath = false } = filters;
+    const params = {};
 
-    if (type === "ecosystem") queryParams.push("projectType=ecosystem");
+    console.log(getPath);
+
+    if (type === "ecosystem") params["projectType"] = "ecosystem";
     else if (["language", "dialect"].includes(type)) {
-        queryParams.push("projectType=linguisticNode");
-        queryParams.push(`nodeType=${type}`);
+        params["projectType"] = "linguisticNode";
+        params["nodeType"] = type;
 
-        if (ecosystemId) queryParams.push(`ecosystemId=${ecosystemId}`);
-        if (parentId !== null) queryParams.push(`parentId=${parentId}`);
+        if (ecosystemId) params["ecosystemId"] = ecosystemId;
+        if (parentId !== null) params["parentId"] = parentId;
     }
 
-    if (visibility !== "all") queryParams.push(`visibility=${visibility}`);
+    if (visibility !== "all") params["visibility"] = visibility;
 
-    queryParams.push(`deleted=${deleted}`);
+    params["deleted"] = deleted;
+    params["getPath"] = getPath;
 
-    return callEndpoint(api.get, `/projects?${queryParams.join("&")}`);
+    return callEndpoint(api.get, "/projects", { params });
 }
 
 /*
@@ -175,5 +178,5 @@ export function newDuplicateProjectApi(projectId, projectType) {
 }
 
 export async function getLinguisticNodesForDropdownApi() {
-    return callEndpoint(api.get, `/linguistic-nodes/meta/dropdown`);
+    return callEndpoint(api.get, "/linguistic-nodes/meta/dropdown");
 }

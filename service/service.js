@@ -306,15 +306,9 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
 
             if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
 
-            const children = await client.query(
-                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
-                FROM cw_linguistic_nodes
-                WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL
-                ORDER BY last_updated_at DESC;`,
-                [ecosystemId]
-            );
+            const children = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: 0 });
 
-            return { ...ecosystem, children: children.rows };
+            return { ...ecosystem, children };
         });
 
         return res.status(200).json({ ecosystem });
@@ -355,22 +349,9 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
             const descendants = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: nodeId });
             if (node.type !== "dialect") dialects = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId });
 
-            const pathResult = await client.query(
-                `WITH RECURSIVE ancestors AS (
-                    SELECT id, title, ecosystem_id, parent_node_id FROM cw_linguistic_nodes WHERE id = $1
-                    UNION ALL
-                    SELECT n.id, n.title, n.ecosystem_id, n.parent_node_id
-                    FROM cw_linguistic_nodes AS n
-                    JOIN ancestors AS a ON a.parent_node_id = n.id
-                ) SELECT path.id, path.title, path.directory FROM (
-                    SELECT id, title, NULL AS ecosystem_id, 'ecosystems' AS directory FROM cw_ecosystems WHERE id = $2
-                    UNION ALL
-                    SELECT id, title, ecosystem_id, 'linguistic-nodes' AS directory FROM ancestors WHERE id != $1
-                ) AS path ORDER BY ecosystem_id NULLS FIRST`,
-                [nodeId, node.ecosystemId]
-            );
+            const path = await utils.getNodePath(client, nodeId, node.ecosystemId);
 
-            return { ...node, descendants, dialects: dialects ?? [], path: pathResult.rows };
+            return { ...node, descendants, dialects: dialects ?? [], path };
         });
 
         return res.status(200).json({ node });
@@ -481,11 +462,11 @@ apiRouter.patch("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req,
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { projectType = null, nodeType = null, parentId = null, visibility = null, deleted } = req.query;
+    const { projectType = null, nodeType = null, parentId = null, visibility = null, deleted, getPath } = req.query;
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { projectType, nodeType, parentId, visibility, deleted: deleted == "true" });
+        const projects = await utils.newGetProjects(userId, { projectType, nodeType, parentId, visibility, deleted: deleted === "true", getPath: getPath === "true" });
 
         return res.status(200).json({ projects });
     } catch (err) {
