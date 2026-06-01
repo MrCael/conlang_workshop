@@ -172,7 +172,7 @@ export function ViewLinguisticNode() {
                         </div>
                         <ProjectList projects={node.descendants} labels={{ singular: "Language", plural: "Languages" }} refresh={getDescendants} createProject={() => openCreateModal("language")} parentName={node.title} />
                     </div>
-                    <div className="flex flex-col gap-2">
+                    {node.type !== "dialect" && <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">
                                 Dialects
@@ -184,7 +184,7 @@ export function ViewLinguisticNode() {
                             )}
                         </div>
                         <ProjectList projects={node.dialects} labels={{ singular: "Dialect", plural: "Dialects" }} refresh={getDialects} createProject={() => openCreateModal("dialect")} parentName={node.title} />
-                    </div>
+                    </div>}
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
                             <h2 className="font-semibold text-2xl ml-6">

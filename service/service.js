@@ -335,7 +335,7 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
     try {
         const node = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id, title, description, ecosystem_id AS "ecosystemId", 'linguistic-nodes' AS directory,
+                `SELECT id, type, title, description, ecosystem_id AS "ecosystemId", 'linguistic-nodes' AS directory,
                     CASE
                         WHEN type = 'language' THEN 'Language'
                         WHEN type = 'dialect' THEN 'Dialect'
@@ -350,8 +350,10 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
 
             if (!node) throw new Error("ASSET_NOT_FOUND");
 
+            let dialects;
+
             const descendants = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: nodeId });
-            const dialects = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId });
+            if (node.type !== "dialect") dialects = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId });
 
             const pathResult = await client.query(
                 `WITH RECURSIVE ancestors AS (
@@ -368,7 +370,7 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
                 [nodeId, node.ecosystemId]
             );
 
-            return { ...node, descendants, dialects, path: pathResult.rows };
+            return { ...node, descendants, dialects: dialects ?? [], path: pathResult.rows };
         });
 
         return res.status(200).json({ node });
