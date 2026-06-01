@@ -487,7 +487,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     try {
         const projects = await utils.newGetProjects(userId, { projectType, nodeType, parentId, visibility, deleted: deleted == "true" });
 
-        return res.status(200).json({ projects, labels: { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } } });
+        return res.status(200).json({ projects });
     } catch (err) {
         console.log(err);
 

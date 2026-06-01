@@ -2,7 +2,6 @@ import React from "react";
 
 /* External Functions */
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useImmer } from "use-immer";
 
 /* External Components */
 import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
@@ -19,7 +18,7 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
-    const [listData, setListData] = useImmer({ projects: [], labels: { singular: null, plural: null, child: { singular: null, plural: null } } });
+    const [projects, setProjects] = useState([]);
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
     const [filters, setFilters] = useState({ type: "ecosystem", deleted: false, visibility: "all" });
@@ -28,11 +27,12 @@ export function Projects() {
 
     const getProjects = useCallback(async () => {
         const result = await newGetProjectsApi(filters);
+        const data = result.data;
 
         if (result.status === 200) {
-            setListData(result.data);
+            setProjects(data.projects);
             await createProjectRef.current?.refreshParentSelect();
-        } else console.log("Error fetching projects:", result.data.error);
+        } else console.log("Error fetching projects:", data.error);
     }, [filters]);
 
     const createProject = useCallback(async (projectData) => {
@@ -85,14 +85,14 @@ export function Projects() {
                         <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
                             <ListFilter size={20} />
                         </button>
-                        {listData.projects.length !== 0 && (
+                        {projects.length !== 0 && (
                             <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
                                 <Plus /> Create
                             </button>
                         )}
                     </div>
                 </div>
-                <ProjectList projects={listData.projects} labels={listData.labels} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
+                <ProjectList projects={projects} labels={{ singular: "Project", plural: "Projects" }} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} />
             </div>
         </div>
     );
