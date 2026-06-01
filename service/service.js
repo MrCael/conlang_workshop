@@ -236,58 +236,6 @@ apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => 
     }
 });
 
-/* This endpoint fetches project data from the database given a project id */
-apiRouter.get("/projects/:projectId", utils.authenticateUser, async (req, res) => {
-    const { projectId } = req.params;
-    const userId = req.user.id;
-
-    try {
-        const project = await withDBAppUser(userId, async (client) => {
-            const result = await client.query(
-                `SELECT id, type_id AS "typeId", parent_id AS "parentId", title, description FROM cw_projects WHERE id = $1 AND owner_id = $2;`,
-                [projectId, userId]
-            );
-
-            /*
-                Add a join on the permissions table.
-                User may have permission to access project even if they aren't the owner.
-            */
-
-            const project = result.rows[0];
-
-            /* Get project and sub project labels */
-            const labels = utils.getProjectTypeLabels(project.typeId);
-
-            /* Get sub projects */
-            const childTypeId = project.typeId < 4 ? project.typeId + 1 : null;
-            const subProjects = await utils.getProjects(userId, childTypeId, projectId);
-
-            const path = await client.query(
-                `WITH RECURSIVE project_path AS (
-                    SELECT id, title, parent_id FROM cw_projects WHERE id = $1
-
-                    UNION ALL
-
-                    SELECT p.id, p.title, p.parent_id FROM cw_projects p JOIN project_path pp ON pp.parent_id = p.id
-                ) SELECT id, title
-                FROM project_path
-                ORDER BY id ASC;`,
-                [project.parentId]
-            );
-
-            return { ...project, labels, subProjects, path: path.rows };
-        });
-
-        if (!project) return res.status(404).json({ error: "Project not found" });
-
-        return res.status(200).json({ project });
-    } catch (err) {
-        console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
 /* This endpoint fetchs ecosystem data for the ecosystem view page given an ecosystem id */
 apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, res) => {
     const { ecosystemId } = req.params;
@@ -359,38 +307,6 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
         console.log(err);
 
         if (err.message === "ASSET_NOT_FOUND") return res.status(400).json({ error: "Linguistic node not found" });
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
-/* This endpoint updates a project in the database given a update object */
-apiRouter.patch("/projects/:projectId", utils.authenticateUser, async (req, res) => {
-    const { projectId } = req.params;
-    const userId = req.user.id;
-
-    const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
-    const numValues = values.length;
-
-    try {
-        const project = await withDBAppUser(userId, async (client) => {
-            /* The owner_id check will need to be removed at some point and replaced with a check to see if the user has permissions to edit the project */
-            const result = await client.query(
-                `UPDATE cw_projects
-                SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
-                WHERE id = $${numValues + 2} AND owner_id = $${numValues + 1}
-                RETURNING *;`,
-                [...values, userId, projectId]
-            );
-
-            return result.rows[0];
-        });
-
-        if (!project) return res.status(404).json({ error: "Project not found" });
-
-        return res.status(200).json({ project });
-    } catch (err) {
-        console.log(err);
 
         return res.status(500).json({ error: "Server error" });
     }
@@ -476,48 +392,6 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     }
 });
 
-/* This endpoint deletes a project and all its children given a project id */
-apiRouter.delete("/projects/:projectId", utils.authenticateUser, async (req, res) => {
-    const { projectId } = req.params;
-    const userId = req.user.id;
-
-    try {
-        const project = await withDBAppUser(userId, async (client) => {
-            const result = await client.query(
-                `WITH RECURSIVE tree AS (
-                    SELECT id FROM cw_projects WHERE id = $1 AND owner_id = $2
-
-                    UNION ALL
-
-                    SELECT p.id FROM cw_projects p JOIN tree t ON t.id = p.parent_id WHERE p.deleted_at IS NULL
-                ), updated as (
-                    UPDATE cw_projects
-                    SET deleted_at = NOW(), deleted_by_id = $2, last_updated_at = NOW(), last_updated_by_id = $2
-                    WHERE id IN (SELECT id FROM tree) AND owner_id = $2
-                    RETURNING *
-                ) SELECT id, parent_id AS "parentId" FROM updated WHERE id = $1;`,
-                [projectId, userId]
-            );
-
-            /* Update to account for ecosystems the user has permission to edit */
-
-            const deleted = result.rows[0];
-
-            if (deleted.parentId !== null) await utils.updateParentLastUpdated(client, userId, deleted.parentId);
-
-            return deleted;
-        });
-
-        if (!project) return res.status(404).json({ error: "Project not found" });
-
-        return res.status(200).json({ project });
-    } catch (err) {
-        console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
 /* This endpoint deletes an ecosystem and all its child linguistic nodes given an ecosystem id */
 apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, res) => {
     const { ecosystemId } = req.params;
@@ -590,73 +464,6 @@ apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req
         return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
-
-        return res.status(500).json({ error: "Server error" });
-    }
-});
-
-/* This endpoint duplicates a project given a project id */
-apiRouter.post("/projects/:projectId/duplicate", utils.authenticateUser, async (req, res) => {
-    const { projectId } = req.params;
-    const userId = req.user.id;
-
-    try {
-        const project = await withDBAppUser(userId, async (client) => {
-            /* Get full tree with depth for ordering purposes */
-            const tree = await client.query(
-                `WITH RECURSIVE tree AS (
-                    SELECT id, type, parent_id, title, description, pinned, visibility, 0 AS depth FROM cw_projects WHERE id = $1 AND owner_id = $2
-
-                    UNION ALL
-
-                    SELECT p.id, p.type, p.parent_id, p.title, p.description, p.pinned, p.visibility, t.depth + 1
-                    FROM cw_projects p
-                    JOIN tree t ON t.id = p.parent_id
-                    WHERE p.owner_id = $2 AND p.deleted_at IS NULL
-                ) SELECT id, type AS "typeId", parent_id AS "parentId", title, description, pinned, visibility
-                FROM tree
-                ORDER BY depth ASC;`,
-                [projectId, userId]
-            );
-
-            if (tree.rowCount === 0) throw new Error("ASSET_NOT_FOUND");
-
-            const nodes = tree.rows;
-
-            /* Mapping: oldId -> newId */
-            const idMap = new Map();
-            let finalResult;
-
-            /* Insert nodes in order (breadth first) */
-            for (const node of nodes) {
-                const isRoot = node.id == projectId;
-                const newParentId = idMap.has(node.parentId) ? idMap.get(node.parentId) : node.parentId;
-                const newTitle = isRoot ? `${node.title} (Copy)` : node.title;
-
-                const insertResult = await client.query(
-                    `INSERT INTO cw_projects (owner_id, type, parent_id, title, description, pinned, visibility, created_by_id, last_updated_by_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $1, $1)
-                    RETURNING *;`,
-                    [userId, node.typeId, newParentId, newTitle, node.description, node.pinned, node.visibility]
-                );
-
-                const newRow = insertResult.rows[0];
-
-                /* If the current node corresponds to the root project, assign it to the return variable */
-                if (isRoot) finalResult = newRow;
-
-                /* Store mapping for children to access */
-                idMap.set(node.id, newRow.id);
-            }
-
-            return finalResult;
-        });
-
-        return res.status(201).json({ project });
-    } catch (err) {
-        console.log(err);
-
-        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Project not found" });
 
         return res.status(500).json({ error: "Server error" });
     }

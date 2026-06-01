@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, newUpdateProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, newGetProjectsApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -34,7 +34,7 @@ export function ViewEcosystem() {
                 draft.title = title;
             });
 
-            await newUpdateProjectApi("ecosystem", ecosystemId, { title });
+            await updateProjectApi("ecosystem", ecosystemId, { title });
         }
     }, [ecosystemId, ecosystem?.title]);
 
@@ -44,12 +44,12 @@ export function ViewEcosystem() {
                 draft.description = description;
             });
 
-            await newUpdateProjectApi("ecosystem", ecosystemId, { description });
+            await updateProjectApi("ecosystem", ecosystemId, { description });
         }
     }, [ecosystemId, ecosystem?.description]);
 
     const getProject = useCallback(async () => {
-        const result = await newGetProjectApi(ecosystemId, "ecosystem");
+        const result = await getProjectApi("ecosystem", ecosystemId);
         const data = result.data;
 
         if (result.status === 200) setEcosystem(data.ecosystem);
@@ -57,7 +57,7 @@ export function ViewEcosystem() {
     }, [ecosystemId]);
 
     const getSubProjects = useCallback(async () => {
-        const result = await newGetProjectsApi({ type: "language", ecosystemId, parentId: 0, deleted: false, visibility: "all" });
+        const result = await getProjectsApi({ type: "language", ecosystemId, parentId: 0, deleted: false, visibility: "all" });
         const data = result.data;
 
         if (result.status === 200) setEcosystem((draft) => {
@@ -67,7 +67,7 @@ export function ViewEcosystem() {
     }, [ecosystemId]);
 
     const createSubProject = useCallback(async (projectData) => {
-        const result = await newCreateProjectApi(projectData);
+        const result = await createProjectApi(projectData);
 
         if (result.status === 201) getSubProjects();
         else console.log("Error creating child:", result.data.error);
@@ -77,7 +77,7 @@ export function ViewEcosystem() {
         {
             label: "Duplicate",
             onClick: useCallback(async () => {
-                const result = await newDuplicateProjectApi(ecosystemId, "ecosystem");
+                const result = await duplicateProjectApi("ecosystem", ecosystemId);
 
                 navigate(`/projects/ecosystems/${result.data.project.id}`);
             }, [navigate, ecosystemId])
@@ -89,7 +89,7 @@ export function ViewEcosystem() {
         {
             label: "Delete",
             onClick: useCallback(async () => {
-                await newDeleteProjectApi(ecosystemId, "ecosystem");
+                await deleteProjectApi("ecosystem", ecosystemId);
 
                 navigate("/projects");
             }, [navigate, ecosystemId])

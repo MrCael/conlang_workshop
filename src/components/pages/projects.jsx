@@ -8,7 +8,7 @@ import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newCreateProjectApi, newGetProjectsApi } from "../../functions/endpoints";
+import { createProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
@@ -26,7 +26,7 @@ export function Projects() {
     const createProjectRef = useRef();
 
     const getProjects = useCallback(async () => {
-        const result = await newGetProjectsApi({ ...filters, getPath: true });
+        const result = await getProjectsApi({ ...filters, getPath: true });
         const data = result.data;
 
         if (result.status === 200) {
@@ -36,7 +36,7 @@ export function Projects() {
     }, [filters]);
 
     const createProject = useCallback(async (projectData) => {
-        const result = await newCreateProjectApi(projectData);
+        const result = await createProjectApi(projectData);
 
         if (result.status === 201) getProjects();
         else console.log("Error creating project:", result.data.error);

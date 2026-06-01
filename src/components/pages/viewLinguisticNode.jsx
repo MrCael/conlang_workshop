@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi, newGetProjectsApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -35,7 +35,7 @@ export function ViewLinguisticNode() {
                 draft.title = title;
             });
 
-            await newUpdateProjectApi("linguisticNode", nodeId, { title });
+            await updateProjectApi("linguisticNode", nodeId, { title });
         }
     }, [nodeId, node?.title]);
 
@@ -45,12 +45,12 @@ export function ViewLinguisticNode() {
                 draft.description = description;
             });
 
-            await newUpdateProjectApi("linguisticNode", nodeId, { description });
+            await updateProjectApi("linguisticNode", nodeId, { description });
         }
     }, [nodeId, node?.description]);
 
     const getProject = useCallback(async () => {
-        const result = await newGetProjectApi(nodeId, "linguisticNode");
+        const result = await getProjectApi("linguisticNode", nodeId);
         const data = result.data;
 
         if (result.status === 200) setNode(data.node);
@@ -58,7 +58,7 @@ export function ViewLinguisticNode() {
     }, [nodeId]);
 
     const getDescendants = useCallback(async () => {
-        const result = await newGetProjectsApi({ type: "language", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
+        const result = await getProjectsApi({ type: "language", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;
 
         if (result.status === 200) setNode((draft) => {
@@ -68,7 +68,7 @@ export function ViewLinguisticNode() {
     }, [nodeId, node?.ecosystemId]);
 
     const getDialects = useCallback(async () => {
-        const result = await newGetProjectsApi({ type: "dialect", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
+        const result = await getProjectsApi({ type: "dialect", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;
 
         if (result.status === 200) setNode((draft) => {
@@ -78,7 +78,7 @@ export function ViewLinguisticNode() {
     }, [nodeId, node?.ecosystemId]);
 
     const createSubProject = useCallback(async (projectData) => {
-        const result = await newCreateProjectApi(projectData);
+        const result = await createProjectApi(projectData);
         const data = result.data;
         const type = data.project.type;
 
@@ -92,7 +92,7 @@ export function ViewLinguisticNode() {
         {
             label: "Duplicate",
             onClick: useCallback(async () => {
-                const result = await newDuplicateProjectApi(nodeId, "linguisticNode");
+                const result = await duplicateProjectApi("linguisticNode", nodeId, );
                 const newNode = result.data.project;
 
                 navigate(`/projects/linguistic-nodes/${newNode.id}`);
@@ -105,7 +105,7 @@ export function ViewLinguisticNode() {
         {
             label: "Delete",
             onClick: useCallback(async () => {
-                await newDeleteProjectApi(nodeId, "linguisticNode");
+                await deleteProjectApi("linguisticNode", nodeId);
 
                 navigate("/projects");
             }, [navigate, nodeId])
