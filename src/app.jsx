@@ -20,7 +20,7 @@ import { UserProvider } from "./components/contextProviders/userProvider";
 import { ToolLayout } from "./components/ui/layouts/toolLayout";
 import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
-import { ViewProject } from "./components/pages/viewProject";
+import { ViewLinguisticNode } from "./components/pages/viewLinguisticNode";
 import { ViewEcosystem } from "./components/pages/viewEcosystem";
 
 import "./app.css";
@@ -29,7 +29,7 @@ function ProtectedRouteWrapper() {
     const { userSession } = useUser();
 
     if (userSession.loading) {
-        return null; // Possibly change this to some kind of loading page in the future.
+        return null; /* Possibly change this to some kind of loading page in the future. */
     } else if (!userSession.user) {
         console.log("unauthorized");
 
@@ -65,7 +65,7 @@ function AppContent() {
                                 <Route element={<GlobalLayout />}>
                                     <Route path="/projects" element={<Projects />} />
                                     <Route path="/projects/ecosystems/:ecosystemId" element={<ViewEcosystem />} />
-                                    <Route path="/projects/linguistic-nodes/:nodeId" element={<ViewProject />} />
+                                    <Route path="/projects/linguistic-nodes/:nodeId" element={<ViewLinguisticNode />} />
                                     <Route path="/tools" element={<>Tools</>} />
                                     <Route path="/docs" element={<>Documentation</>} />
                                     <Route path="/resources" element={<>Resources</>} />

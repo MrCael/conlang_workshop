@@ -85,7 +85,7 @@ export function getProjectApi(projectId) {
 
 export function newGetProjectApi(projectId, projectType) {
     if (projectType === "ecosystem") return callEndpoint(api.get, `/ecosystems/${projectId}`);
-    else if (projectType === "linguisticNode") return callEndpoint(api.get, `/linguistic_nodes/${projectId}`);
+    else if (projectType === "linguisticNode") return callEndpoint(api.get, `/linguistic-nodes/${projectId}`);
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
 
@@ -99,7 +99,8 @@ export function updateProjectApi(projectId, updates) {
 }
 
 export function newUpdateProjectApi(projectType, projectId, updates) {
-    if (projectType === "ecosystem") return callEndpoint(api.patch, `ecosystems/${projectId}`, updates);
+    if (projectType === "ecosystem") return callEndpoint(api.patch, `/ecosystems/${projectId}`, updates);
+    else if (projectType === "linguisticNode") return callEndpoint(api.patch, `/linguistic-nodes/${projectId}`, updates);
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
 

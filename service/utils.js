@@ -187,7 +187,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         }
 
         queries.push(
-            `SELECT l.id, 'linguisticNodes' AS directory, 'linguisticNode' AS "projectType", l.type AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
+            `SELECT l.id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", l.type AS "nodeType", l.title, l.description, l.pinned, l.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", l.deleted_at IS NOT NULL AS deleted
             FROM cw_linguistic_nodes l
             LEFT JOIN cw_users u ON u.id = l.last_updated_by_id
             WHERE ${linguisticNodeFilters.join(" AND ")}`

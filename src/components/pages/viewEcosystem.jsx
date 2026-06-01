@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, updateProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi, newGetProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, newUpdateProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, newGetProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";

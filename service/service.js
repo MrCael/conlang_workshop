@@ -221,7 +221,7 @@ apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => 
             const result = await client.query(
                 `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
-                RETURNING *;`,
+                RETURNING id;`,
                 [userId, ecosystemId, parentId, type, title, description, visibility, userId]
             );
 
@@ -302,19 +302,93 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
 
             /* Will need to join the permissions table later */
 
+            const ecosystem = result.rows[0];
+
+            if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
+
             const children = await client.query(
-                `SELECT id, 'linguisticNodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned FROM cw_linguistic_nodes WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL ORDER BY last_updated_at DESC;`,
+                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
+                FROM cw_linguistic_nodes
+                WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL
+                ORDER BY last_updated_at DESC;`,
                 [ecosystemId]
             );
 
-            return { ...result.rows[0], children: children.rows };
+            return { ...ecosystem, children: children.rows };
         });
 
         return res.status(200).json({ ecosystem });
     } catch (err) {
         console.log(err);
 
-        if (err.message === "INVALID_PROJECT_TYPE") return res.status(400).json({ error: `Invalid project type: ${projectType}` });
+        if (err.message === "ASSET_NOT_FOUND") return res.status(400).json({ error: "Ecosystem not found" });
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint fetches linguistic node data for the linguistic node view page given a node id */
+apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, res) => {
+    const { nodeId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const node = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `SELECT id, title, description, ecosystem_id AS "ecosystemId", 'linguistic-nodes' AS directory,
+                    CASE
+                        WHEN type = 'language' THEN 'Language'
+                        WHEN type = 'dialect' THEN 'Dialect'
+                    END AS label
+                FROM cw_linguistic_nodes WHERE owner_id = $1 AND id = $2`,
+                [userId, nodeId]
+            );
+
+            /* Will need to join the permissions table later */
+
+            const node = result.rows[0];
+
+            if (!node) throw new Error("ASSET_NOT_FOUND");
+
+            const descendantsResult = await client.query(
+                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
+                FROM cw_linguistic_nodes
+                WHERE type = 'language' AND owner_id = $1 AND parent_node_id = $2 AND deleted_at IS NULL
+                ORDER BY last_updated_at DESC`,
+                [userId, nodeId]
+            );
+
+            const dialectsResult = await client.query(
+                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
+                FROM cw_linguistic_nodes
+                WHERE type = 'dialect' AND owner_id = $1 AND parent_node_id = $2 AND deleted_at IS NULL
+                ORDER BY last_updated_at DESC`,
+                [userId, nodeId]
+            );
+
+            const pathResult = await client.query(
+                `WITH RECURSIVE ancestors AS (
+                    SELECT id, title, ecosystem_id, parent_node_id FROM cw_linguistic_nodes WHERE id = $1
+                    UNION ALL
+                    SELECT n.id, n.title, n.ecosystem_id, n.parent_node_id
+                    FROM cw_linguistic_nodes AS n
+                    JOIN ancestors AS a ON a.parent_node_id = n.id
+                ) SELECT path.id, path.title, path.directory FROM (
+                    SELECT id, title, NULL AS ecosystem_id, 'ecosystems' AS directory FROM cw_ecosystems WHERE id = $2
+                    UNION ALL
+                    SELECT id, title, ecosystem_id, 'linguistic-nodes' AS directory FROM ancestors WHERE id != $1
+                ) AS path ORDER BY ecosystem_id NULLS FIRST`,
+                [nodeId, node.ecosystemId]
+            );
+
+            return { ...node, descendants: descendantsResult.rows, dialects: dialectsResult.rows, path: pathResult.rows };
+        });
+
+        return res.status(200).json({ node });
+    } catch (err) {
+        console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(400).json({ error: "Linguistic node not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
@@ -374,6 +448,39 @@ apiRouter.patch("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, 
         });
 
         if (!project) return res.status(404).json({ error: "Ecosystem not found" });
+
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint updates a linguistic node given an node id and an updates object */
+apiRouter.patch("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, res) => {
+    const { nodeId } = req.params;
+    const userId = req.user.id;
+
+    const { setString, values } = utils.parseUpdates(req.body, ["title", "description"]);
+    const numValues = values.length;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_linguistic_nodes
+                SET ${setString}, last_updated_at = NOW(), last_updated_by_id = $${numValues + 1}
+                WHERE owner_id = $${numValues + 1} AND id = $${numValues + 2}
+                RETURNING id;`,
+                [...values, userId, nodeId]
+            );
+
+            /* Update with a join on the permissions table when that is made */
+
+            return result.rows[0]
+        });
+
+        if (!project) return res.status(404).json({ error: "Linguistic node not found" });
 
         return res.status(200).json({ project });
     } catch (err) {
