@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { newGetProjectApi, newUpdateProjectApi, createProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { newGetProjectApi, newUpdateProjectApi, createProjectApi, newCreateProjectApi, newDuplicateProjectApi, newDeleteProjectApi, getProjectsApi, newGetProjectsApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -25,6 +25,7 @@ export function ViewLinguisticNode() {
 
     const [node, setNode] = useImmer(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [filterType, setFilterType] = useState("language");
 
     const navigate = useNavigate();
 
@@ -57,7 +58,7 @@ export function ViewLinguisticNode() {
     }, [nodeId]);
 
     const getDescendants = useCallback(async () => {
-        const result = await getProjectsApi({ type: "language", ecosystemId: node.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
+        const result = await newGetProjectsApi({ type: "language", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;
 
         if (result.status === 200) setNode((draft) => {
@@ -67,7 +68,7 @@ export function ViewLinguisticNode() {
     }, [nodeId, node?.ecosystemId]);
 
     const getDialects = useCallback(async () => {
-        const result = await getProjectsApi({ type: "dialect", ecosystemId: node.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
+        const result = await newGetProjectsApi({ type: "dialect", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;
 
         if (result.status === 200) setNode((draft) => {
@@ -77,10 +78,14 @@ export function ViewLinguisticNode() {
     }, [nodeId, node?.ecosystemId]);
 
     const createSubProject = useCallback(async (projectData) => {
-        const result = await createProjectApi(projectData);
+        const result = await newCreateProjectApi(projectData);
+        const data = result.data;
+        const type = data.project.type;
 
-        if (result.status === 201) getSubProjects();
-        else console.log("Error creating sub node:", result.data.error);
+        if (result.status === 201) {
+            if (type === "language") getDescendants();
+            else if (type === "dialect") getDialects();
+        } else console.log("Error creating sub node:", data.error);
     }, [nodeId]);
 
     const options = [
@@ -107,6 +112,11 @@ export function ViewLinguisticNode() {
         }
     ];
 
+    const openCreateModal = useCallback((type) => {
+        setFilterType(type);
+        setIsModalOpen(true);
+    }, []);
+
     setAllowScroll(true);
 
     useEffect(() => {
@@ -116,7 +126,7 @@ export function ViewLinguisticNode() {
     if (node) {
         return (
             <div className="flex-1 flex flex-col gap-2">
-                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterTypeId={node?.typeId + 1} filterParentId={node.id} disableTypeSelect disableParentSelect />
+                <CreateProjectModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} createProject={createSubProject} filterType={filterType} filterStructure={`${node.ecosystemId}:${node.id}`} disableTypeSelect disableStructureSelect />
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
                         {node.path.length > 0 && (
@@ -155,12 +165,12 @@ export function ViewLinguisticNode() {
                                 Descendant Languages
                             </h2>
                             {node.descendants.length !== 0 && (
-                                <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
+                                <button onClick={() => openCreateModal("language")} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                     <Plus /> <p>Create</p>
                                 </button>
                             )}
                         </div>
-                        <ProjectList projects={node.descendants} labels={{ singular: "Language", plural: "Languages" }} refresh={getDescendants} createProject={() => setIsModalOpen(true)} parentName={node.title} />
+                        <ProjectList projects={node.descendants} labels={{ singular: "Language", plural: "Languages" }} refresh={getDescendants} createProject={() => openCreateModal("language")} parentName={node.title} />
                     </div>
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">
@@ -168,12 +178,12 @@ export function ViewLinguisticNode() {
                                 Dialects
                             </h2>
                             {node.dialects.length !== 0 && (
-                                <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
+                                <button onClick={() => openCreateModal("dialect")} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                     <Plus /> <p>Create</p>
                                 </button>
                             )}
                         </div>
-                        <ProjectList projects={node.dialects} labels={{ singular: "Dialect", plural: "Dialects" }} refresh={getDialects} createProject={() => setIsModalOpen(true)} parentName={node.title} />
+                        <ProjectList projects={node.dialects} labels={{ singular: "Dialect", plural: "Dialects" }} refresh={getDialects} createProject={() => openCreateModal("dialect")} parentName={node.title} />
                     </div>
                     <div className="flex flex-col gap-2">
                         <div className="flex fles-row justify-between items-center">

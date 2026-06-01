@@ -69,7 +69,7 @@ function ProjectListItem({ project, refresh, ...props }) {
     );
 }
 
-export function ProjectList({ projects, labels, refresh, createProject, parentName = null, }) {
+export function ProjectList({ projects, labels, refresh, createProject, parentName = null }) {
     if (projects.length === 0) {
         let missingProjectsText;
         

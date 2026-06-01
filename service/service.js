@@ -221,7 +221,7 @@ apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => 
             const result = await client.query(
                 `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
-                RETURNING id;`,
+                RETURNING id, type;`,
                 [userId, ecosystemId, parentId, type, title, description, visibility, userId]
             );
 
@@ -350,21 +350,8 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
 
             if (!node) throw new Error("ASSET_NOT_FOUND");
 
-            const descendantsResult = await client.query(
-                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
-                FROM cw_linguistic_nodes
-                WHERE type = 'language' AND owner_id = $1 AND parent_node_id = $2 AND deleted_at IS NULL
-                ORDER BY last_updated_at DESC`,
-                [userId, nodeId]
-            );
-
-            const dialectsResult = await client.query(
-                `SELECT id, 'linguistic-nodes' AS directory, 'linguisticNode' AS "projectType", title, description, pinned
-                FROM cw_linguistic_nodes
-                WHERE type = 'dialect' AND owner_id = $1 AND parent_node_id = $2 AND deleted_at IS NULL
-                ORDER BY last_updated_at DESC`,
-                [userId, nodeId]
-            );
+            const descendants = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: nodeId });
+            const dialects = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId });
 
             const pathResult = await client.query(
                 `WITH RECURSIVE ancestors AS (
@@ -381,7 +368,7 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
                 [nodeId, node.ecosystemId]
             );
 
-            return { ...node, descendants: descendantsResult.rows, dialects: dialectsResult.rows, path: pathResult.rows };
+            return { ...node, descendants, dialects, path: pathResult.rows };
         });
 
         return res.status(200).json({ node });
