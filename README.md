@@ -51,3 +51,16 @@ These are some potential UI/UX fixes/features to add:
 
 These are implimentation notes
 - Notifications should be a fetch-on-open system and should be real-time when logged in
+
+### Dele/Restore Functionality Explanation
+
+When a user deletes a project, that project is the cascade root for that deletion. All children have their cascade root set to that project.
+When restoring a project, you restore the project in question, and any descendants that have the same cascade root id
+Necessary ancestors will also be restored because an active project cannot descend from a deleted project
+When restoring necessary ancestors, siblings not necessary for existence will not be restored. Just navigate directly up the parent tree until getting to the ecosystem
+
+This creates a problem though! What if an ecosystem with multiple levels of nested children gets deleted, all children will have that ecosystem as their cascade root
+Then imagine a grandchild project of that ecosytem gets restored, and it's parent and the ecosystem along with it, but the parent of the originally restored project has siblings that stay deleted.
+Now imagine the ecosystem is deleted once again.
+Now there is a discrepancy, there are two different sets of projects that were deleted with two different delete operations but have the same cascade root.
+I guess I'll need to make a delete operations table after all gosh dang it.

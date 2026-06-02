@@ -15,7 +15,7 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 /* Internal Components */
 import { EditButtonSaveIndicator } from "../editButtonSaveIndicator";
 
-export function Field({ title, text, setText, className = "" }) {
+export function Field({ title, text, setText, deleted = false, className = "" }) {
     const [editing, setEditing] = useState(false);
     const [shownText, setShownText] = useState(text);
     const [fullShown, setFullShown] = useState(false);
@@ -86,7 +86,7 @@ export function Field({ title, text, setText, className = "" }) {
                 <h2 className="font-semibold text-2xl ml-6">
                     {title}
                 </h2>
-                <EditButtonSaveIndicator ref={indicatorRef} variant="defaultDark" editing={editing} onEdit={editText} size={20} title="Description" />
+                {!deleted && <EditButtonSaveIndicator ref={indicatorRef} variant="defaultDark" editing={editing} onEdit={editText} size={20} title="Description" />}
             </div>
             <div className={cn("flex flex-col self-start rounded-4xl px-6 py-4 w-full gap-2", editing ? "bg-slate-50" : "bg-slate-200")}>
                 <textarea

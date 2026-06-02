@@ -16,7 +16,7 @@ import { OptionsPopover } from "./optionsPopover";
 
 /* Internal Functions */
 import { shortenText, toRelativeDateString, cn } from "../../functions/utils";
-import { deleteProjectApi, duplicateProjectApi } from "../../functions/endpoints";
+import { deleteProjectApi, duplicateProjectApi, restoreProjectApi } from "../../functions/endpoints";
 
 function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
     const navigate = useNavigate();
@@ -33,35 +33,40 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
         onDuplicate: useCallback(async () => {
             await duplicateProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.id, project.projectType]),
+        }, [refresh, project.projectType, project.id]),
+
+        onRestore: useCallback(async () => {
+            await restoreProjectApi(project.projectType, project.id);
+            await refresh();
+        }, [refresh, project.projectType, project.id]),
 
         onShare: useCallback(() => {}, []),
 
         onDelete: useCallback(async () => {
             await deleteProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.id, project.projectType])
+        }, [refresh, project.projectType, project.id])
     };
-
+    
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
-            <div className="flex flex-row justify-between items-center">
-                <div className="flex flex-col">
-                    {project.path.length > 0 && (
-                        <div className="flex flex-row items-center gap-1 my-2">
-                            {project.path.map((parent, index) => (
-                                <Fragment key={index}>
-                                    <Link to={`/projects/${parent.directory}/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
-                                        {parent.title}
-                                    </Link>
-                                    <ChevronRight size={20} />
-                                </Fragment>
-                            ))}
-                            <p className="font-semibold text-violet-400">
-                                {project.title}
-                            </p>
-                        </div>
-                    )}
+            <div className="flex flex-col">
+                {project.path.length > 0 && (
+                    <div className="flex flex-row items-center gap-1 my-2">
+                        {project.path.map((parent, index) => (
+                            <Fragment key={index}>
+                                <Link to={`/projects/${parent.directory}/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
+                                    {parent.title}
+                                </Link>
+                                <ChevronRight size={20} />
+                            </Fragment>
+                        ))}
+                        <p className="font-semibold text-violet-400">
+                            {project.title}
+                        </p>
+                    </div>
+                )}
+                <div className="flex flex-row justify-between items-center">
                     <div className="flex flex-row items-center gap-2">
                         <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
                             {project.title}
@@ -72,13 +77,13 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
                             </span>
                         )}
                     </div>
-                    {isMainPage && (
-                        <p className="text-lg font-semibold">
-                            {project.label}
-                        </p>
-                    )}
+                    <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} showRestore={project.deleted} />
                 </div>
-                <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} />
+                {isMainPage && (
+                    <p className="text-lg font-semibold">
+                        {project.label}
+                    </p>
+                )}
             </div>
             <p>
                 {shortenText(project.description, 100)}

@@ -154,7 +154,7 @@ export async function getNodePath(client, nodeId, ecosystemId) {
     return result.rows;
 }
 
-export async function newGetProjects(userId, { projectType = null, nodeType = null, parentId = null, visibility = null, deleted = false, getPath = false } = {}) {
+export async function newGetProjects(userId, { projectType = null, nodeType = null, ecosystemId = null, parentId = null, visibility = null, deleted = false, getPath = false } = {}) {
     const params = [userId];
     const queries = [];
 
@@ -163,7 +163,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
     if (!noParent) parentId = Number(parentId);
     
     /* Build Ecosystem Query */
-    const includeEcosystems = projectType !== "linguisticNode" && !nodeType && noParent;
+    const includeEcosystems = projectType !== "linguisticNode" && !nodeType && noParent && !ecosystemId;
 
     if (includeEcosystems) {
         const ecosystemFiltes = ["e.owner_id = $1", `e.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
@@ -208,6 +208,11 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         if (nodeType) {
             params.push(nodeType);
             linguisticNodeFilters.push(`l.type = $${params.length}`);
+        }
+
+        if (ecosystemId) {
+            params.push(ecosystemId);
+            linguisticNodeFilters.push(`l.ecosystem_id = $${params.length}`);
         }
 
         if (parentId) {
@@ -256,60 +261,11 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         projects.map(async (project) => {
             if (!getPath || !project.ecosystemId) project.path = [];
             else project.path = await getNodePath(client, project.id, project.ecosystemId);
-            
+
             return project;
         });
 
         return projects;
-    });
-
-    return projects;
-}
-
-/*
-    This function returns a list of project objects given a type and an optional parent id.
-    This function provides projects for each project list page as well as each project view page.
-*/
-export async function getProjects(userId, typeId, parentId = null, deleted = false, visibility = 1) {
-    let params = [userId];
-    let filters = [`p.owner_id = $1`];
-    let order = ["p.pinned DESC"];
-
-    if (typeId < 4) {
-        params.push(typeId);
-        filters.push(`p.type = $${params.length}`);
-    } else order.push("p.type ASC");
-
-    if (parentId) {
-        params.push(parentId);
-        filters.push(`p.parent_id = $${params.length}`);
-    }
-
-    filters.push(`p.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`);
-
-    if (visibility < 5) {
-        params.push(visibility);
-        filters.push(`p.visibility = $${params.length}`);
-    }
-
-    order.push("p.last_updated_at DESC");
-
-    const projects = await withDBAppUser(userId, async (client) => {
-        const result = await client.query(
-            `SELECT p.id, p.title, p.description, p.pinned, p.last_updated_at AS "lastUpdatedAt", u.username AS "lastUpdatedByUsername", p.deleted_at IS NOT NULL AS deleted
-            FROM cw_projects p
-            LEFT JOIN cw_users u ON p.last_updated_by_id = u.id
-            WHERE ${filters.join(" AND ")}
-            ORDER BY ${order.join(", ")};`,
-            params
-        );
-
-        /*
-            Later I'll need to query all projects the user has access to.
-            Do this with a join to the permissions table.
-        */
-
-        return result.rows;
     });
 
     return projects;
@@ -321,12 +277,4 @@ export async function updateParentLastUpdated(client, userId, parentId) {
         `UPDATE cw_projects SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
         [userId, parentId]
     );
-}
-
-/* This function gets labels relevant to a project given a type id */
-export function getProjectTypeLabels(typeId) {
-    if (typeId == 1) return { singular: "Ecosystem", plural: "Ecosystems", child: { singular: "Language", plural: "Languages" } };
-    else if (typeId == 2) return { singular: "Language", plural: "Languages", child: { singular: "Dialect", plural: "Dialects" } };
-    else if (typeId == 3) return { singular: "Dialect", plural: "Dialects", child: { singular: null, plural: null } };
-    else return { singular: null, plural: null, child: null };
 }

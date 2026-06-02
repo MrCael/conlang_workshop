@@ -13,7 +13,7 @@ import { useOnClickOutside, useOnKeyPressed } from "../../../functions/hooks";
 /* Internal Components */
 import { EditButtonSaveIndicator } from "../editButtonSaveIndicator";
 
-export function Title({ title, setTitle, className }) {
+export function Title({ title, setTitle, deleted = false, className = "" }) {
     const [editing, setEditing] = useState(false);
 
     const ref = useRef();
@@ -71,7 +71,12 @@ export function Title({ title, setTitle, className }) {
     return (
         <div className="flex flex-row items-center">
             {displayElement}
-            <EditButtonSaveIndicator ref={indicatorRef} variant="default" editing={editing} onEdit={() => setEditing(true)} size={20} title="Title" />
+            {deleted && (
+                <span className="border border-violet-400 rounded-full px-2 py-0.5 text-violet-400">
+                    deleted
+                </span>
+            )}
+            {!deleted && <EditButtonSaveIndicator ref={indicatorRef} variant="default" editing={editing} onEdit={() => setEditing(true)} size={20} title="Title" />}
         </div>
     );
 }

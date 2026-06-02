@@ -244,7 +244,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
     try {
         const ecosystem = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id, title, description FROM cw_ecosystems WHERE owner_id = $1 AND id = $2;`,
+                `SELECT id, title, description, deleted_at AS deleted FROM cw_ecosystems WHERE owner_id = $1 AND id = $2;`,
                 [userId, ecosystemId]
             );
 
@@ -254,7 +254,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
 
             if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
 
-            const children = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: 0 });
+            const children = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", ecosystemId, parentId: 0, deleted: ecosystem.deleted });
 
             return { ...ecosystem, children };
         });
@@ -635,6 +635,90 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
         }, {});
 
         return res.status(200).json({ groups });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoing restores a deleted ecosystem given its id */
+apiRouter.patch("/ecosystems/:ecosystemId/restore", utils.authenticateUser, async (req, res) => {
+    const { ecosystemId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_ecosystems
+                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
+                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NOT NULL
+                RETURNING id;`,
+                [userId, ecosystemId]
+            );
+
+            /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
+
+            return result.rows;
+        });
+
+        if (!project) return res.status(404).json({ error: "Ecosystem not found" });
+
+        return res.status(200).json({ project });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoing restores a deleted linguistic node given its id */
+apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, async (req, res) => {
+    const { nodeId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const project = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_linguistic_nodes
+                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
+                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NOT NULL
+                RETURNING id, ecosystem_id AS "ecosystemId";`,
+                [userId, nodeId]
+            );
+
+            const node = result.rows[0];
+
+            if (!node) throw new Error("ASSET_NOT_FOUND");
+
+            /* Resore all parent nodes as well */
+            await client.query(
+                `WITH RECURSIVE tree AS (
+                    SELECT id FROM cw_linguistic_nodes WHERE parent_node_id = $1 AND deleted_at IS NOT NULL
+                    UNION ALL
+                    SELECT n.id FROM cw_linguistic_nodes AS n JOIN tree AS t ON t.id = n.parent_node_id WHERE n.deleted_at IS NOT NULL
+                ) UPDATE cw_linguistic_nodes
+                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $2
+                WHERE id IN (SELECT id FROM tree) AND owner_id = $2 AND deleted_at IS NOT NULL;`,
+                [nodeId, userId]
+            );
+
+            /* Restore ecosystem if it was deleted */
+            await client.query(
+                `UPDATE cw_ecosystems
+                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
+                WHERE id = $2 AND owner_id = $1;`,
+                [userId, node.ecosystemId]
+            );
+
+            /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
+
+            return node;
+        });
+
+        if (!project) return res.status(404).json({ error: "Linguistic node not found" });
+
+        return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
 

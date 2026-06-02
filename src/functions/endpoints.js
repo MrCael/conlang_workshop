@@ -87,8 +87,6 @@ export async function getProjectsApi(filters) {
     const { type, ecosystemId = null, parentId = null, visibility, deleted, getPath = false } = filters;
     const params = {};
 
-    console.log(getPath);
-
     if (type === "ecosystem") params["projectType"] = "ecosystem";
     else if (["language", "dialect"].includes(type)) {
         params["projectType"] = "linguisticNode";
@@ -129,4 +127,10 @@ export function duplicateProjectApi(projectType, projectId) {
 
 export async function getLinguisticNodesForDropdownApi() {
     return callEndpoint(api.get, "/linguistic-nodes/meta/dropdown");
+}
+
+export async function restoreProjectApi(projectType, projectId) {
+    if (projectType === "ecosystem") return callEndpoint(api.patch, `/ecosystems/${projectId}/restore`);
+    else if (projectType === "linguisticNode") return callEndpoint(api.patch, `/linguistic-nodes/${projectId}/restore`);
+    else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
