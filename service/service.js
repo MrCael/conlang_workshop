@@ -671,23 +671,42 @@ apiRouter.patch("/ecosystems/:ecosystemId/restore", utils.authenticateUser, asyn
     try {
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `UPDATE cw_ecosystems
-                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL, delete_operation_id = NULL
-                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
-                RETURNING id;`,
+                `WITH old AS (
+                    SELECT id, delete_operation_id FROM cw_ecosystems WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
+                ) UPDATE cw_ecosystems AS e
+                SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
+                FROM old
+                WHERE e.id = old.id
+                RETURNING e.id, old.delete_operation_id AS "deleteOperationId";`,
                 [userId, ecosystemId]
             );
 
             /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
 
-            return result.rows;
-        });
+            const ecosystem = result.rows[0];
 
-        if (!project) return res.status(404).json({ error: "Ecosystem not found" });
+            if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
+
+            await client.query(
+                `UPDATE cw_linguistic_nodes
+                SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
+                WHERE owner_id = $1 AND ecosystem_id = $2 AND delete_operation_id = $3;`,
+                [userId, ecosystemId, ecosystem.deleteOperationId]
+            );
+
+            await client.query(
+                `DELETE FROM cw_delete_operations WHERE id = $1;`,
+                [ecosystem.deleteOperationId]
+            );
+
+            return ecosystem;
+        });
 
         return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Ecosystem not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
