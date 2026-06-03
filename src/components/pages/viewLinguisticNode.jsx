@@ -57,6 +57,7 @@ export function ViewLinguisticNode() {
         else console.log("Error fetching node:", data.error);
     }, [nodeId]);
 
+    /* Deleted is hard coded to false becuase this function should never be run on a deleted node */
     const getDescendants = useCallback(async () => {
         const result = await getProjectsApi({ type: "language", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;
@@ -67,6 +68,7 @@ export function ViewLinguisticNode() {
         else console.log("Error fetching descendants:", data.error);
     }, [nodeId, node?.ecosystemId]);
 
+    /* Deleted is hard coded to false becuase this function should never be run on a deleted node */
     const getDialects = useCallback(async () => {
         const result = await getProjectsApi({ type: "dialect", ecosystemId: node?.ecosystemId, parentId: nodeId, deleted: false, visibility: "all" });
         const data = result.data;

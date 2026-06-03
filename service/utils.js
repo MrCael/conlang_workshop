@@ -154,7 +154,7 @@ export async function getNodePath(client, nodeId, ecosystemId) {
     return result.rows;
 }
 
-export async function newGetProjects(userId, { projectType = null, nodeType = null, ecosystemId = null, parentId = null, visibility = null, deleted = false, getPath = false } = {}) {
+export async function getProjects(userId, { projectType = null, nodeType = null, ecosystemId = null, parentId = null, visibility = null, deleted = false, getPath = false } = {}) {
     const params = [userId];
     const queries = [];
 
@@ -251,7 +251,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
         ) AS projects
         ORDER BY array_position(ARRAY['language', 'dialect'], "nodeType") NULLS FIRST, pinned DESC, "lastUpdatedAt" DESC;
     `;
-
+    
     const projects = await withDBAppUser(userId, async (client) => {
         const result = await client.query(finalQuery, params);
 
@@ -259,8 +259,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
 
         /* Add a path attribute to each object. Add an empty path for ecosystems */
         projects.map(async (project) => {
-            if (!getPath || !project.ecosystemId) project.path = [];
-            else project.path = await getNodePath(client, project.id, project.ecosystemId);
+            project.path = !getPath || !project.ecosystemId ? [] : await getNodePath(client, project.id, project.ecosystemId);
 
             return project;
         });

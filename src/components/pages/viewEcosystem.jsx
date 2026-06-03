@@ -56,6 +56,7 @@ export function ViewEcosystem() {
         else console.log("Error fetching ecosystem:", data.error);
     }, [ecosystemId]);
 
+    /* Deleted is hard coded to false becuase this function should never be run on a deleted ecosystem */
     const getSubProjects = useCallback(async () => {
         const result = await getProjectsApi({ type: "language", ecosystemId, parentId: 0, deleted: false, visibility: "all" });
         const data = result.data;

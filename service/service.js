@@ -254,7 +254,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
 
             if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
 
-            const children = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", ecosystemId, parentId: 0, deleted: ecosystem.deleted });
+            const children = await utils.getProjects(userId, { projectType: "linguisticNode", nodeType: "language", ecosystemId, parentId: 0, deleted: ecosystem.deleted });
 
             return { ...ecosystem, children };
         });
@@ -277,7 +277,7 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
     try {
         const node = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id, type, title, description, ecosystem_id AS "ecosystemId", 'linguistic-nodes' AS directory,
+                `SELECT id, type, title, description, ecosystem_id AS "ecosystemId", 'linguistic-nodes' AS directory, delete_operation_id IS NOT NULL AS deleted,
                     CASE
                         WHEN type = 'language' THEN 'Language'
                         WHEN type = 'dialect' THEN 'Dialect'
@@ -292,14 +292,14 @@ apiRouter.get("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req, r
 
             if (!node) throw new Error("ASSET_NOT_FOUND");
 
-            let dialects;
+            let dialects = [];
 
-            const descendants = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: nodeId });
-            if (node.type !== "dialect") dialects = await utils.newGetProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId });
+            const descendants = await utils.getProjects(userId, { projectType: "linguisticNode", nodeType: "language", parentId: nodeId, deleted: node.deleted });
+            if (node.type !== "dialect") dialects = await utils.getProjects(userId, { projectType: "linguisticNode", nodeType: "dialect", parentId: nodeId, deleted: node.deleted });
 
             const path = await utils.getNodePath(client, nodeId, node.ecosystemId);
 
-            return { ...node, descendants, dialects: dialects ?? [], path };
+            return { ...node, descendants, dialects, path };
         });
 
         return res.status(200).json({ node });
@@ -382,7 +382,7 @@ apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { projectType, nodeType, ecosystemId, parentId, visibility, deleted: deleted === "true", getPath: getPath === "true" });
+        const projects = await utils.getProjects(userId, { projectType, nodeType, ecosystemId, parentId, visibility, deleted: deleted === "true", getPath: getPath === "true" });
 
         return res.status(200).json({ projects });
     } catch (err) {
