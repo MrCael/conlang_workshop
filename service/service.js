@@ -213,7 +213,7 @@ apiRouter.post("/ecosystems", utils.authenticateUser, async (req, res) => {
 
 /* This endpoint creates a new linguistic node given an ecosystem id and an optional parent node id */
 apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => {
-    const { ecosystemId, parentId, type, title, description, visibility } = req.body;
+    const { ecosystemId, parentNodeId, type, title, description, visibility } = req.body;
     const userId = req.user.id;
 
     try {
@@ -222,8 +222,10 @@ apiRouter.post("/linguistic-nodes", utils.authenticateUser, async (req, res) => 
                 `INSERT INTO cw_linguistic_nodes (owner_id, ecosystem_id, parent_node_id, type, title, description, visibility, created_by_id, last_updated_by_id)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
                 RETURNING id, type;`,
-                [userId, ecosystemId, parentId, type, title, description, visibility, userId]
+                [userId, ecosystemId, parentNodeId, type, title, description, visibility, userId]
             );
+
+            await utils.updateParentLastUpdated(client, userId, parentNodeId, ecosystemId);
 
             return result.rows[0];
         });
@@ -399,14 +401,9 @@ apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req,
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
-            const operationResult = await client.query(
-                `INSERT INTO cw_delete_operations (performed_by_id, root_project_type, root_project_id)
-                VALUES ($1, 'ecosystem', $2) RETURNING id;`,
-                [userId, ecosystemId]
-            );
+            const operationId = await utils.createDeleteOperation(client, userId, "ecosystem", ecosystemId);
 
-            const operationId = operationResult.rows[0].id;
-
+            /* Delete ecosystem */
             const result = await client.query(
                 `UPDATE cw_ecosystems
                 SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = $3
@@ -415,23 +412,28 @@ apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req,
                 [userId, ecosystemId, operationId]
             );
 
+            const ecosystem = result.rows[0];
+
+            if (!ecosystem) throw new Error("ASSET_NOT_FOUND");
+
+            /* Delete all children */
             await client.query(
                 `UPDATE cw_linguistic_nodes
                 SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = $3
-                WHERE ecosystem_id = $2 AND delete_operation_id IS NULL;`,
+                WHERE owner_id = $1 AND ecosystem_id = $2 AND delete_operation_id IS NULL;`,
                 [userId, ecosystemId, operationId]
             );
 
             /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
 
-            return result.rows[0];
+            return ecosystem;
         });
-
-        if (!project) return res.status(404).json({ error: "Ecosystem not found" });
 
         return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Ecosystem not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
@@ -444,6 +446,9 @@ apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
+            const operationId = await utils.createDeleteOperation(client, userId, "linguisticNode", nodeId);
+
+            /* Delete node and all descendants */
             const result = await client.query(
                 `WITH RECURSIVE tree AS (
                     SELECT id FROM cw_linguistic_nodes WHERE id = $1 AND owner_id = $2
@@ -453,23 +458,29 @@ apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req
                     SELECT n.id FROM cw_linguistic_nodes n JOIN tree t ON t.id = n.parent_node_id WHERE n.delete_operation_id IS NULL
                 ), updated AS (
                     UPDATE cw_linguistic_nodes
-                    SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NOW(), deleted_by_id = $2
+                    SET last_updated_at = NOW(), last_updated_by_id = $2, delete_operation_id = $3
                     WHERE id IN (SELECT id FROM tree) AND owner_id = $2
-                    RETURNING id
-                ) SELECT id FROM updated WHERE id = $1;`,
-                [nodeId, userId]
+                    RETURNING id, parent_node_id AS "parentNodeId", ecosystem_id AS "ecosystemId"
+                ) SELECT * FROM updated WHERE id = $1;`,
+                [nodeId, userId, operationId]
             );
 
             /* Will need to update this to select the root project being deleted if the user has permission, not only if they own it */
 
-            return result.rows[0];
-        });
+            const node = result.rows[0];
 
-        if (!project) return res.status(404).json({ error: "Linguistic Node not found" });
+            if (!node) throw new Error("ASSET_NOT_FOUND");
+
+            await utils.updateParentLastUpdated(client, userId, node.parentNodeId, node.ecosystemId);
+
+            return node;
+        });
 
         return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Linguistic node not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
@@ -555,15 +566,15 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
         const project = await withDBAppUser(userId, async (client) => {
             const tree = await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id, parent_node_id AS "parentNodeId", 0 AS depth FROM cw_linguistic_nodes WHERE id = $1
+                    SELECT id, parent_node_id AS "parentNodeId", ecosystem_id AS "ecosystemId", 0 AS depth FROM cw_linguistic_nodes WHERE id = $1
 
                     UNION ALL
 
-                    SELECT n.id, n.parent_node_id AS "parentNodeId", t.depth + 1
+                    SELECT n.id, n.parent_node_id AS "parentNodeId", n.ecosystem_id AS "ecosystemId", t.depth + 1
                     FROM cw_linguistic_nodes AS n
                     JOIN tree AS t ON t.id = n.parent_node_id
                     WHERE n.delete_operation_id IS NULL
-                ) SELECT id, "parentNodeId" FROM tree ORDER BY depth;`,
+                ) SELECT id, "parentNodeId", "ecosystemId" FROM tree ORDER BY depth;`,
                 [nodeId]
             );
 
@@ -571,13 +582,17 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
 
             if (nodes.length === 0) throw new Error("ASSET_NOT_FOUND");
 
+            const node = nodes.find((node) => node.id == nodeId);
+
+            await utils.updateParentLastUpdated(client, userId, node.parentNodeId, node.ecosystemId);
+
             const idMap = new Map();
             let finalResult;
 
             /* Loop through nodes in ecosystem */
             for (const node of nodes) {
                 const isRoot = node.id == nodeId;
-                const newParentId = node.parentNodeId == null ? null : idMap.get(node.parentNodeId);
+                const newParentId = idMap.has(node.parentNodeId) ? idMap.get(node.parentNodeId) : node.parentNodeId;
                 const copyText = isRoot ? " (Copy)" : "";
 
                 /* Insert new row by selecting info from duplicated row */

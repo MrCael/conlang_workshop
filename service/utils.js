@@ -251,7 +251,7 @@ export async function getProjects(userId, { projectType = null, nodeType = null,
         ) AS projects
         ORDER BY array_position(ARRAY['language', 'dialect'], "nodeType") NULLS FIRST, pinned DESC, "lastUpdatedAt" DESC;
     `;
-    
+
     const projects = await withDBAppUser(userId, async (client) => {
         const result = await client.query(finalQuery, params);
 
@@ -270,11 +270,24 @@ export async function getProjects(userId, { projectType = null, nodeType = null,
     return projects;
 }
 
-/* This function updates a parent project's last updated fields given a parent id */
-export async function updateParentLastUpdated(client, userId, projectType, parentId) {
-    /* TODO: update this function and its usage */
+/* This function updates a parent project's last updated fields given a database client, userId, nodeId, and ecosystemId */
+export async function updateParentLastUpdated(client, userId, nodeId, ecosystemId) {
+    const table = nodeId ? "cw_linguistic_nodes" : "cw_ecosystems";
+    const parentId = nodeId ? nodeId : ecosystemId;
+
     await client.query(
-        `UPDATE cw_${projectType} SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
+        `UPDATE ${table} SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
         [userId, parentId]
     );
+}
+
+/* This function creates a delete operation to be used by delete project endpoints */
+export async function createDeleteOperation(client, userId, rootType, rootId) {
+    const result = await client.query(
+        `INSERT INTO cw_delete_operations (performed_by_id, root_project_type, root_project_id)
+        VALUES ($1, $2, $3) RETURNING id;`,
+        [userId, rootType, rootId]
+    );
+
+    return result.rows[0].id;
 }
