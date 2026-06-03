@@ -128,7 +128,7 @@ export function ViewEcosystem() {
                             <h2 className="font-semibold text-2xl ml-6">
                                 Root Languages
                             </h2>
-                            {ecosystem.children.length !== 0 && (
+                            {ecosystem.children.length !== 0 && !ecosystem.deleted && (
                                 <button onClick={() => setIsModalOpen(true)} className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
                                     <Plus /> <p>Create</p>
                                 </button>
@@ -141,9 +141,11 @@ export function ViewEcosystem() {
                             <h2 className="font-semibold text-2xl ml-6">
                                 Goals
                             </h2>
-                            <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
-                                <Plus /> <p>Create</p>
-                            </button>
+                            {!ecosystem.deleted && (
+                                <button className="flex flex-row items-center gap-1 bg-violet-400 rounded-full hover:bg-violet-500 focus:bg-violet-500 text-slate-50 pl-3 pr-4.5 py-2 outline-none transition-colors duration-200">
+                                    <Plus /> <p>Create</p>
+                                </button>
+                            )}
                         </div>
                         <div className="flex-1 flex flex-col">
                             <div className="flex flex-col bg-slate-200 rounded-4xl px-6 py-4 gap-4 text-lg">

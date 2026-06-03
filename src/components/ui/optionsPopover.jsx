@@ -37,7 +37,7 @@ function Options({ actions, setOptionsShown, showRestore }) {
     );
 }
 
-export function OptionsPopover({ iconSize, position, borderColor, actions, showRestore = false }) {
+export function OptionsPopover({ iconSize, position, borderColor, actions, showRestore = false, className = "" }) {
     const [optionsShown, setOptionsShown] = useState(false);
 
     const popoverData = {
@@ -49,5 +49,5 @@ export function OptionsPopover({ iconSize, position, borderColor, actions, showR
         content: <Options actions={actions} setOptionsShown={setOptionsShown} showRestore={showRestore} />
     };
 
-    return <Popover data={popoverData} position={position} borderColor={borderColor} />;
+    return <Popover data={popoverData} position={position} borderColor={borderColor} className={className}/>;
 }

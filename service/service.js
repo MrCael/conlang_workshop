@@ -244,7 +244,7 @@ apiRouter.get("/ecosystems/:ecosystemId", utils.authenticateUser, async (req, re
     try {
         const ecosystem = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
-                `SELECT id, title, description, deleted_at AS deleted FROM cw_ecosystems WHERE owner_id = $1 AND id = $2;`,
+                `SELECT id, title, description, delete_operation_id IS NOT NULL AS deleted FROM cw_ecosystems WHERE owner_id = $1 AND id = $2;`,
                 [userId, ecosystemId]
             );
 
@@ -378,11 +378,11 @@ apiRouter.patch("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req,
 
 /* This endpoint gets all projects of a given type */
 apiRouter.get("/projects", utils.authenticateUser, async (req, res) => {
-    const { projectType = null, nodeType = null, parentId = null, visibility = null, deleted, getPath } = req.query;
+    const { projectType = null, nodeType = null, ecosystemId = null, parentId = null, visibility = null, deleted, getPath } = req.query;
     const userId = req.user.id;
 
     try {
-        const projects = await utils.newGetProjects(userId, { projectType, nodeType, parentId, visibility, deleted: deleted === "true", getPath: getPath === "true" });
+        const projects = await utils.newGetProjects(userId, { projectType, nodeType, ecosystemId, parentId, visibility, deleted: deleted === "true", getPath: getPath === "true" });
 
         return res.status(200).json({ projects });
     } catch (err) {
@@ -397,23 +397,29 @@ apiRouter.delete("/ecosystems/:ecosystemId", utils.authenticateUser, async (req,
     const { ecosystemId } = req.params;
     const userId = req.user.id;
 
-    const params = [userId, ecosystemId];
-
     try {
         const project = await withDBAppUser(userId, async (client) => {
-            await client.query(
-                `UPDATE cw_linguistic_nodes
-                SET deleted_at = NOW(), deleted_by_id = $1, last_updated_at = NOW(), last_updated_by_id = $1
-                WHERE ecosystem_id = $2 AND deleted_at IS NULL;`,
-                params
+            const operationResult = await client.query(
+                `INSERT INTO cw_delete_operations (performed_by_id, root_project_type, root_project_id)
+                VALUES ($1, 'ecosystem', $2) RETURNING id;`,
+                [userId, ecosystemId]
             );
+
+            const operationId = operationResult.rows[0].id;
 
             const result = await client.query(
                 `UPDATE cw_ecosystems
-                SET deleted_at = NOW(), deleted_by_id = $1, last_updated_at = NOW(), last_updated_by_id = $1
-                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NULL
+                SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = $3
+                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NULL
                 RETURNING id;`,
-                params
+                [userId, ecosystemId, operationId]
+            );
+
+            await client.query(
+                `UPDATE cw_linguistic_nodes
+                SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = $3
+                WHERE ecosystem_id = $2 AND delete_operation_id IS NULL;`,
+                [userId, ecosystemId, operationId]
             );
 
             /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
@@ -444,7 +450,7 @@ apiRouter.delete("/linguistic-nodes/:nodeId", utils.authenticateUser, async (req
 
                     UNION ALL
 
-                    SELECT n.id FROM cw_linguistic_nodes n JOIN tree t ON t.id = n.parent_node_id WHERE n.deleted_at IS NULL
+                    SELECT n.id FROM cw_linguistic_nodes n JOIN tree t ON t.id = n.parent_node_id WHERE n.delete_operation_id IS NULL
                 ), updated AS (
                     UPDATE cw_linguistic_nodes
                     SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NOW(), deleted_by_id = $2
@@ -492,14 +498,14 @@ apiRouter.post("/ecosystems/:ecosystemId/duplicate", utils.authenticateUser, asy
                 `WITH RECURSIVE tree AS (
                     SELECT id, parent_node_id AS "parentNodeId", 0 AS depth
                     FROM cw_linguistic_nodes
-                    WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND deleted_at IS NULL
+                    WHERE ecosystem_id = $1 AND parent_node_id IS NULL AND delete_operation_id IS NULL
 
                     UNION ALL
 
                     SELECT n.id, n.parent_node_id AS "parentNodeId", t.depth + 1
                     FROM cw_linguistic_nodes AS n
                     JOIN tree AS t ON t.id = n.parent_node_id
-                    WHERE n.deleted_at IS NULL
+                    WHERE n.delete_operation_id IS NULL
                 ) SELECT id, "parentNodeId" FROM tree ORDER BY depth;`,
                 [ecosystemId]
             );
@@ -556,7 +562,7 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
                     SELECT n.id, n.parent_node_id AS "parentNodeId", t.depth + 1
                     FROM cw_linguistic_nodes AS n
                     JOIN tree AS t ON t.id = n.parent_node_id
-                    WHERE n.deleted_at IS NULL
+                    WHERE n.delete_operation_id IS NULL
                 ) SELECT id, "parentNodeId" FROM tree ORDER BY depth;`,
                 [nodeId]
             );
@@ -612,8 +618,8 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
             const result = await client.query(
                 `SELECT e.id AS "ecosystemId", e.title AS "ecosystemTitle", n.id AS "nodeId", n.title AS "nodeTitle"
                 FROM cw_ecosystems e
-                LEFT JOIN cw_linguistic_nodes n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.deleted_at IS NULL
-                WHERE e.owner_id = $1 AND e.deleted_at IS NULL
+                LEFT JOIN cw_linguistic_nodes n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.delete_operation_id IS NULL
+                WHERE e.owner_id = $1 AND e.delete_operation_id IS NULL
                 ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC NULLS LAST, n.last_updated_at DESC NULLS LAST;`,
                 [userId]
             );
@@ -651,8 +657,8 @@ apiRouter.patch("/ecosystems/:ecosystemId/restore", utils.authenticateUser, asyn
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `UPDATE cw_ecosystems
-                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
-                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NOT NULL
+                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL, delete_operation_id = NULL
+                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
                 RETURNING id;`,
                 [userId, ecosystemId]
             );
@@ -681,8 +687,8 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
         const project = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `UPDATE cw_linguistic_nodes
-                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
-                WHERE owner_id = $1 AND id = $2 AND deleted_at IS NOT NULL
+                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL, delete_operation_id = NULL
+                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
                 RETURNING id, ecosystem_id AS "ecosystemId";`,
                 [userId, nodeId]
             );
@@ -694,19 +700,19 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
             /* Resore all parent nodes as well */
             await client.query(
                 `WITH RECURSIVE tree AS (
-                    SELECT id FROM cw_linguistic_nodes WHERE parent_node_id = $1 AND deleted_at IS NOT NULL
+                    SELECT id FROM cw_linguistic_nodes WHERE parent_node_id = $1 AND delete_operation_id IS NOT NULL
                     UNION ALL
-                    SELECT n.id FROM cw_linguistic_nodes AS n JOIN tree AS t ON t.id = n.parent_node_id WHERE n.deleted_at IS NOT NULL
+                    SELECT n.id FROM cw_linguistic_nodes AS n JOIN tree AS t ON t.id = n.parent_node_id WHERE n.delete_operation_id IS NOT NULL
                 ) UPDATE cw_linguistic_nodes
-                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $2
-                WHERE id IN (SELECT id FROM tree) AND owner_id = $2 AND deleted_at IS NOT NULL;`,
+                SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NULL, deleted_by_id = NULL
+                WHERE id IN (SELECT id FROM tree) AND owner_id = $2 AND delete_operation_id IS NOT NULL;`,
                 [nodeId, userId]
             );
 
             /* Restore ecosystem if it was deleted */
             await client.query(
                 `UPDATE cw_ecosystems
-                SET deleted_at = NULL, deleted_by_id = NULL, last_updated_at = NOW(), last_updated_by_id = $1
+                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL
                 WHERE id = $2 AND owner_id = $1;`,
                 [userId, node.ecosystemId]
             );

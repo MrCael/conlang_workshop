@@ -166,12 +166,12 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
     const includeEcosystems = projectType !== "linguisticNode" && !nodeType && noParent && !ecosystemId;
 
     if (includeEcosystems) {
-        const ecosystemFiltes = ["e.owner_id = $1", `e.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
+        const ecosystemFilters = ["e.owner_id = $1", `e.delete_operation_id IS ${deleted ? "NOT NULL" : "NULL"}`];
 
         /* Possibly move this to a separate funtion */
         if (visibility) {
             params.push(visibility);
-            ecosystemFiltes.push(`e.visibility = $${params.length}`);
+            ecosystemFilters.push(`e.visibility = $${params.length}`);
         }
 
         queries.push(
@@ -187,10 +187,10 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
                 e.pinned,
                 e.last_updated_at AS "lastUpdatedAt",
                 u.username AS "lastUpdatedByUsername",
-                e.deleted_at IS NOT NULL AS deleted
+                e.delete_operation_id IS NOT NULL AS deleted
             FROM cw_ecosystems e
             LEFT JOIN cw_users u ON u.id = e.last_updated_by_id
-            WHERE ${ecosystemFiltes.join(" AND ")}`
+            WHERE ${ecosystemFilters.join(" AND ")}`
         );
     }
 
@@ -198,7 +198,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
     const includeLinguisticNodes = projectType !== "ecosystem";
 
     if (includeLinguisticNodes) {
-        const linguisticNodeFilters = ["l.owner_id = $1", `l.deleted_at IS ${deleted ? "NOT NULL" : "NULL"}`];
+        const linguisticNodeFilters = ["l.owner_id = $1", `l.delete_operation_id IS ${deleted ? "NOT NULL" : "NULL"}`];
 
         if (visibility) {
             params.push(visibility);
@@ -238,7 +238,7 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
                 l.pinned,
                 l.last_updated_at AS "lastUpdatedAt",
                 u.username AS "lastUpdatedByUsername",
-                l.deleted_at IS NOT NULL AS deleted
+                l.delete_operation_id IS NOT NULL AS deleted
             FROM cw_linguistic_nodes l
             LEFT JOIN cw_users u ON u.id = l.last_updated_by_id
             WHERE ${linguisticNodeFilters.join(" AND ")}`
@@ -272,9 +272,10 @@ export async function newGetProjects(userId, { projectType = null, nodeType = nu
 }
 
 /* This function updates a parent project's last updated fields given a parent id */
-export async function updateParentLastUpdated(client, userId, parentId) {
+export async function updateParentLastUpdated(client, userId, projectType, parentId) {
+    /* TODO: update this function and its usage */
     await client.query(
-        `UPDATE cw_projects SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
+        `UPDATE cw_${projectType} SET last_updated_at = NOW(), last_updated_by_id = $1 WHERE id = $2`,
         [userId, parentId]
     );
 }

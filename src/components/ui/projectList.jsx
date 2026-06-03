@@ -51,33 +51,35 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
             <div className="flex flex-col">
-                {project.path.length > 0 && (
-                    <div className="flex flex-row items-center gap-1 my-2">
-                        {project.path.map((parent, index) => (
-                            <Fragment key={index}>
-                                <Link to={`/projects/${parent.directory}/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
-                                    {parent.title}
-                                </Link>
-                                <ChevronRight size={20} />
-                            </Fragment>
-                        ))}
-                        <p className="font-semibold text-violet-400">
-                            {project.title}
-                        </p>
-                    </div>
-                )}
                 <div className="flex flex-row justify-between items-center">
-                    <div className="flex flex-row items-center gap-2">
-                        <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
-                            {project.title}
-                        </UILink>
-                        {project.deleted && (
-                            <span className="border border-violet-400 rounded-full px-2 py-0.5 text-sm text-violet-400">
-                                deleted
-                            </span>
+                    <div className="flex flex-col items-start gap-2">
+                        {project.path.length > 0 && (
+                            <div className="flex flex-row items-center gap-1">
+                                {project.path.map((parent, index) => (
+                                    <Fragment key={index}>
+                                        <Link to={`/projects/${parent.directory}/${parent.id}`} className="hover:text-violet-400 focus:text-violet-400 hover:underline focus:underline cursor-pointer transition-colors duration-200">
+                                            {parent.title}
+                                        </Link>
+                                        <ChevronRight size={20} />
+                                    </Fragment>
+                                ))}
+                                <p className="font-semibold text-violet-400">
+                                    {project.title}
+                                </p>
+                            </div>
                         )}
+                        <div className="flex flex-row items-center gap-2">
+                            <UILink variant="header" color="slate" size="lg" className="font-semibold text-2xl mb-1" to={`/projects/${project.directory}/${project.id}`}>
+                                {project.title}
+                            </UILink>
+                            {project.deleted && (
+                                <span className="border border-violet-400 rounded-full px-2 py-0.5 text-sm text-violet-400">
+                                    deleted
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} showRestore={project.deleted} />
+                    <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} showRestore={project.deleted} className="self-start" />
                 </div>
                 {isMainPage && (
                     <p className="text-lg font-semibold">

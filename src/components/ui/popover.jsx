@@ -49,7 +49,7 @@ const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref)
     );
 });
 
-export function Popover({ data, position, borderColor, ...props }) {
+export function Popover({ data, position, borderColor, className = "", ...props }) {
     const triggerRef = useRef();
     const popoverRef = useRef();
 
@@ -58,7 +58,7 @@ export function Popover({ data, position, borderColor, ...props }) {
     }, [triggerRef, popoverRef]);
 
     return (
-        <div {...props}>
+        <div {...props} className={cn("relative", className)}>
             <IconButton ref={triggerRef} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
             <AnimatePresence>
                 {data.popoverShown && <PopoverBody ref={popoverRef} anchorRef={triggerRef} data={data} position={position} borderColor={borderColor} />}
