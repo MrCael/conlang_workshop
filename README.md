@@ -47,6 +47,7 @@ These are some potential UI/UX fixes/features to add:
 - Possibly create a loading check for the parent project select
 - Add error indicator when editing the database fails
 - Make a cron job to delete unused delete operations
+- Figure out what database columns need keys for searching
 
 ## Implimentation
 

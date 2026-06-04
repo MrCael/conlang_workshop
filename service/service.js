@@ -719,48 +719,80 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
 
     try {
         const project = await withDBAppUser(userId, async (client) => {
+            /* Restore node and all descendants */
             const result = await client.query(
-                `UPDATE cw_linguistic_nodes
-                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL, delete_operation_id = NULL
-                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
-                RETURNING id, ecosystem_id AS "ecosystemId";`,
+                `WITH RECURSIVE tree AS (
+                    SELECT id, delete_operation_id FROM cw_linguistic_nodes WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
+                    UNION ALL
+                    SELECT n.id, n.delete_operation_id
+                    FROM cw_linguistic_nodes AS n
+                    JOIN tree AS t ON t.id = n.parent_node_id AND t.delete_operation_id = n.delete_operation_id
+                    WHERE n.owner_id = $1
+                ), updated AS (
+                    UPDATE cw_linguistic_nodes AS n
+                    SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
+                    FROM tree AS t
+                    WHERE n.id = t.id
+                    RETURNING n.id, n.ecosystem_id AS "ecosystemId", n.parent_node_id AS "parentNodeId", t.delete_operation_id AS "deleteOperationId"
+                ) SELECT * FROM updated WHERE id = $2;`,
                 [userId, nodeId]
             );
+
+            /*
+                Will need to update this to select the root project being restored if the user has permission, not only if they own it
+                However, this should not restore child projects they don't have access to probably
+            */
 
             const node = result.rows[0];
 
             if (!node) throw new Error("ASSET_NOT_FOUND");
 
-            /* Resore all parent nodes as well */
-            await client.query(
-                `WITH RECURSIVE tree AS (
-                    SELECT id FROM cw_linguistic_nodes WHERE parent_node_id = $1 AND delete_operation_id IS NOT NULL
-                    UNION ALL
-                    SELECT n.id FROM cw_linguistic_nodes AS n JOIN tree AS t ON t.id = n.parent_node_id WHERE n.delete_operation_id IS NOT NULL
-                ) UPDATE cw_linguistic_nodes
-                SET last_updated_at = NOW(), last_updated_by_id = $2, deleted_at = NULL, deleted_by_id = NULL
-                WHERE id IN (SELECT id FROM tree) AND owner_id = $2 AND delete_operation_id IS NOT NULL;`,
-                [nodeId, userId]
-            );
+            /* Define the root project as the restored node. If it is not, the following if statement will reassign the root project */
+            let rootProject = node;
 
-            /* Restore ecosystem if it was deleted */
-            await client.query(
+            /* Restore all necessary parents */
+            if (node.parentNodeId) {
+                const ancestorResult = await client.query(
+                    `WITH RECURSIVE ancestors AS (
+                        SELECT id, parent_node_id, 0 AS level FROM cw_linguistic_nodes WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
+
+                        UNION ALL
+
+                        SELECT n.id, n.parent_node_id, a.level + 1
+                        FROM cw_linguistic_nodes AS n
+                        JOIN ancestors AS a ON a.parent_node_id = n.id
+                        WHERE n.owner_id = $1 AND n.delete_operation_id IS NOT NULL
+                    ), updated AS (
+                        UPDATE cw_linguistic_nodes AS n
+                        SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
+                        FROM ancestors AS a
+                        WHERE n.id = a.id
+                        RETURNING n.id, n.ecosystem_id AS "ecosystemId", n.parent_node_id AS "parentNodeId", a.level AS "ancestorLevel"
+                    ) SELECT * FROM updated ORDER BY "ancestorLevel" DESC LIMIT 1;`,
+                    [userId, node.parentNodeId]
+                );
+
+                rootProject = ancestorResult.rows[0];
+            }
+
+            /* Restore ecosystem if needed */
+            if (!rootProject.parentNodeId) await client.query(
                 `UPDATE cw_ecosystems
-                SET last_updated_at = NOW(), last_updated_by_id = $1, deleted_at = NULL, deleted_by_id = NULL
-                WHERE id = $2 AND owner_id = $1;`,
-                [userId, node.ecosystemId]
+                SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
+                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL;`,
+                [userId, rootProject.ecosystemId]
             );
 
-            /* Will need to update this later to include projects the user has access to but doesn't own by joining with permissions table */
+            /* Don't remove the delete operation because there could still be deleted siblings of the restored node that need it */
 
             return node;
         });
 
-        if (!project) return res.status(404).json({ error: "Linguistic node not found" });
-
         return res.status(200).json({ project });
     } catch (err) {
         console.log(err);
+
+        if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Linguistic node not found" });
 
         return res.status(500).json({ error: "Server error" });
     }
