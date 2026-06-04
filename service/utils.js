@@ -10,7 +10,7 @@ import { json, static as static_ } from "express";
 import { env } from "./config/env.js";
 
 /* Internal Functions */
-import { withDBAppUser } from "./database/db.js";
+import { withDBAppUser, withDBServiceUser } from "./database/db.js";
 
 /* This function applies all necessary middleware to a given app */
 export function useMiddleware(app) {
@@ -290,4 +290,41 @@ export async function createDeleteOperation(client, userId, rootType, rootId) {
     );
 
     return result.rows[0].id;
+}
+
+/* This function is a cron job that deletes expired refresh tokens from the database */
+export async function deleteExpiredRefreshTokens() {
+    try {
+        const rowsDeleted = await withDBServiceUser(async (client) => {
+            const result = await client.query("DELETE FROM cw_refresh_tokens WHERE expires_at <= NOW();");
+            
+            return result.rowCount;
+        });
+
+        console.log(`[CRON] Deleted ${rowsDeleted} expired refresh tokens`);
+    } catch (err) {
+        console.error("[CRON] Failed to delete expired tokens:", err);
+    }
+}
+
+/* This function is a cron job that deletes delete operations that are not referenced by any projects */
+export async function deleteOrphanedDeleteOperations() {
+    try {
+        const rowsDeleted = await withDBServiceUser(async (client) => {
+            const result = await client.query(
+                `DELETE FROM cw_delete_operations AS o
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM cw_ecosystems AS e WHERE e.delete_operation_id = o.id
+                ) AND NOT EXISTS (
+                    SELECT 1 FROM cw_linguistic_nodes AS n WHERE n.delete_operation_id = o.id
+                );`
+            );
+            
+            return result.rowCount;
+        });
+
+        console.log(`[CRON] Deleted ${rowsDeleted} orphaned delete operations`);
+    } catch (err) {
+        console.error("[CRON] Failed to delete orphaned delete operations:", err);
+    }
 }

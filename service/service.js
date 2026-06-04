@@ -6,7 +6,7 @@ import { hash, compare } from "bcryptjs";
 
 /* Default Internal Imports */
 import "./config/env.js";
-import "./crons/crons.js";
+import "./crons.js";
 
 /* Named Internal Imports */
 import { withDBAppUser } from "./database/db.js";
@@ -755,9 +755,7 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
                 const ancestorResult = await client.query(
                     `WITH RECURSIVE ancestors AS (
                         SELECT id, parent_node_id, 0 AS level FROM cw_linguistic_nodes WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
-
                         UNION ALL
-
                         SELECT n.id, n.parent_node_id, a.level + 1
                         FROM cw_linguistic_nodes AS n
                         JOIN ancestors AS a ON a.parent_node_id = n.id
@@ -772,7 +770,9 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
                     [userId, node.parentNodeId]
                 );
 
-                rootProject = ancestorResult.rows[0];
+                const greatestAncestor = ancestorResult.rows[0];
+
+                if (greatestAncestor) rootProject = greatestAncestor;
             }
 
             /* Restore ecosystem if needed */
