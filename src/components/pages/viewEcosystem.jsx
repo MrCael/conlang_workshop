@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi, restoreProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -48,7 +48,7 @@ export function ViewEcosystem() {
         }
     }, [ecosystemId, ecosystem?.description]);
 
-    const getProject = useCallback(async () => {
+    const getEcosystem = useCallback(async () => {
         const result = await getProjectApi("ecosystem", ecosystemId);
         const data = result.data;
 
@@ -74,12 +74,21 @@ export function ViewEcosystem() {
         else console.log("Error creating child:", result.data.error);
     }, [ecosystemId, ecosystem?.typeId]);
 
+    const restoreEcosystem = useCallback(async () => {
+        await restoreProjectApi("ecosystem", ecosystemId);
+        await getEcosystem();
+    }, [ecosystemId, getEcosystem]);
+
+    const deleteEcosystem = useCallback(async () => {
+        await deleteProjectApi("ecosystem", ecosystemId);
+        navigate("/projects");
+    }, [navigate, ecosystemId]);
+
     const options = [
         {
             label: "Duplicate",
             onClick: useCallback(async () => {
                 const result = await duplicateProjectApi("ecosystem", ecosystemId);
-
                 navigate(`/projects/ecosystems/${result.data.project.id}`);
             }, [navigate, ecosystemId])
         },
@@ -87,20 +96,12 @@ export function ViewEcosystem() {
             label: "Share",
             onClick: useCallback(() => {}, [])
         },
-        {
-            label: "Delete",
-            onClick: useCallback(async () => {
-                await deleteProjectApi("ecosystem", ecosystemId);
-
-                navigate("/projects");
-            }, [navigate, ecosystemId])
-        }
     ];
 
     setAllowScroll(true);
 
     useEffect(() => {
-        getProject();
+        getEcosystem();
     }, [ecosystemId]);
 
     if (ecosystem) {
@@ -120,6 +121,15 @@ export function ViewEcosystem() {
                                 {option.label}
                             </button>
                         ))}
+                        {ecosystem.deleted ? (
+                            <button onClick={restoreEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                Restore
+                            </button>
+                        ) : (
+                            <button onClick={deleteEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                Delete
+                            </button>
+                        )}
                     </div>
                 </div>
                 <div className="flex-1 flex flex-col gap-2 rounded-4xl border border-violet-300 bg-violet-300 p-2 pr-3 overflow-y-scroll">
