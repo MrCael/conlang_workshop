@@ -33,8 +33,15 @@ apiRouter.post("/signup", async (req, res) => {
 
         const user = await withDBAppUser(null, async (client) => {
             const result = await client.query(
-                "INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, role;",
+                `INSERT INTO cw_users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id, username, role;`,
                 [username, email, passwordHash]
+            );
+
+            const user = result.rows[0];
+
+            await client.query(
+                `INSERT INTO cw_project_filters (user_id) VALUES ($1);`,
+                [user.id]
             );
             
             return result.rows[0];
@@ -110,14 +117,14 @@ apiRouter.post("/refresh", async (req, res) => {
     try {
         const { accessToken, refreshToken } = await withDBAppUser(payload.userId, async (client) => {
             const deleteResult = await client.query(
-                "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW() RETURNING *;",
+                `DELETE FROM cw_refresh_tokens WHERE token_hash = $1 AND expires_at > NOW() RETURNING *;`,
                 [tokenHash]
             );
 
             if (deleteResult.rows.length === 0) throw new Error("TOKEN_REUSE");
 
             const roleResult = await client.query(
-                "SELECT role FROM cw_users WHERE id = $1;",
+                `SELECT role FROM cw_users WHERE id = $1;`,
                 [payload.userId]
             );
 
@@ -152,7 +159,7 @@ apiRouter.post("/logout", async (req, res) => {
     try {
         await withDBAppUser(null, async (client) => {
             const result = await client.query(
-                "DELETE FROM cw_refresh_tokens WHERE token_hash = $1 RETURNING *;",
+                `DELETE FROM cw_refresh_tokens WHERE token_hash = $1 RETURNING *;`,
                 [tokenHash]
             );
         });
@@ -172,7 +179,7 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
 
     const result = await withDBAppUser(userId, async (client) => {
         const result = await client.query(
-            "SELECT id, username, role FROM cw_users WHERE id = $1;",
+            `SELECT id, username, role FROM cw_users WHERE id = $1;`,
             [userId]
         );
 
@@ -793,6 +800,51 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
         console.log(err);
 
         if (err.message === "ASSET_NOT_FOUND") return res.status(404).json({ error: "Linguistic node not found" });
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint gets project filters for a user */
+apiRouter.get("/project-filters", utils.authenticateUser, async (req, res) => {
+    const userId = req.user.id;
+
+    try {
+        const filters = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `SELECT type, visibility, deleted FROM cw_project_filters WHERE user_id = $1;`,
+                [userId]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(200).json({ filters });
+    } catch (err) {
+        console.log(err);
+
+        return res.status(500).json({ error: "Server error" });
+    }
+});
+
+/* This endpoint updates project filters for a user given a filters object */
+apiRouter.patch("/project-filters", utils.authenticateUser, async (req, res) => {
+    const { type, visibility, deleted } = req.body;
+    const userId = req.user.id;
+
+    try {
+        const filters = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `UPDATE cw_project_filters SET type = $1, visibility = $2, deleted = $3 WHERE user_id = $4 RETURNING type, visibility, deleted;`,
+                [type, visibility, deleted, userId]
+            );
+
+            return result.rows[0];
+        });
+
+        return res.status(200).json({ filters });
+    } catch (err) {
+        console.log(err);
 
         return res.status(500).json({ error: "Server error" });
     }

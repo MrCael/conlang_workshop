@@ -8,7 +8,7 @@ import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { createProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { createProjectApi, getProjectsApi, getProjectFiltersApi, updateProjectFiltersApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Link as UILink } from "../ui/link";
@@ -18,14 +18,14 @@ import { CreateProjectModal } from "../ui/modals/createProjectModal";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
-    const [projects, setProjects] = useState([]);
+    const [filters, setFilters] = useState(null);
+    const [projects, setProjects] = useState(null);
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [filterModalOpen, setFilterModalOpen] = useState(false);
-    const [filters, setFilters] = useState({ type: "ecosystem", deleted: false, visibility: "all" });
 
     const createProjectRef = useRef();
 
-    const getProjects = useCallback(async () => {
+    const getProjects = useCallback(async (filters) => {
         const result = await getProjectsApi({ ...filters, getPath: true });
         const data = result.data;
 
@@ -33,30 +33,52 @@ export function Projects() {
             setProjects(data.projects);
             await createProjectRef.current?.refreshParentSelect();
         } else console.log("Error fetching projects:", data.error);
-    }, [filters]);
+    }, [createProjectRef.current?.refreshParentSelect]);
 
     const createProject = useCallback(async (projectData) => {
         const result = await createProjectApi(projectData);
 
-        if (result.status === 201) getProjects();
+        if (result.status === 201) await getProjects(filters);
         else console.log("Error creating project:", result.data.error);
-    }, [getProjects]);
+    }, [getProjects, filters]);
 
     const refreshProjects = useCallback(async () => {
-        await getProjects();
+        await getProjects(filters);
         await createProjectRef.current?.refreshParentSelect();
-    }, [getProjects, createProjectRef.current?.refreshParentSelect]);
+    }, [getProjects, filters, createProjectRef.current?.refreshParentSelect]);
+
+    const getProjectFilters = useCallback(async () => {
+        const result = await getProjectFiltersApi();
+        const data = result.data;
+        const filters = data.filters;
+
+        if (result.status === 200) {
+            setFilters(filters);
+            await getProjects(filters);
+        } else console.log("Error fetching project filters:", data.error);
+    }, []);
+
+    const updateProjectFilters = useCallback(async (filters) => {
+        const result = await updateProjectFiltersApi(filters);
+        const data = result.data;
+        const newFilters = data.filters;
+
+        if (result.status === 200) {
+            setFilters(newFilters);
+            await getProjects(newFilters);
+        } else console.log("Error updating project filters:", data.error);
+    }, []);
 
     setAllowScroll(true);
 
     useEffect(() => {
-        getProjects();
-    }, [getProjects]);
+        getProjectFilters();
+    }, []);
 
-    return (
+    if (filters && projects) return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
             <CreateProjectModal ref={createProjectRef} isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
-            <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={setFilters} />
+            <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={updateProjectFilters} />
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && (
                 <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">

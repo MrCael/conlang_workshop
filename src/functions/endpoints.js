@@ -134,3 +134,11 @@ export async function restoreProjectApi(projectType, projectId) {
     else if (projectType === "linguisticNode") return callEndpoint(api.patch, `/linguistic-nodes/${projectId}/restore`);
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
+
+export async function getProjectFiltersApi() {
+    return callEndpoint(api.get, "/project-filters");
+}
+
+export async function updateProjectFiltersApi(filters) {
+    return callEndpoint(api.patch, "/project-filters", { ...filters });
+}

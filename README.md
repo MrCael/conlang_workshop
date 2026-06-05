@@ -39,14 +39,12 @@ These are some potential UI/UX fixes/features to add:
 - Go over custom component names and make sure they all make sense
 - Add a loading check to every page that needs to query the database
 - Fix overscroll color behavior for scrollable divs
-- Save project list filters in database
 - Decide on keeping sufficiently short SQL queries on one line, or having all on multiple lines
 - Add a deleted indicator when projects are deleted similar to the saved indicator (and possibly a created indicator as well)
 - Change the delete link in the options popover to restore when project has been deleted
 - Add a indicator that filters have changed on the project list page
 - Possibly create a loading check for the parent project select
 - Add error indicator when editing the database fails
-- Figure out what database columns need keys for searching
 
 ## Implimentation
 
