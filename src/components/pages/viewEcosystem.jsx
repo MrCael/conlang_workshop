@@ -74,15 +74,15 @@ export function ViewEcosystem() {
         else console.log("Error creating child:", result.data.error);
     }, [ecosystemId, ecosystem?.typeId]);
 
-    const restoreEcosystem = useCallback(async () => {
-        await restoreProjectApi("ecosystem", ecosystemId);
-        await getEcosystem();
-    }, [ecosystemId, getEcosystem]);
-
     const deleteEcosystem = useCallback(async () => {
         await deleteProjectApi("ecosystem", ecosystemId);
         navigate("/projects");
     }, [navigate, ecosystemId]);
+
+    const restoreEcosystem = useCallback(async () => {
+        await restoreProjectApi("ecosystem", ecosystemId);
+        await getEcosystem();
+    }, [ecosystemId, getEcosystem]);
 
     const options = [
         {

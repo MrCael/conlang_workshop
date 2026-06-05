@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
-import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi } from "../../functions/endpoints";
+import { getProjectApi, updateProjectApi, createProjectApi, duplicateProjectApi, deleteProjectApi, getProjectsApi, restoreProjectApi } from "../../functions/endpoints";
 
 /* Internal Components */
 import { Title as EditableTitle } from "../ui/editable/title";
@@ -49,7 +49,7 @@ export function ViewLinguisticNode() {
         }
     }, [nodeId, node?.description]);
 
-    const getProject = useCallback(async () => {
+    const getLinguisticNode = useCallback(async () => {
         const result = await getProjectApi("linguisticNode", nodeId);
         const data = result.data;
 
@@ -90,39 +90,39 @@ export function ViewLinguisticNode() {
         } else console.log("Error creating sub node:", data.error);
     }, [nodeId]);
 
-    const options = [
-        {
-            label: "Duplicate",
-            onClick: useCallback(async () => {
-                const result = await duplicateProjectApi("linguisticNode", nodeId, );
-                const newNode = result.data.project;
-
-                navigate(`/projects/linguistic-nodes/${newNode.id}`);
-            }, [navigate, nodeId])
-        },
-        {
-            label: "Share",
-            onClick: useCallback(() => {}, [])
-        },
-        {
-            label: "Delete",
-            onClick: useCallback(async () => {
-                await deleteProjectApi("linguisticNode", nodeId);
-
-                navigate("/projects");
-            }, [navigate, nodeId])
-        }
-    ];
-
     const openCreateModal = useCallback((type) => {
         setFilterType(type);
         setIsModalOpen(true);
     }, []);
 
+    const deleteLinguisticNode = useCallback(async () => {
+        await deleteProjectApi("linguisticNode", nodeId);
+        navigate("/projects");
+    }, [navigate, nodeId]);
+
+    const restoreLinguisticNode = useCallback(async () => {
+        await restoreProjectApi("linguisticNode", nodeId);
+        await getLinguisticNode();
+    }, [nodeId, getLinguisticNode]);
+
+    const options = [
+        {
+            label: "Duplicate",
+            onClick: useCallback(async () => {
+                const result = await duplicateProjectApi("linguisticNode", nodeId);
+                navigate(`/projects/linguistic-nodes/${result.data.project.id}`);
+            }, [navigate, nodeId])
+        },
+        {
+            label: "Share",
+            onClick: useCallback(() => {}, [])
+        }
+    ];
+
     setAllowScroll(true);
 
     useEffect(() => {
-        getProject();
+        getLinguisticNode();
     }, [nodeId]);
 
     if (node) {
@@ -157,6 +157,15 @@ export function ViewLinguisticNode() {
                                 {option.label}
                             </button>
                         ))}
+                        {node.deleted ? (
+                            <button onClick={restoreLinguisticNode} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                Restore
+                            </button>
+                        ) : (
+                            <button onClick={deleteLinguisticNode} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                Delete
+                            </button>
+                        )}
                     </div>
                 </div>
                 <div className="flex-1 flex flex-col gap-2 rounded-4xl border border-violet-300 bg-violet-300 p-2 pr-3 overflow-y-scroll">
