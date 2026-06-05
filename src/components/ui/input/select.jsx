@@ -36,7 +36,7 @@ export const Select = forwardRef(({ value, setValue, options = [], placeholder =
             </RadixSelect.Trigger>
             <RadixSelect.Portal>
                 <RadixSelect.Content position="popper" sideOffset={3} onCloseAutoFocus={(e) => e.preventDefault()} className="w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-slate-300 bg-slate-50 p-1 animate-in fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out">
-                    <RadixSelect.Viewport className="flex flex-col gap-1">
+                    <RadixSelect.Viewport className="flex flex-col gap-1 max-h-70 overflow-y-auto">
                         {options.map((option, index) => (
                             <RadixSelect.Item key={index} value={option.value} className="relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 data-highlighted:bg-violet-100 data-[state=checked]:bg-violet-100">
                                 <RadixSelect.ItemText>

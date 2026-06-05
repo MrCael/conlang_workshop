@@ -125,8 +125,12 @@ export function duplicateProjectApi(projectType, projectId) {
     else return { status: 400, data: { error: `Invalid project type: ${projectType}` } };
 }
 
-export async function getLinguisticNodesForDropdownApi() {
-    return callEndpoint(api.get, "/linguistic-nodes/meta/dropdown");
+export async function getLinguisticNodesForDropdownApi(type) {
+    const params = {};
+
+    if (type === "dialect") params["type"] = "language";
+
+    return callEndpoint(api.get, "/linguistic-nodes/meta/dropdown", { params });
 }
 
 export async function restoreProjectApi(projectType, projectId) {
@@ -140,5 +144,5 @@ export async function getProjectFiltersApi() {
 }
 
 export async function updateProjectFiltersApi(filters) {
-    return callEndpoint(api.patch, "/project-filters", { ...filters });
+    return callEndpoint(api.patch, "/project-filters", filters);
 }

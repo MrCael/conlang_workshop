@@ -87,14 +87,14 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
     };
 
     const getProjectsForSelect = useCallback(async () => {
-        const result = await getLinguisticNodesForDropdownApi();
+        const result = await getLinguisticNodesForDropdownApi(type);
         const data = result.data;
 
         if (result.status !== 200) {
             console.log(`Error fetching projects for dropdown: ${data.error}`);
             setStructureOptions({});
         } else setStructureOptions(data.groups);
-    }, []);
+    }, [type]);
 
     useImperativeHandle(ref, () => ({ refreshParentSelect: getProjectsForSelect }));
 

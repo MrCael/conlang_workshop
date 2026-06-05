@@ -36,7 +36,7 @@ export const GroupSelect = forwardRef(({ value, setValue, groups = {}, placehold
             </RadixSelect.Trigger>
             <RadixSelect.Portal>
                 <RadixSelect.Content position="popper" sideOffset={3} onCloseAutoFocus={(e) => e.preventDefault()} className="w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-slate-300 bg-slate-50 p-1 animate-in fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out">
-                    <RadixSelect.Viewport>
+                    <RadixSelect.Viewport className="max-h-70 overflow-y-auto">
                         {Object.entries(groups).map(([label, options], index) => (
                             <RadixSelect.Group key={index} className="flex flex-col gap-1">
                                 <RadixSelect.Label className="px-2 py-1 text-xs font-semibold text-slate-500">

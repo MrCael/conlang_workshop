@@ -633,17 +633,26 @@ apiRouter.post("/linguistic-nodes/:nodeId/duplicate", utils.authenticateUser, as
 
 /* This endpoint gets a list of linguistic nodes grouped by ecosystem for a dropdown menu when creating a new language node */
 apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (req, res) => {
+    const { type = null } = req.query;
     const userId = req.user.id;
 
     try {
+        const params = [userId];
+        let typeCondition = "";
+
+        if (type) {
+            params.push(type);
+            typeCondition = "AND n.type = $2";
+        }
+
         const projects = await withDBAppUser(userId, async (client) => {
             const result = await client.query(
                 `SELECT e.id AS "ecosystemId", e.title AS "ecosystemTitle", n.id AS "nodeId", n.title AS "nodeTitle"
-                FROM cw_ecosystems e
-                LEFT JOIN cw_linguistic_nodes n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.delete_operation_id IS NULL
+                FROM cw_ecosystems AS e
+                LEFT JOIN cw_linguistic_nodes AS n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.delete_operation_id IS NULL ${typeCondition}
                 WHERE e.owner_id = $1 AND e.delete_operation_id IS NULL
                 ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC NULLS LAST, n.last_updated_at DESC NULLS LAST;`,
-                [userId]
+                params
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
