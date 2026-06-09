@@ -13,18 +13,22 @@ export function UserProvider({ children }) {
     const [userSession, setUserSession] = useImmer({ user: null, loading: true });
 
     const getMe = useCallback(async () => {
-        const response = await getMeApi();
-        const user = response.status === 200 ? response.data : null;
+        try {
+            const response = await getMeApi();
+            const user = response.status === 200 ? response.data : null;
 
-        setUserSession({ user: user, loading: false });
+            setUserSession({ user: user, loading: false });
+        } catch (err) {
+            console.log(err);
+
+            setUserSession({ user: null, loading: false });
+        }
     }, []);
 
     const login = useCallback(async (username, password) => {
         const response = await loginApi(username, password);
 
-        if (response.status === 200) {
-            setUserSession({ user: response.data, loading: false });
-        }
+        if (response.status === 200)  setUserSession({ user: response.data, loading: false });
 
         return response;
     }, []);
@@ -32,9 +36,7 @@ export function UserProvider({ children }) {
     const signup = useCallback(async (username, email, password) => {
         const response = await signupApi(username, email, password);
 
-        if (response.status === 201) {
-            setUserSession({ user: response.data, loading: false });
-        }
+        if (response.status === 201)  setUserSession({ user: response.data, loading: false });
 
         return response;
     }, []);

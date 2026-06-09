@@ -28,9 +28,8 @@ import "./app.css";
 function ProtectedRouteWrapper() {
     const { userSession } = useUser();
 
-    if (userSession.loading) {
-        return null; /* Possibly change this to some kind of loading page in the future. */
-    } else if (!userSession.user) {
+    if (userSession.loading) return null; /* Possibly change this to some kind of loading page in the future. */
+    else if (!userSession.user) {
         console.log("unauthorized");
 
         return <Navigate to="/login" replace />

@@ -20,6 +20,11 @@ const port = utils.getPort();
 /* This function applies all necessary middleware to the express app */
 utils.useMiddleware(app);
 
+app.use((req, res, next) => {
+    console.log(req.method, req.originalUrl);
+    next();
+});
+
 /* Create router for service endpoints */
 var apiRouter = Router();
 app.use(`/api`, apiRouter);
@@ -177,19 +182,27 @@ apiRouter.post("/logout", async (req, res) => {
 apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
     const userId = req.user.id;
 
-    const result = await withDBAppUser(userId, async (client) => {
-        const result = await client.query(
-            `SELECT id, username, role FROM cw_users WHERE id = $1;`,
-            [userId]
-        );
+    try {
+        const user = await withDBAppUser(userId, async (client) => {
+            const result = await client.query(
+                `SELECT id, username, role FROM cw_users WHERE id = $1;`,
+                [userId]
+            );
 
-        return { rows: result.rowCount, user: result.rows[0] };
-    });
+            const user = result.rows[0];
 
-    if (result.rows === 0) {
-        return res.status(401).json({ error: "Unauthorized" });
-    } else {
-        return res.status(200).json(result.user);
+            if (!user) throw new Error("UNAUTHORIZED");
+
+            return user;
+        });
+
+        return res.status(200).json({ user });
+    } catch (err) {
+        console.log(err);
+
+        if (err.message === "UNAUTHORIZED") return res.status(401).json({ error: "Unauthorized" });
+
+        return res.status(500).json({ error: "Server error" });
     }
 });
 
@@ -637,36 +650,82 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
     const userId = req.user.id;
 
     try {
-        const params = [userId];
-        let typeCondition = "";
+        const nodes = await withDBAppUser(userId, async (client) => {
+            const newResult = await client.query(
+                `WITH RECURSIVE ranked_nodes AS (
+                    SELECT n.*, ROW_NUMBER() OVER (
+                        PARTITION BY n.ecosystem_id, n.parent_node_id
+                        ORDER BY n.pinned DESC, n.last_updated_at DESC, n.id
+                    ) AS sibling_rank
+                    FROM cw_linguistic_nodes AS n
+                    WHERE n.owner_id = $1 AND n.delete_operation_id IS NULL
+                ), tree AS (
+                    SELECT r.id, r.type, r.title, r.parent_node_id, r.ecosystem_id, ARRAY[r.sibling_rank] AS sort_path
+                    FROM ranked_nodes AS r
+                    WHERE r.parent_node_id IS NULL
 
-        if (type) {
-            params.push(type);
-            typeCondition = "AND n.type = $2";
-        }
+                    UNION ALL
 
-        const projects = await withDBAppUser(userId, async (client) => {
-            const result = await client.query(
-                `SELECT e.id AS "ecosystemId", e.title AS "ecosystemTitle", n.id AS "nodeId", n.title AS "nodeTitle"
+                    SELECT r.id, r.type, r.title, r.parent_node_id, r.ecosystem_id, t.sort_path || r.sibling_rank
+                    FROM ranked_nodes AS r
+                    JOIN tree AS t ON t.id = r.parent_node_id
+                ) SELECT e.id AS "ecosystemId", e.title AS "ecosystemTitle", t.id AS "nodeId", t.parent_node_id AS "parentNodeId", t.type, t.title AS "nodeTitle", array_length(t.sort_path, 1) - 1 AS depth
                 FROM cw_ecosystems AS e
-                LEFT JOIN cw_linguistic_nodes AS n ON n.ecosystem_id = e.id AND n.owner_id = $1 AND n.delete_operation_id IS NULL ${typeCondition}
+                LEFT JOIN tree AS t ON t.ecosystem_id = e.id
                 WHERE e.owner_id = $1 AND e.delete_operation_id IS NULL
-                ORDER BY e.pinned DESC, e.last_updated_at DESC, n.pinned DESC NULLS LAST, n.last_updated_at DESC NULLS LAST;`,
-                params
+                ORDER BY e.pinned DESC, e.last_updated_at DESC, t.sort_path;`,
+                [userId]
             );
 
             /* Update later to include projects user has access to but doesn't own by joining with permissions table */
 
-            return result.rows;
+            return newResult.rows;
         });
 
-        const groups = projects.reduce((accumulator, project) => {
+        let filteredNodes = [];
+        const nodeMap = new Map(nodes.map((node) => [node.nodeId, node]));
+        const parentIds = new Set(nodes.filter((node) => node.parentNodeId).map((node) => node.parentNodeId));
+
+        /* This function returns whether or not a given node should be returned for display */
+        const isVisible = (node) => {
+            /* If there is a type to be filtered by and the node type is not equal to the filtered type, return false */
+            if (type && node.type !== type) return false;
+
+            /* If the node type is not 'dialect' return true, otherwise only return true if the node does not have a child */
+            return !(node.type === "dialect" && parentIds.has(node.nodeId));
+        };
+
+        /* Adjust depth and remove nodes if needed */
+        for (const node of nodes) {
+            /* Only consider a node if it should be returned */
+            if (isVisible(node)) {
+                let depth = 0;
+                let parent = nodeMap.get(node.parentNodeId);
+
+                /*
+                    Trace up the ancestry and add 1 to the depth for every parent that should be returned
+                    Must check `parent.nodeId` instead of just `parent` to avoid an infinite loop on an empty ecosystem
+                */
+                while (parent.nodeId) {
+                    if (isVisible(parent)) depth++;
+
+                    parent = nodeMap.get(parent.parentNodeId);
+                }
+
+                node.depth = depth;
+                filteredNodes.push(node);
+            }
+        }
+
+        /* Structure data for group select component */
+        const groups = filteredNodes.reduce((accumulator, project) => {
             const ecosystemTitle = project.ecosystemTitle;
             const nodeId = project.nodeId;
 
-            if (!accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [{ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}` }];
+            /* Each ecosystem should have an option to create a new root unless the project type being created is a dialect */
+            if (type !== "dialect" && !accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [{ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}`, depth: 0 }];
 
-            if (nodeId) accumulator[ecosystemTitle].push({ value: `${project.ecosystemId}:${nodeId}`, label: project.nodeTitle });
+            if (nodeId) accumulator[ecosystemTitle].push({ value: `${project.ecosystemId}:${nodeId}`, label: project.nodeTitle, depth: project.depth });
 
             return accumulator;
         }, {});
