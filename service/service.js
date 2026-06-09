@@ -722,9 +722,15 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
             const ecosystemTitle = project.ecosystemTitle;
             const nodeId = project.nodeId;
 
-            /* Each ecosystem should have an option to create a new root unless the project type being created is a dialect */
-            if (type !== "dialect" && !accumulator[ecosystemTitle]) accumulator[ecosystemTitle] = [{ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}`, depth: 0 }];
+            if (!accumulator[ecosystemTitle]) {
+                /* If the current ecosystem title doesn't have a group, make one and initialize it empty */
+                accumulator[ecosystemTitle] = [];
 
+                /* Add an item for the root of the ecosystem if a dialect is not being created */
+                if (type !== "language") accumulator[ecosystemTitle].push({ value: `${project.ecosystemId}:`, label: `Root in ${ecosystemTitle}`, depth: 0 });
+            }
+
+            /* If the current project corresponds to a node add it to the list */
             if (nodeId) accumulator[ecosystemTitle].push({ value: `${project.ecosystemId}:${nodeId}`, label: project.nodeTitle, depth: project.depth });
 
             return accumulator;
