@@ -35,18 +35,17 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
             await refresh();
         }, [refresh, project.projectType, project.id]),
 
-        onRestore: useCallback(async () => {
-            await restoreProjectApi(project.projectType, project.id);
-            await refresh();
-        }, [refresh, project.projectType, project.id]),
-
-        onShare: useCallback(() => {}, []),
-
-        onDelete: useCallback(async () => {
-            await deleteProjectApi(project.projectType, project.id);
-            await refresh();
-        }, [refresh, project.projectType, project.id])
+        onShare: useCallback(() => {}, [])
     };
+
+    if (project.deleted) actions["onRestore"] = useCallback(async () => {
+        await restoreProjectApi(project.projectType, project.id);
+        await refresh();
+    }, [refresh, project.projectType, project.id]);
+    else actions["onDelete"] = useCallback(async () => {
+        await deleteProjectApi(project.projectType, project.id);
+        await refresh();
+    }, [refresh, project.projectType, project.id]);
     
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>

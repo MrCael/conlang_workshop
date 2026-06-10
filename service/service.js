@@ -684,30 +684,23 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
 
         let filteredNodes = [];
         const nodeMap = new Map(nodes.map((node) => [node.nodeId, node]));
-        const parentIds = new Set(nodes.filter((node) => node.parentNodeId).map((node) => node.parentNodeId));
-
-        /* This function returns whether or not a given node should be returned for display */
-        const isVisible = (node) => {
-            /* If there is a type to be filtered by and the node type is not equal to the filtered type, return false */
-            if (type && node.type !== type) return false;
-
-            /* If the node type is not 'dialect' return true, otherwise only return true if the node does not have a child */
-            return !(node.type === "dialect" && parentIds.has(node.nodeId));
-        };
+        const noTypeFilter = !type;
 
         /* Adjust depth and remove nodes if needed */
         for (const node of nodes) {
             /* Only consider a node if it should be returned */
-            if (isVisible(node)) {
+            if (noTypeFilter || node.type === type) {
                 let depth = 0;
                 let parent = nodeMap.get(node.parentNodeId);
 
                 /*
                     Trace up the ancestry and add 1 to the depth for every parent that should be returned
-                    Must check `parent.nodeId` instead of just `parent` to avoid an infinite loop on an empty ecosystem
+                    Must check 'parent' to exit after a root node is reached, and must check 'parent.nodeId' to stop an infinite loop when there are no nodes in an ecosystem
+                    Both checks are necessary, the site will break if either are removed
                 */
-                while (parent.nodeId) {
-                    if (isVisible(parent)) depth++;
+                while (parent && parent.nodeId) {
+                    /* Only increment depth if the current ancestor should be returned */
+                    if (noTypeFilter || parent.type === type) depth++;
 
                     parent = nodeMap.get(parent.parentNodeId);
                 }
@@ -723,7 +716,7 @@ apiRouter.get("/linguistic-nodes/meta/dropdown", utils.authenticateUser, async (
             const nodeId = project.nodeId;
 
             if (!accumulator[ecosystemTitle]) {
-                /* If the current ecosystem title doesn't have a group, make one and initialize it empty */
+                /* If the current ecosystem title doesn't have a group, initialize it as an empty list */
                 accumulator[ecosystemTitle] = [];
 
                 /* Add an item for the root of the ecosystem if a dialect is not being created */
@@ -836,7 +829,9 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
                 const ancestorResult = await client.query(
                     `WITH RECURSIVE ancestors AS (
                         SELECT id, parent_node_id, 0 AS level FROM cw_linguistic_nodes WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL
+
                         UNION ALL
+                        
                         SELECT n.id, n.parent_node_id, a.level + 1
                         FROM cw_linguistic_nodes AS n
                         JOIN ancestors AS a ON a.parent_node_id = n.id
@@ -851,17 +846,24 @@ apiRouter.patch("/linguistic-nodes/:nodeId/restore", utils.authenticateUser, asy
                     [userId, node.parentNodeId]
                 );
 
-                const greatestAncestor = ancestorResult.rows[0];
+                const oldest = ancestorResult.rows[0];
 
-                if (greatestAncestor) rootProject = greatestAncestor;
+                if (oldest) rootProject = oldest;
             }
 
-            /* Restore ecosystem if needed */
-            if (!rootProject.parentNodeId) await client.query(
-                `UPDATE cw_ecosystems
+            /* 
+                The following query does one of these two things:
+                1. Restore a deleted ecosystem the original resotred project belongs to
+                2. Update the last updatd timestamp of the existing project directly parenting the oldest restored node
+            */
+            let table = rootProject.parentNodeId ? "cw_linguistic_nodes" : "cw_ecosystems";
+            let rootParentId = rootProject.parentNodeId ?? rootProject.ecosystemId;
+
+            await client.query(
+                `UPDATE ${table}
                 SET last_updated_at = NOW(), last_updated_by_id = $1, delete_operation_id = NULL
-                WHERE owner_id = $1 AND id = $2 AND delete_operation_id IS NOT NULL;`,
-                [userId, rootProject.ecosystemId]
+                WHERE owner_id = $1 AND id = $2;`,
+                [userId, rootParentId]
             );
 
             /* Don't remove the delete operation because there could still be deleted siblings of the restored node that need it */
