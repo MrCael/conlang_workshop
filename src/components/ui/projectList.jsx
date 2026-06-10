@@ -25,27 +25,39 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
 
     if (project.collaborators) lastEditedByString += ` by ${project.lastUpdatedByUsername}`;
 
-    const actions = {
-        onOpen: useCallback(() => {
-            navigate(`/projects/${project.directory}/${project.id}`);
-        }, [navigate, project.id]),
+    const options = [
+        {
+            label: "Open",
+            action: useCallback(() => {
+                navigate(`/projects/${project.directory}/${project.id}`);
+            }, [navigate, project.id])
+        },
+        {
+            label: "Share",
+            action: useCallback(() => {}, [])
+        }
+    ];
 
-        onDuplicate: useCallback(async () => {
+    if (project.deleted) options.push({
+        label: "Restore",
+        action: useCallback(async () => {
+            await restoreProjectApi(project.projectType, project.id);
+            await refresh();
+        }, [refresh, project.projectType, project.id])
+    });
+    else options.push({
+        label: "Duplicate",
+        action: useCallback(async () => {
             await duplicateProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.projectType, project.id]),
-
-        onShare: useCallback(() => {}, [])
-    };
-
-    if (project.deleted) actions["onRestore"] = useCallback(async () => {
-        await restoreProjectApi(project.projectType, project.id);
-        await refresh();
-    }, [refresh, project.projectType, project.id]);
-    else actions["onDelete"] = useCallback(async () => {
-        await deleteProjectApi(project.projectType, project.id);
-        await refresh();
-    }, [refresh, project.projectType, project.id]);
+        }, [refresh, project.projectType, project.id])
+    }, {
+        label: "Delete",
+        action: useCallback(async () => {
+            await deleteProjectApi(project.projectType, project.id);
+            await refresh();
+        }, [refresh, project.projectType, project.id])
+    });
     
     return (
         <div className="flex flex-col px-6 py-4 gap-2 bg-slate-50 rounded-3xl" {...props}>
@@ -78,7 +90,7 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
                             )}
                         </div>
                     </div>
-                    <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" actions={actions} showRestore={project.deleted} className="self-start" />
+                    <OptionsPopover iconSize={22} position="topRightTopLeft" borderColor="slate" options={options} className="self-start" />
                 </div>
                 {isMainPage && (
                     <p className="text-lg font-semibold">

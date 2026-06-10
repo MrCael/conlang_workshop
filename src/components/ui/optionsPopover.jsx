@@ -9,16 +9,7 @@ import { EllipsisVertical } from "lucide-react";
 /* Internal Components */
 import { Popover } from "./popover";
 
-function Options({ actions, setOptionsShown, showRestore }) {
-    const options = [
-        { label: "Open", action: actions.onOpen },
-        { label: "Duplicate", action: actions.onDuplicate },
-        { label: "Share", action: actions.onShare }
-    ];
-
-    if (showRestore) options.push({ label: "Restore", action: actions.onRestore });
-    else options.push({ label: "Delete", action: actions.onDelete });
-
+function Options({ options, setOptionsShown }) {
     return (
         <div className="flex flex-col gap-1">
             {options.map((option, index) => {
@@ -37,7 +28,7 @@ function Options({ actions, setOptionsShown, showRestore }) {
     );
 }
 
-export function OptionsPopover({ iconSize, position, borderColor, actions, showRestore = false, className = "" }) {
+export function OptionsPopover({ iconSize, position, borderColor, options, className = "" }) {
     const [optionsShown, setOptionsShown] = useState(false);
 
     const popoverData = {
@@ -46,7 +37,7 @@ export function OptionsPopover({ iconSize, position, borderColor, actions, showR
         size: iconSize,
         popoverShown: optionsShown,
         setPopoverShown: setOptionsShown,
-        content: <Options actions={actions} setOptionsShown={setOptionsShown} showRestore={showRestore} />
+        content: <Options options={options} setOptionsShown={setOptionsShown} />
     };
 
     return <Popover data={popoverData} position={position} borderColor={borderColor} className={className}/>;
