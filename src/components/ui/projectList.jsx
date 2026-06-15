@@ -27,14 +27,10 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
 
     const options = [
         {
-            label: "Open",
+            label: "View",
             action: useCallback(() => {
                 navigate(`/projects/${project.directory}/${project.id}`);
             }, [navigate, project.id])
-        },
-        {
-            label: "Share",
-            action: useCallback(() => {}, [])
         }
     ];
 
@@ -46,6 +42,11 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
         }, [refresh, project.projectType, project.id])
     });
     else options.push({
+        label: "Open Editor",
+        action: useCallback(() => {
+            navigate("/editor");
+        }, [navigate])
+    }, {
         label: "Duplicate",
         action: useCallback(async () => {
             await duplicateProjectApi(project.projectType, project.id);
@@ -57,6 +58,11 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
             await deleteProjectApi(project.projectType, project.id);
             await refresh();
         }, [refresh, project.projectType, project.id])
+    });
+
+    options.splice(2, 0, {
+        label: "Share",
+        action: () => {}
     });
     
     return (

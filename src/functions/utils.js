@@ -83,11 +83,9 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
 export function getToolsSidebarItems(isCollapsed, setIsCollapsed, navigate) {
     return [
         {
-            title: "Collapse",
-            tooltipTitle: "Extend",
+            title: "Menu",
             onClick: () => setIsCollapsed(!isCollapsed),
-            Source: ChevronLeft,
-            animate: true
+            Source: PanelLeft
         },
         {
             title: "Word Generator",
