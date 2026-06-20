@@ -117,16 +117,16 @@ export function ViewEcosystem() {
                     </div>
                     <div className="flex flex-row items-center gap-2">
                         {options.map((option, index) => (
-                            <button key={index} onClick={option.onClick} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            <button key={index} onClick={option.onClick} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 {option.label}
                             </button>
                         ))}
                         {ecosystem.deleted ? (
-                            <button onClick={restoreEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            <button onClick={restoreEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 Restore
                             </button>
                         ) : (
-                            <button onClick={deleteEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-4xl text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            <button onClick={deleteEcosystem} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 text-md px-4 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 Delete
                             </button>
                         )}

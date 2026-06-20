@@ -17,7 +17,7 @@ export function Sidebar({ getSidebarItems, isCollapsed, setIsCollapsed, tools = 
             initial={false}
             animate={{ width: isCollapsed ? 65 : 200 }}
             transition={{ duration: 0.4 }}
-            className={cn("flex flex-col bg-violet-400 rounded-4xl origin-left gap-1 py-2.5 text-slate-50", tools ? "-m-0.75" : "")}
+            className="flex flex-col bg-violet-400 rounded-4xl origin-left gap-1 py-2.5 text-slate-50"
         >
             {sidebarItems.map((item, index) => (
                 <div key={index} className="relative group mx-2.25" onClick={item.onClick}>

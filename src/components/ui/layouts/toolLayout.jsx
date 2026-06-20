@@ -27,7 +27,7 @@ export function ToolLayout() {
     
     return (
         <ToolLayoutProvider>
-            <div className="flex-1 flex flex-row min-h-0 m-1 gap-2">
+            <div className="flex-1 flex flex-row min-h-0 gap-2">
                 <ToolSidebar />
                 <Outlet />
             </div>

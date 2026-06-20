@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { useEffect } from "react";
 
 /* External Components */
-import { PanelLeft, TextAlignJustify, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus } from "lucide-react";
+import { PanelLeft, TextAlignJustify, Languages, Anvil, BookOpenText, LibraryBig, Earth, Settings, Sparkle, BellDot, Bell, CircleUserRound, Plus, LayoutDashboard } from "lucide-react";
 
 /* Internal functions */
 import { useScroll } from "./hooks";
@@ -71,7 +71,7 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
         },
         {
             title: "Editor",
-            onClick: () => navigate("/editor"),
+            onClick: () => navigate("/editor/grammar-tables"),
             Source: Languages
         }
     ];
@@ -89,8 +89,13 @@ export function getToolsSidebarItems(isCollapsed, setIsCollapsed, navigate) {
         },
         {
             title: "Word Generator",
-            onClick: () => {},
+            onClick: () => navigate("/editor/word-generator"),
             Source: Sparkle
+        },
+        {
+            title: "Grammar Tables",
+            onClick: () => navigate("/editor/grammar-tables"),
+            Source: LayoutDashboard
         }
     ];
 }

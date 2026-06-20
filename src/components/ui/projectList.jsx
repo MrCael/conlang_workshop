@@ -44,7 +44,7 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
     else options.push({
         label: "Open Editor",
         action: useCallback(() => {
-            navigate("/editor");
+            navigate("/editor/grammar-tables");
         }, [navigate])
     }, {
         label: "Duplicate",

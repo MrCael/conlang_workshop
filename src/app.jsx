@@ -22,6 +22,7 @@ import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 import { ViewLinguisticNode } from "./components/pages/viewLinguisticNode";
 import { ViewEcosystem } from "./components/pages/viewEcosystem";
+import { WordGenerator } from "./components/pages/tools/wordGenerator";
 
 import "./app.css";
 
@@ -71,7 +72,8 @@ function AppContent() {
                                     <Route path="/community" element={<>Community</>} />
                                     <Route path="/config" element={<>Configuration</>} />
                                     <Route element={<ToolLayout />}>
-                                        <Route path="/editor" element={<>Editor</>} />
+                                        <Route path="/editor/grammar-tables" element={<>Grammar Tables</>} />
+                                        <Route path="/editor/word-generator" element={<WordGenerator />} />
                                     </Route>
                                 </Route>
                             </Route>
