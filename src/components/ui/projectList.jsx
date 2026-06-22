@@ -28,36 +28,36 @@ function ProjectListItem({ project, refresh, isMainPage = false, ...props }) {
     const options = [
         {
             label: "View",
-            action: useCallback(() => {
+            action: () => {
                 navigate(`/projects/${project.directory}/${project.id}`);
-            }, [navigate, project.id])
+            }
         }
     ];
 
     if (project.deleted) options.push({
         label: "Restore",
-        action: useCallback(async () => {
+        action: async () => {
             await restoreProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.projectType, project.id])
+        }
     });
     else options.push({
         label: "Open Editor",
-        action: useCallback(() => {
+        action: () => {
             navigate("/editor/grammar-tables");
-        }, [navigate])
+        }
     }, {
         label: "Duplicate",
-        action: useCallback(async () => {
+        action: async () => {
             await duplicateProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.projectType, project.id])
+        }
     }, {
         label: "Delete",
-        action: useCallback(async () => {
+        action: async () => {
             await deleteProjectApi(project.projectType, project.id);
             await refresh();
-        }, [refresh, project.projectType, project.id])
+        }
     });
 
     options.splice(2, 0, {

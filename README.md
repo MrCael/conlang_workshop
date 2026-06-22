@@ -44,6 +44,7 @@ These are some potential UI/UX fixes/features to add:
 - Possibly create a loading check for the parent project select
 - Add error indicator when editing the database fails
 - Fix bug where a sidebar link stays focused when clicking on it if it corresponds to the current page
+- Reformat imports at beginning of all pages to just separate external and internal imports
 
 ### Features
 
