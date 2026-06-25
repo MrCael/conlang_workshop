@@ -2,16 +2,25 @@ import React from "react";
 
 /* External Functions */
 import { useImmer } from "use-immer";
-import { useCallback, useState } from "react";
+import { useCallback, useState, createContext, useRef } from "react";
+import { motion } from "framer-motion";
 
 /* External Components */
-import { Plus, Equal, EllipsisVertical, GripVertical } from "lucide-react";
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import { Plus, Equal, EllipsisVertical, GripVertical, ChevronDown } from "lucide-react";
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import { restrictToParentElement } from "@dnd-kit/modifiers";
+import { AnimatePresence } from "framer-motion";
+
+/* Internal Functions */
+import { useWordGenerator, useOnKeyPressed } from "../../../functions/hooks";
 
 /* Internal Components */
 import { OptionsPopover } from "../../ui/optionsPopover";
 import { SortableItem } from "../../ui/sortableItem";
+import { AddPhonemeClassModal } from "../../ui/modals/addPhonemeClassModal";
+
+export const WordGeneratorContext = createContext();
 
 /*
     Section UX:
@@ -20,20 +29,8 @@ import { SortableItem } from "../../ui/sortableItem";
     Each section can be collapsed and expanded as needed
 */
 
-export function WordGenerator() {
-    const [phonemes, setPhonemes] = useState(["p", "t", "k", "q", "a", "e", "i", "o", "u"]);
-    const [classes, setClasses] = useImmer([
-        {
-            id: 0,
-            title: "C",
-            phonemes: ["p", "t", "k", "q"]
-        },
-        {
-            id: 1,
-            title: "V",
-            phonemes: ["a", "e", "i", "o", "u"]
-        }
-    ]);
+function PhonemeDisplay() {
+    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown } = useWordGenerator();
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
@@ -44,80 +41,154 @@ export function WordGenerator() {
 
             return arrayMove(draft, oldIndex, newIndex);
         });
+    };
+
+    /* The following should be tested to make dragging more consistent with mobile use */
+    /* const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } })); */
+
+    let display;
+
+    if (classes.length > 0) {
+        display = (
+            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToParentElement]} /* sensors={sensors} */>
+                <SortableContext items={classes} strategy={verticalListSortingStrategy}>
+                    <div className="flex flex-col gap-2">
+                        {classes.map((_class, classIndex) => {
+                            const classTitle = _class.title;
+                            const phonemes = _class.phonemes;
+                            const phonemeList = phonemes.join(", ");
+
+                            const options = [
+                                {
+                                    label: "Edit",
+                                    action: () => {}
+                                },
+                                {
+                                    label: "Duplicate",
+                                    action: () => setClasses((draft) => { draft.splice(classIndex + 1, 0, { id: classes.length, title: classTitle, phonemes: phonemes}) })
+                                },
+                                {
+                                    label: "Copy Text",
+                                    action: async () => await navigator.clipboard.writeText(`${classTitle} = ${phonemeList}`)
+                                },
+                                {
+                                    label: "Delete",
+                                    action: () => setClasses((draft) => { draft.splice(classIndex, 1) })
+                                }
+                            ];
+
+                            return (
+                                <SortableItem key={_class.id} id={_class.id}  className="flex flex-row gap-2 bg-slate-50 rounded-full p-3 items-center">
+                                    <div className="flex flex-row justify-between w-full">
+                                        <p className="flex flex-row gap-2 items-center text-lg">
+                                            {classTitle}
+                                            <Equal size={20} />
+                                            {phonemeList}
+                                        </p>
+                                        <OptionsPopover iconSize={20} position="topRightTopLeft" borderColor="slate" options={options} className="self-start" />
+                                    </div>
+                                </SortableItem>
+                            );
+                        })}
+                    </div>
+                </SortableContext>
+            </DndContext>
+        );
+    } else {
+        display = (
+            <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col text-xl items-center">
+                    <p>
+                        You have not defined any phoneme classes yet.
+                    </p>
+                    <p>
+                        Add some now!
+                    </p>
+                </div>
+                <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center text-xl bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                    <Plus size={28} />Add Class
+                </button>
+            </div>
+        );
     }
 
     return (
-        <div className="flex-1 flex flex-col gap-2">
-            <div>
-                <p className="font-bold text-4xl pl-4">
-                    Word Generator
-                </p>
+        <>
+            <div className="flex flex-row justify-between">
+                <div className="flex flex-row gap-1 items-center">
+                    <p className="font-semibold text-3xl ml-6">
+                        Phoneme Classes
+                    </p>
+                    <button onClick={() => setPhonemesShown(!phonemesShown)} className="cursor-pointer fit-content">
+                        <ChevronDown size={25} />
+                    </button>
+                </div>
+                <div className="flex flex-row gap-2">
+                    {classes.length > 0 && (
+                        <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                            <Plus />Add
+                        </button>
+                    )}
+                    <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                        Import
+                    </button>
+                </div>
             </div>
-            <div className="flex-1 flex flex-row gap-2">
-                <div className="flex flex-col flex-1 rounded-4xl bg-violet-300 p-3 gap-2">
-                    <div className="flex flex-row justify-between">
-                        <p className="font-semibold text-3xl ml-6">Classes and Phonemes</p>
-                            <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                Import Phomenes
-                            </button>
+            <AnimatePresence initial={false}>
+                {phonemesShown && (
+                    <motion.div
+                        transition={{ duration: 0.3 }}
+                        initial={{ height: 0, opacity: 0, marginTop: -8 }}
+                        animate={{ height: "auto", opacity: 1, marginTop: 0 }}
+                        exit={{ height: 0, opacity: 0, marginTop: -8 }}
+                    >
+                        <div className="flex flex-col rounded-4xl bg-slate-200 p-3 max-h-60 gap-2 overflow-y-scroll">
+                            {display}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </>
+    );
+}
+
+export function WordGenerator() {
+    const [phonemesShown, setPhonemesShown] = useState(true);
+    const [allPhonemes, setAllPhonemes] = useState(["p", "t", "k", "q", "a", "e", "i", "o", "u"]);
+    const [classes, setClasses] = useImmer([]);
+
+    const [classModalShown, setClassModalShown] = useState(false);
+
+    const clearGenerator = () => {
+        setPhonemes([]);
+        setClasses([]);
+    };
+
+    return (
+        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, allPhonemes, setAllPhonemes, classes, setClasses, classModalShown, setClassModalShown}}>
+            {/* Add Class Modal */}
+            <AddPhonemeClassModal />
+            <div className="flex-1 flex flex-col gap-2">
+                <div className="flex flex-row justify-between items-center">
+                    <p className="font-bold text-4xl pl-4">
+                        Word Generator
+                    </p>
+                    <button onClick={clearGenerator} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                        Clear
+                    </button>
+                </div>
+                <div className="flex-1 flex flex-row gap-2">
+                    <div className="flex flex-col flex-1 rounded-4xl bg-violet-300 p-3 gap-2">
+                        <PhonemeDisplay />
+                        <p className="font-semibold text-3xl ml-6">Phonotactics</p>
+                        <p className="font-semibold text-3xl ml-6">Rules</p>
+                        <p>(replacements, exclusions, etc.)</p>
                     </div>
-                    {/* Class and Phoneme Display */}
-                     <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                        <SortableContext items={classes} strategy={verticalListSortingStrategy}>
-                            <div className="flex flex-col rounded-4xl bg-slate-200 p-3 gap-2">
-                                {classes.map((_class, classIndex) => {
-                                    const classTitle = _class.title;
-                                    const phonemeList = _class.phonemes.join(", ");
-
-                                    const options = [
-                                        {
-                                            label: "Edit",
-                                            action: () => {}
-                                        },
-                                        {
-                                            label: "Duplicate",
-                                            action: () => setClasses((draft) => { draft.splice(classIndex + 1, 0, _class) })
-                                        },
-                                        {
-                                            label: "Copy Text",
-                                            action: async () => await navigator.clipboard.writeText(`${classTitle} = ${phonemeList}`)
-                                        },
-                                        {
-                                            label: "Delete",
-                                            action: () => setClasses((draft) => { draft.splice(classIndex, 1) })
-                                        }
-                                    ];
-
-                                    return (
-                                        <SortableItem key={_class.id} id={_class.id}>
-                                            <div className="flex flex-row justify-between bg-slate-50 rounded-full p-3 items-center">
-                                                <div className="flex flex-row gap-2 items-center">
-                                                    <GripVertical size={20} />
-                                                    <p className="flex flex-row gap-2 items-center text-lg">
-                                                        {classTitle}
-                                                        <Equal size={20} />
-                                                        {phonemeList}
-                                                    </p>
-                                                </div>
-                                                <OptionsPopover iconSize={20} position="topRightTopLeft" borderColor="slate" options={options} className="self-start" />
-                                            </div>
-                                        </SortableItem>
-                                    );
-                                })}
-                                <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                    <Plus />Add Class
-                                </button>
-                            </div>
-                        </SortableContext>
-                    </DndContext>
-                    <p className="font-semibold text-3xl">Phonotactics</p>
-                    <p className="font-semibold text-3xl">Rules</p>
-                    <p>(replacements, exclusions, etc.)</p>
-                </div>
-                <div className="flex flex-col rounded-4xl bg-slate-50 px-5 py-3 w-100">
-                    Results
+                    <div className="flex flex-col rounded-4xl bg-slate-50 px-5 py-3 w-100">
+                        Results
+                    </div>
                 </div>
             </div>
-        </div>
+        </WordGeneratorContext.Provider>
     );
 }

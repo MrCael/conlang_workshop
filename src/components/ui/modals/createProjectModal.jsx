@@ -51,8 +51,8 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
     }, ["Escape"]);
 
     const modalValidation = async () => {
+        const invalidInputs = [];
         let valid = true;
-        let invalidInputs = [];
 
         setTypeError(null);
         setStructureError(null);

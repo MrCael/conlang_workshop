@@ -8,6 +8,7 @@ import { UserContext } from "../components/contextProviders/userProvider";
 import { GlobalLayoutContext } from "../components/contextProviders/globalLayoutProvider";
 import { ToolLayoutContext } from "../components/contextProviders/toolLayoutProvider";
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
+import { WordGeneratorContext } from "../components/pages/tools/wordGenerator";
 
 /* This hook detects clicks outside the component it is attached to */
 export function useOnClickOutside(callback, refs) {
@@ -77,4 +78,9 @@ export function useOnKeyPressed(callback, keyList, ref = useRef()) {
     }, [ref]);
 
     return ref;
+}
+
+/* This hook uses the WordGeneratorContext to provide necessary word generator state variables to section components */
+export function useWordGenerator() {
+    return useContext(WordGeneratorContext);
 }
