@@ -23,11 +23,11 @@ const inputBoxVariants = cva(
     }
 );
 
-export const InputBox = forwardRef(({ type, placeholder, className, width, onChange = () => {}, CondIcon, autoFocus = false }, ref) => {
+export const InputBox = forwardRef(({ type, placeholder, defaultValue = "", className, width, onChange = () => {}, CondIcon, autoFocus = false }, ref) => {
     return (
         <label className={className}>
             <div className={cn(inputBoxVariants({ width }))}>
-                <input ref={ref} type={type} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={cn("rounded-md p-2 outline-none", `w-${width}`)} autoFocus={autoFocus} />
+                <input ref={ref} type={type} placeholder={placeholder} value={defaultValue} onChange={(e) => onChange(e.target.value)} className={cn("rounded-md p-2 outline-none", `w-${width}`)} autoFocus={autoFocus} />
                 <CondIcon />
             </div>
         </label>

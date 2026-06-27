@@ -2,7 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useImmer } from "use-immer";
-import { useCallback, useState, createContext, useRef } from "react";
+import { useCallback, useState, createContext, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 
 /* External Components */
@@ -30,7 +30,7 @@ export const WordGeneratorContext = createContext();
 */
 
 function PhonemeDisplay() {
-    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown } = useWordGenerator();
+    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown, setDefaultClassName, setDefaultPhonemes } = useWordGenerator();
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
@@ -54,22 +54,22 @@ function PhonemeDisplay() {
                 <SortableContext items={classes} strategy={verticalListSortingStrategy}>
                     <div className="flex flex-col gap-2">
                         {classes.map((_class, classIndex) => {
-                            const classTitle = _class.title;
+                            const className = _class.name;
                             const phonemes = _class.phonemes;
-                            const phonemeList = phonemes.join(", ");
+                            const phonemeText = phonemes.join(", ");
 
                             const options = [
                                 {
                                     label: "Edit",
-                                    action: () => {}
-                                },
-                                {
-                                    label: "Duplicate",
-                                    action: () => setClasses((draft) => { draft.splice(classIndex + 1, 0, { id: classes.length, title: classTitle, phonemes: phonemes}) })
+                                    action: () => {
+                                        setDefaultClassName(className);
+                                        setDefaultPhonemes(phonemeText);
+                                        setClassModalShown(true);
+                                    }
                                 },
                                 {
                                     label: "Copy Text",
-                                    action: async () => await navigator.clipboard.writeText(`${classTitle} = ${phonemeList}`)
+                                    action: async () => await navigator.clipboard.writeText(`${className} = ${phonemeText}`)
                                 },
                                 {
                                     label: "Delete",
@@ -78,12 +78,12 @@ function PhonemeDisplay() {
                             ];
 
                             return (
-                                <SortableItem key={_class.id} id={_class.id}  className="flex flex-row gap-2 bg-slate-50 rounded-full p-3 items-center">
+                                <SortableItem key={className} id={className}  className="flex flex-row gap-2 bg-slate-50 rounded-full p-3 items-center">
                                     <div className="flex flex-row justify-between w-full">
                                         <p className="flex flex-row gap-2 items-center text-lg">
-                                            {classTitle}
+                                            {className}
                                             <Equal size={20} />
-                                            {phonemeList}
+                                            {phonemeText}
                                         </p>
                                         <OptionsPopover iconSize={20} position="topRightTopLeft" borderColor="slate" options={options} className="self-start" />
                                     </div>
@@ -97,7 +97,7 @@ function PhonemeDisplay() {
     } else {
         display = (
             <div className="flex flex-col items-center gap-4">
-                <div className="flex flex-col text-xl items-center">
+                <div className="flex flex-col text-lg items-center">
                     <p>
                         You have not defined any phoneme classes yet.
                     </p>
@@ -105,8 +105,8 @@ function PhonemeDisplay() {
                         Add some now!
                     </p>
                 </div>
-                <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center text-xl bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
-                    <Plus size={28} />Add Class
+                <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center text-lg bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                    <Plus size={25} />Add Class
                 </button>
             </div>
         );
@@ -154,8 +154,9 @@ function PhonemeDisplay() {
 
 export function WordGenerator() {
     const [phonemesShown, setPhonemesShown] = useState(true);
-    const [allPhonemes, setAllPhonemes] = useState(["p", "t", "k", "q", "a", "e", "i", "o", "u"]);
     const [classes, setClasses] = useImmer([]);
+    const [defaultClassName, setDefaultClassName] = useState("");
+    const [defaultPhonemes, setDefaultPhonemes] = useState("");
 
     const [classModalShown, setClassModalShown] = useState(false);
 
@@ -165,8 +166,7 @@ export function WordGenerator() {
     };
 
     return (
-        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, allPhonemes, setAllPhonemes, classes, setClasses, classModalShown, setClassModalShown}}>
-            {/* Add Class Modal */}
+        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes}}>
             <AddPhonemeClassModal />
             <div className="flex-1 flex flex-col gap-2">
                 <div className="flex flex-row justify-between items-center">
