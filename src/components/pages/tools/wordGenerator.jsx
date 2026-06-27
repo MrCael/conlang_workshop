@@ -30,14 +30,14 @@ export const WordGeneratorContext = createContext();
 */
 
 function PhonemeDisplay() {
-    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown, setDefaultClassName, setDefaultPhonemes } = useWordGenerator();
+    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown, setDefaultClassName, setDefaultPhonemes, setDefaultClassId } = useWordGenerator();
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
 
         if (over && active.id !== over.id) setClasses((draft) => {
-            const oldIndex = draft.findIndex(_class => _class.id === active.id);
-            const newIndex = draft.findIndex(_class => _class.id === over.id);
+            const oldIndex = draft.findIndex(_class => _class.name === active.id);
+            const newIndex = draft.findIndex(_class => _class.name === over.id);
 
             return arrayMove(draft, oldIndex, newIndex);
         });
@@ -51,7 +51,7 @@ function PhonemeDisplay() {
     if (classes.length > 0) {
         display = (
             <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToParentElement]} /* sensors={sensors} */>
-                <SortableContext items={classes} strategy={verticalListSortingStrategy}>
+                <SortableContext items={classes.map((_class) => _class.name)} strategy={verticalListSortingStrategy}>
                     <div className="flex flex-col gap-2">
                         {classes.map((_class, classIndex) => {
                             const className = _class.name;
@@ -64,6 +64,7 @@ function PhonemeDisplay() {
                                     action: () => {
                                         setDefaultClassName(className);
                                         setDefaultPhonemes(phonemeText);
+                                        setDefaultClassId(className);
                                         setClassModalShown(true);
                                     }
                                 },
@@ -157,6 +158,7 @@ export function WordGenerator() {
     const [classes, setClasses] = useImmer([]);
     const [defaultClassName, setDefaultClassName] = useState("");
     const [defaultPhonemes, setDefaultPhonemes] = useState("");
+    const [defaultClassId, setDefaultClassId] = useState(null);
 
     const [classModalShown, setClassModalShown] = useState(false);
 
@@ -166,7 +168,7 @@ export function WordGenerator() {
     };
 
     return (
-        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes}}>
+        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId}}>
             <AddPhonemeClassModal />
             <div className="flex-1 flex flex-col gap-2">
                 <div className="flex flex-row justify-between items-center">

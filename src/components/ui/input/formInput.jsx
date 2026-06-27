@@ -11,7 +11,7 @@ import { Error } from "../error";
 import { Icon as IconButton } from "../icon";
 import { InputBox } from "./inputBox";
 
-export const Input = forwardRef(({ type = "text", title, placeholder, defaultValue = "", onChange, error, children = null, autoFocus = false }, ref) => {
+export const Input = forwardRef(({ type = "text", title, subTitle = null, placeholder, defaultValue = "", onChange, error, children = null, autoFocus = false }, ref) => {
     const [functionalType, setFunctionalType] = useState(type);
 
     /*   
@@ -34,9 +34,16 @@ export const Input = forwardRef(({ type = "text", title, placeholder, defaultVal
 
     return (
         <div className="flex flex-col gap-2">
-            <p>
-                {title}
-            </p>
+            <div className="flex flex-col">
+                <p>
+                    {title}
+                </p>
+                {subTitle && (
+                    <p className="text-slate-500 text-sm">
+                        {subTitle}
+                    </p>
+                )}
+            </div>
             <InputBox ref={ref} type={functionalType} placeholder={placeholder} defaultValue={defaultValue} width={100} onChange={onChange} CondIcon={ShowHideIcon} className="peer" autoFocus={autoFocus} />
             <Error message={error} />
             {children}
