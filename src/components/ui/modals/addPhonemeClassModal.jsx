@@ -28,9 +28,14 @@ export function AddPhonemeClassModal()  {
     const closeModal = () => {
         setClassName("");
         setDefaultClassName("");
+        setNameError(null);
+
         setPhonemeText("");
         setDefaultPhonemes("");
+        setPhonemesError(null);
+        
         setEditingId(null);
+        setDefaultClassId(null);
         setClassModalShown(false);
     };
 
