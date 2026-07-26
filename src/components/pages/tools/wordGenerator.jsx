@@ -114,7 +114,7 @@ function PhonemeDisplay() {
     }
 
     return (
-        <>
+        <div className="flex flex-col gap-2">
             <div className="flex flex-row justify-between">
                 <div className="flex flex-row gap-1 items-center">
                     <p className="font-semibold text-3xl ml-6">
@@ -139,18 +139,18 @@ function PhonemeDisplay() {
             <AnimatePresence initial={false}>
                 {phonemesShown && (
                     <motion.div
-                        initial={{ height: 0, paddingTop: 0, paddingBottom: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.1 } } }}
-                        animate={{ height: "auto", paddingTop: 12, paddingBottom: 12, marginTop: 0, transition: { duration: 0.1, height: { delay: 0.1, duration: 0.3 }, paddingTop: { delay: 0.1, duration: 0.3 }, paddingBottom: { delay: 0.1, duration: 0.3 } } }}
-                        exit={{ height: 0, paddingTop: 0, paddingBottom: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.1 } } }}
+                        initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
+                        animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
+                        exit={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         className="rounded-4xl bg-slate-200 overflow-hidden"
                     >
-                        <div className="flex flex-col px-3 max-h-60 gap-2 overflow-y-scroll rounded-4xl">
+                        <div className="flex flex-col p-3 max-h-60 gap-2 overflow-y-scroll rounded-4xl">
                             {display}
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
-        </>
+        </div>
     );
 }
 
