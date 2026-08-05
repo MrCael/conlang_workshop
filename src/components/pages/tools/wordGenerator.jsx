@@ -30,7 +30,7 @@ export const WordGeneratorContext = createContext();
 */
 
 function PhonemeDisplay() {
-    const { phonemesShown, setPhonemesShown, classes, setClasses, setClassModalShown, setDefaultClassName, setDefaultPhonemes, setDefaultClassId } = useWordGenerator();
+    const { classesShown, setClassesShown, classes, setClasses, setClassModalShown, setDefaultClassName, setDefaultPhonemes, setDefaultClassId } = useWordGenerator();
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
@@ -69,7 +69,7 @@ function PhonemeDisplay() {
                                     }
                                 },
                                 {
-                                    label: "Copy Text",
+                                    label: "Copy Class",
                                     action: async () => await navigator.clipboard.writeText(`${className} = ${phonemeText}`)
                                 },
                                 {
@@ -120,7 +120,7 @@ function PhonemeDisplay() {
                     <p className="font-semibold text-3xl ml-6">
                         Phoneme Classes
                     </p>
-                    <button onClick={() => setPhonemesShown(!phonemesShown)} className="cursor-pointer fit-content">
+                    <button onClick={() => setClassesShown(!classesShown)} className="cursor-pointer fit-content">
                         <ChevronDown size={25} />
                     </button>
                 </div>
@@ -131,13 +131,135 @@ function PhonemeDisplay() {
                         </button>
                     )}
                     <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                        Import
+                        Import Classes
                     </button>
                 </div>
             </div>
             {/* Allow sections to remember where they were scrolled to when re opened */}
             <AnimatePresence initial={false}>
-                {phonemesShown && (
+                {classesShown && (
+                    <motion.div
+                        initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
+                        animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
+                        exit={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
+                        className="rounded-4xl bg-slate-200 overflow-hidden"
+                    >
+                        <div className="flex flex-col p-3 max-h-60 gap-2 overflow-y-scroll rounded-4xl">
+                            {display}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+}
+
+function PhonotacticsDisplay() {
+    const { phonotacticsShown, setPhonotacticsShown, phonotactics, setPhonotactics, setPhonotacticsModalShown, setDefaultStructure } = useWordGenerator();
+
+    /* Can I move this to the utils file? */
+    const handleDragEnd = (event) => {
+        const { active, over } = event;
+
+        if (over && active.id !== over.id) setPhonotactics((draft) => {
+            const oldIndex = draft.findIndex(_class => _class.name === active.id);
+            const newIndex = draft.findIndex(_class => _class.name === over.id);
+
+            return arrayMove(draft, oldIndex, newIndex);
+        });
+    };
+
+    /* The following should be tested to make dragging more consistent with mobile use */
+    /* const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } })); */
+
+    let display;
+
+    console.log(phonotactics);
+
+    if (phonotactics.length > 0) {
+        display = (
+            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToParentElement]} /* sensors={sensors} */>
+                <SortableContext items={phonotactics} strategy={verticalListSortingStrategy}>
+                    <div className="flex flex-col gap-2">
+                        {phonotactics.map((phonotactic, phonotacticIndex) => {
+                            const options = [
+                                {
+                                    label: "Edit",
+                                    action: () => {
+                                        setDefaultStructure(phonotactic);
+                                        setPhonotacticsModalShown(true);
+                                    }
+                                },
+                                {
+                                    label: "Copy Class",
+                                    action: async () => await navigator.clipboard.writeText(phonotactic)
+                                },
+                                {
+                                    label: "Delete",
+                                    action: () => setPhonotactics((draft) => { draft.splice(phonotacticIndex, 1) })
+                                }
+                            ];
+
+                            return (
+                                <SortableItem key={phonotactic} id={phonotactic}  className="flex flex-row gap-2 bg-slate-50 rounded-full p-3 items-center">
+                                    <div className="flex flex-row justify-between w-full">
+                                        <p className="flex flex-row gap-2 items-center text-lg">
+                                            {className}
+                                            <Equal size={20} />
+                                            {phonemeText}
+                                        </p>
+                                        <OptionsPopover iconSize={20} position="topRightTopLeft" borderColor="slate" options={options} className="self-start" />
+                                    </div>
+                                </SortableItem>
+                            );
+                        })}
+                    </div>
+                </SortableContext>
+            </DndContext>
+        );
+    } else {
+        display = (
+            <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col text-lg items-center">
+                    <p>
+                        You have not defined any word structures yet.
+                    </p>
+                    <p>
+                        Add some now!
+                    </p>
+                </div>
+                <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center text-lg bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                    <Plus size={25} />Add Structure
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-2">
+            <div className="flex flex-row justify-between">
+                <div className="flex flex-row gap-1 items-center">
+                    <p className="font-semibold text-3xl ml-6">
+                        Phoneme Classes
+                    </p>
+                    <button onClick={() => setPhonotacticsShown(!phonotacticsShown)} className="cursor-pointer fit-content">
+                        <ChevronDown size={25} />
+                    </button>
+                </div>
+                <div className="flex flex-row gap-2">
+                    {phonotactics.length > 0 && (
+                        <button onClick={() => setPhonotacticsModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                            <Plus />Add
+                        </button>
+                    )}
+                    <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                        Import Phonotactics
+                    </button>
+                </div>
+            </div>
+            {/* Allow sections to remember where they were scrolled to when re opened */}
+            <AnimatePresence initial={false}>
+                {phonotacticsShown && (
                     <motion.div
                         initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
@@ -155,21 +277,26 @@ function PhonemeDisplay() {
 }
 
 export function WordGenerator() {
-    const [phonemesShown, setPhonemesShown] = useState(true);
+    const [classesShown, setClassesShown] = useState(true);
     const [classes, setClasses] = useImmer([]);
     const [defaultClassName, setDefaultClassName] = useState("");
     const [defaultPhonemes, setDefaultPhonemes] = useState("");
     const [defaultClassId, setDefaultClassId] = useState(null);
 
+    const [phonotacticsShown, setPhonotacticsShown] = useState(true);
+    const [phonotactics, setPhonotactics] = useImmer([]);
+    const [defaultStructure, setDefaultStructure] = useState("");
+
     const [classModalShown, setClassModalShown] = useState(false);
+    const [phonotacticsModalShown, setPhonotacticsModalShown] = useState(false);
 
     const clearGenerator = () => {
-        setPhonemes([]);
         setClasses([]);
+        setPhonotactics([]);
     };
 
     return (
-        <WordGeneratorContext.Provider value={{ phonemesShown, setPhonemesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId}}>
+        <WordGeneratorContext.Provider value={{ classesShown, setClassesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId, phonotactics, setPhonotactics, phonotacticsShown, setPhonotacticsShown, phonotacticsModalShown, setPhonotacticsModalShown, defaultStructure, setDefaultStructure }}>
             <AddPhonemeClassModal />
             <div className="flex-1 flex flex-col gap-2">
                 <div className="flex flex-row justify-between items-center">
@@ -183,7 +310,7 @@ export function WordGenerator() {
                 <div className="flex-1 flex flex-row gap-2">
                     <div className="flex flex-col flex-1 rounded-4xl bg-violet-300 p-3 gap-2">
                         <PhonemeDisplay />
-                        <p className="font-semibold text-3xl ml-6">Phonotactics</p>
+                        <PhonotacticsDisplay />                        
                         <p className="font-semibold text-3xl ml-6">Rules</p>
                         <p>(replacements, exclusions, etc.)</p>
                     </div>
