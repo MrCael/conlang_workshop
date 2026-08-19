@@ -6,7 +6,7 @@ import { useCallback, useState, createContext, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 
 /* External Components */
-import { Plus, Equal, EllipsisVertical, GripVertical, ChevronDown } from "lucide-react";
+import { Plus, Equal, EllipsisVertical, GripVertical, ChevronUp } from "lucide-react";
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
@@ -19,6 +19,7 @@ import { useWordGenerator, useOnKeyPressed } from "../../../functions/hooks";
 import { OptionsPopover } from "../../ui/optionsPopover";
 import { SortableItem } from "../../ui/sortableItem";
 import { AddPhonemeClassModal } from "../../ui/modals/addPhonemeClassModal";
+import { AddPhonotacticModal } from "../../ui/modals/addPhonotacticModal";
 
 export const WordGeneratorContext = createContext();
 
@@ -120,9 +121,14 @@ function PhonemeDisplay() {
                     <p className="font-semibold text-3xl ml-6">
                         Phoneme Classes
                     </p>
-                    <button onClick={() => setClassesShown(!classesShown)} className="cursor-pointer fit-content">
-                        <ChevronDown size={25} />
-                    </button>
+                    <motion.button
+                        animate={{ rotate: classesShown ? 0 : 180 }}
+                        transition={{ duration: 0.3}}
+                        onClick={() => setClassesShown(!classesShown)}
+                        className="cursor-pointer fit-content"
+                    >
+                        <ChevronUp size={25} />
+                    </motion.button>
                 </div>
                 <div className="flex flex-row gap-2">
                     {classes.length > 0 && (
@@ -222,14 +228,14 @@ function PhonotacticsDisplay() {
             <div className="flex flex-col items-center gap-4">
                 <div className="flex flex-col text-lg items-center">
                     <p>
-                        You have not defined any word structures yet.
+                        You have not defined any phonotactic patterns yet.
                     </p>
                     <p>
                         Add some now!
                     </p>
                 </div>
                 <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center text-lg bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 w-fit pr-3 pl-2 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
-                    <Plus size={25} />Add Structure
+                    <Plus size={25} />Add Pattern
                 </button>
             </div>
         );
@@ -240,11 +246,16 @@ function PhonotacticsDisplay() {
             <div className="flex flex-row justify-between">
                 <div className="flex flex-row gap-1 items-center">
                     <p className="font-semibold text-3xl ml-6">
-                        Phoneme Classes
+                        Phonotactic Patterns
                     </p>
-                    <button onClick={() => setPhonotacticsShown(!phonotacticsShown)} className="cursor-pointer fit-content">
-                        <ChevronDown size={25} />
-                    </button>
+                    <motion.button
+                        animate={{ rotate: phonotacticsShown ? 0 : 180 }}
+                        transition={{ duration: 0.3}}
+                        onClick={() => setPhonotacticsShown(!phonotacticsShown)}
+                        className="cursor-pointer fit-content"
+                    >
+                        <ChevronUp size={25} />
+                    </motion.button>
                 </div>
                 <div className="flex flex-row gap-2">
                     {phonotactics.length > 0 && (
@@ -253,7 +264,7 @@ function PhonotacticsDisplay() {
                         </button>
                     )}
                     <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                        Import Phonotactics
+                        Import Patterns
                     </button>
                 </div>
             </div>
@@ -277,6 +288,8 @@ function PhonotacticsDisplay() {
 }
 
 export function WordGenerator() {
+    const [phonologyShown, setPhonologyShown] = useState(true);
+
     const [classesShown, setClassesShown] = useState(true);
     const [classes, setClasses] = useImmer([]);
     const [defaultClassName, setDefaultClassName] = useState("");
@@ -297,24 +310,70 @@ export function WordGenerator() {
 
     return (
         <WordGeneratorContext.Provider value={{ classesShown, setClassesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId, phonotactics, setPhonotactics, phonotacticsShown, setPhonotacticsShown, phonotacticsModalShown, setPhonotacticsModalShown, defaultStructure, setDefaultStructure }}>
-            <AddPhonemeClassModal />
-            <div className="flex-1 flex flex-col gap-2">
-                <div className="flex flex-row justify-between items-center">
-                    <p className="font-bold text-4xl pl-4">
-                        Word Generator
-                    </p>
-                    <button onClick={clearGenerator} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                        Clear
-                    </button>
-                </div>
-                <div className="flex-1 flex flex-row gap-2">
-                    <div className="flex flex-col flex-1 rounded-4xl bg-violet-300 p-3 gap-2">
-                        <PhonemeDisplay />
+            {/* <AddPhonemeClassModal />
+            <AddPhonotacticModal /> */}
+            <div className="flex-1 grid grid-cols-3 gap-2">
+                <div className="flex flex-col col-span-2 gap-2">
+                    <div className="flex flex-row justify-between items-center">
+                        <h1 className="font-bold text-4xl pl-4">
+                            Word Generator
+                        </h1>
+                        <button onClick={clearGenerator} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            Clear
+                        </button>
+                    </div>
+                    <div className="flex flex-col flex-1 rounded-4xl bg-violet-300 px-2 py-3 gap-2">
+                        <div className="flex flex-col gap-2">
+                            <div className="flex flex-row gap-2">
+                                <h2 className="font-semibold text-3xl ml-5">
+                                    Phonology
+                                </h2>
+                                <motion.button
+                                    animate={{ rotate: phonologyShown ? 0 : 180 }}
+                                    transition={{ duration: 0.3}}
+                                    onClick={() => setPhonologyShown(!phonologyShown)}
+                                    className="cursor-pointer fit-content"
+                                >
+                                    <ChevronUp size={25} />
+                                </motion.button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="font-semibold text-xl ml-5">
+                                        Phonemes
+                                    </h3>
+                                    <div className="flex flex-col gap-2 text-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+                                        <p>You have not defined any phonemes yet.</p>
+                                        <p>Add some now!</p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="font-semibold text-xl ml-5">
+                                        Classes
+                                    </h3>
+                                    <div className="flex flex-col gap-2 text-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+                                        <p>You have not defined any classes yet.</p>
+                                        <p>Add some now!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* <PhonemeDisplay />
                         <PhonotacticsDisplay />                        
                         <p className="font-semibold text-3xl ml-6">Rules</p>
-                        <p>(replacements, exclusions, etc.)</p>
+                        <p>(replacements, exclusions, etc.)</p> */}
                     </div>
-                    <div className="flex flex-col rounded-4xl bg-slate-50 px-5 py-3 w-100">
+                </div>
+                <div className="flex flex-col col-span-1 gap-2">
+                    <div className="flex flex-row gap-2 justify-end">
+                        <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            Export
+                        </button>
+                        <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                            Clear
+                        </button>
+                    </div>
+                    <div className="flex-1 flex flex-col rounded-4xl bg-slate-50 px-5 py-3">
                         Results
                     </div>
                 </div>
