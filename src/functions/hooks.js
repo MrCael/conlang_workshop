@@ -6,7 +6,6 @@ import { useRef, useEffect, useContext } from "react";
 /* Internal Constants */
 import { UserContext } from "../components/contextProviders/userProvider";
 import { GlobalLayoutContext } from "../components/contextProviders/globalLayoutProvider";
-import { ToolLayoutContext } from "../components/contextProviders/toolLayoutProvider";
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
 import { WordGeneratorContext } from "../components/pages/tools/wordGenerator";
 
@@ -43,11 +42,6 @@ export function useUser() {
 /* This hook uses the GlobalLayoutContext to pull in the state variable that toggles the global sidebar */
 export function useGlobalLayout() {
     return useContext(GlobalLayoutContext);
-}
-
-/* This hook uses the ToolLayoutContext to pull in the state variable that toggles the tool sidebar */
-export function useToolLayout() {
-    return useContext(ToolLayoutContext);
 }
 
 /* This hook uses the ScrollContext to allow content in a page to scroll only when necessary */

@@ -78,29 +78,6 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
 }
 
 /*
-    This function returns all tools sidebar items
-*/
-export function getToolsSidebarItems(isCollapsed, setIsCollapsed, navigate) {
-    return [
-        {
-            title: "Menu",
-            onClick: () => setIsCollapsed(!isCollapsed),
-            Source: PanelLeft
-        },
-        {
-            title: "Word Generator",
-            onClick: () => navigate("/editor/word-generator"),
-            Source: Sparkle
-        },
-        {
-            title: "Grammar Tables",
-            onClick: () => navigate("/editor/grammar-tables"),
-            Source: LayoutDashboard
-        }
-    ];
-}
-
-/*
     This function returns all logged in header popover items
 */
 export function getHeaderPopoverItems(haveUnread, notificationsShown, setNotificationsShown, notificationMenu, userMenuShown, setUserMenuShown, userMenu) {
