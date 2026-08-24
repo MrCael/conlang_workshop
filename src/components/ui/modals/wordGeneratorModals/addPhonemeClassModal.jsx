@@ -4,15 +4,15 @@ import React from "react";
 import { useRef, useState, useEffect } from "react";
 
 /* Internal Functions */
-import { useWordGenerator } from "../../../functions/hooks";
-import { useOnKeyPressed } from "../../../functions/hooks";
+import { useWordGenerator } from "../../../../functions/hooks";
+import { useOnKeyPressed } from "../../../../functions/hooks";
 
 /* Internal Components */
-import { Modal } from "./modal";
-import { Card } from "../card";
-import { Input as UIInput } from "../input/formInput";
+import { Modal } from "../modal";
+import { Card } from "../../card";
+import { Input as UIInput } from "../../input/formInput";
 
-export function AddPhonotacticModal()  {
+export function AddPhonemeClassModal()  {
     const { classModalShown, setClassModalShown, setClasses, classes, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId } = useWordGenerator();
 
     const [className, setClassName] = useState(defaultClassName);
@@ -106,11 +106,12 @@ export function AddPhonotacticModal()  {
     }, [classModalShown, defaultClassName, defaultPhonemes]);
 
     return (
-        <Modal ref={modalRef} isOpen={false}>
+        <Modal ref={modalRef} isOpen={classModalShown}>
             <Card variant="form" className="flex flex-col items-start gap-8 pb-6">
-                <p className="font-semibold text-2xl">New Phonotactic Pattern</p>
+                <p className="font-semibold text-2xl">New Phoneme Class</p>
                 <div className="flex flex-col gap-2">
-                    <UIInput ref={phonemesRef} title="Pattern" type="text" placeholder="CVC" defaultValue={phonemeText} onChange={setPhonemeText} error={phonemesError} autoFocus />
+                    <UIInput ref={nameRef} title="Class Name" type="text" placeholder="V" defaultValue={className} onChange={setClassName} error={nameError} autoFocus />
+                    <UIInput ref={phonemesRef} title="Phonemes" subTitle="Separated by , or [space]" type="text" placeholder="a, e, i, o, u" defaultValue={phonemeText} onChange={setPhonemeText} error={phonemesError} />
                 </div>
                 <div className="flex flex-row gap-16 self-center">
                     <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">

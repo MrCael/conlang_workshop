@@ -84,3 +84,13 @@ export function useOnKeyPressed(callback, keyList, ref = useRef()) {
 export function useWordGenerator() {
     return useContext(WordGeneratorContext);
 }
+
+/* This hook functions the same as the useEffect hook, but does not run on initial render */
+export function useUpdateEffect(callback, dependencies) {
+    const isFirstRender = useRef(true);
+
+    useEffect(() => {
+        if (isFirstRender.current) isFirstRender.current = false;
+        else return callback();
+    }, dependencies);
+}

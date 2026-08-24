@@ -33,6 +33,7 @@ These are some potential UI/UX fixes/features to add:
 - Format for different screen sizes
 - Create a new homepage (Don't do this until the entire website takes shape. That way I'll know what to include.)
 - Organize `db_architecture.md`
+- Make sure authentication works somehow
 
 ### Small
 
@@ -46,6 +47,7 @@ These are some potential UI/UX fixes/features to add:
 - Fix bug where a sidebar link stays focused when clicking on it if it corresponds to the current page
 - Reformat imports at beginning of all pages to just separate external and internal imports
 - Show scroll bar when content becomes larger than max dimensions
+- Fix jump when toggling sections on word generator page
 
 ### Features
 
