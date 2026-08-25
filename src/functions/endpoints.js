@@ -84,7 +84,7 @@ export function updateProjectApi(projectType, projectId, updates) {
     If unsuccessful, returns the status and a message
 */
 export async function getProjectsApi(filters) {
-    const { type, ecosystemId = null, parentId = null, visibility, deleted, getPath = false } = filters;
+    const { type, ecosystemId = null, parentId = null, visibility = "all", deleted = false, getPath = false } = filters;
     const params = {};
 
     if (type === "ecosystem") params["projectType"] = "ecosystem";

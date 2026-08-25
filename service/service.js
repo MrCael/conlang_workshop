@@ -98,7 +98,7 @@ apiRouter.post("/login", async (req, res) => {
     } catch (err) {
         console.log(err);
 
-        if (err.message === "INVALID_CREDENTIALS") return res.status(401).json({ error: "Invalid credentials" });
+        if (err.message === "INVALID_CREDENTIALS") return res.status(401).json({ error: "Username or password is incorrect" });
 
         return res.status(500).json({ error: "Server error" });
     }

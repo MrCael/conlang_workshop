@@ -47,6 +47,10 @@ export function Projects() {
         await createProjectRef.current?.refreshParentSelect();
     }, [getProjects, filters, createProjectRef.current?.refreshParentSelect]);
 
+    /*
+        This function fetches project filters and projects based on those filters.
+        This function funs on page load
+    */
     const getProjectFilters = useCallback(async () => {
         const result = await getProjectFiltersApi();
         const data = result.data;
