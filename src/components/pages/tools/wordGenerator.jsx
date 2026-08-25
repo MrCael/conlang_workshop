@@ -16,6 +16,7 @@ import { AnimatePresence } from "framer-motion";
 import { useWordGenerator, useOnKeyPressed, useUpdateEffect } from "../../../functions/hooks";
 
 /* Internal Components */
+import { PhonemeModal } from "../../ui/modals/wordGeneratorModals/phonemeModal";
 
 export const WordGeneratorContext = createContext();
 
@@ -43,7 +44,7 @@ function BulkAddInput() {
 }
 
 function PhonologyDisplay() {
-    const { phonologyShown, setPhonologyShown } = useWordGenerator();
+    const { phonologyShown, setPhonologyShown, setPhonemeModalShown } = useWordGenerator();
 
     return (
         <div className="flex flex-col gap-2">
@@ -76,7 +77,7 @@ function PhonologyDisplay() {
                                 <p className="text-center">
                                     You haven't defined any phonemes yet.<br />Add some now!
                                 </p>
-                                <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
                                     Add Phoneme
                                 </button>
                             </div>
@@ -102,8 +103,8 @@ function PhonologyDisplay() {
     );
 }
 
-function NewPhonotacticsDisplay() {
-    const { newPhonotacticsShown, setNewPhonotacticsShown } = useWordGenerator();
+function PhonotacticsDisplay() {
+    const { phonotacticsShown, setPhonotacticsShown } = useWordGenerator();
     
     return (
         <div className="flex flex-col gap-2">
@@ -112,16 +113,16 @@ function NewPhonotacticsDisplay() {
                     Phonotactics
                 </h2>
                 <motion.button
-                    animate={{ rotate: newPhonotacticsShown ? 0 : 180 }}
+                    animate={{ rotate: phonotacticsShown ? 0 : 180 }}
                     transition={{ duration: 0.3}}
-                    onClick={() => setNewPhonotacticsShown(!newPhonotacticsShown)}
+                    onClick={() => setPhonotacticsShown(!phonotacticsShown)}
                     className="cursor-pointer fit-content outline-none focus:text-violet-400"
                 >
                     <ChevronUp size={25} />
                 </motion.button>
             </div>
             <AnimatePresence initial={false}>
-                {newPhonotacticsShown && (
+                {phonotacticsShown && (
                     <motion.div
                         initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
@@ -213,33 +214,35 @@ function RulesDisplay() {
 }
 
 export function WordGenerator() {
+    /* Phonology Section State Variables */
     const [phonologyShown, setPhonologyShown] = useState(true);
-    const [newPhonotacticsShown, setNewPhonotacticsShown] = useState(true);
-    const [rulesShown, setRulesShown] = useState(true);
-    const [bulkAddShown, setBulkAddShown] = useState(false);
-
-    const [classesShown, setClassesShown] = useState(true);
-    const [classes, setClasses] = useImmer([]);
-    const [defaultClassName, setDefaultClassName] = useState("");
-    const [defaultPhonemes, setDefaultPhonemes] = useState("");
-    const [defaultClassId, setDefaultClassId] = useState(null);
-
-    const [phonotacticsShown, setPhonotacticsShown] = useState(true);
-    const [phonotactics, setPhonotactics] = useImmer([]);
-    const [defaultStructure, setDefaultStructure] = useState("");
-
+    const [phonemeModalShown, setPhonemeModalShown] = useState(false);
+    const [phonemes, setPhonemes] = useImmer([]);
     const [classModalShown, setClassModalShown] = useState(false);
-    const [phonotacticsModalShown, setPhonotacticsModalShown] = useState(false);
+    const [classes, setClasses] = useImmer([]);
+
+    /* Phonotactics Section State Variables */
+    const [phonotacticsShown, setPhonotacticsShown] = useState(true);
+    const [syllableModalShown, setSyllableModalShown] = useState(false);
+    const [syllableStructures, setSyllableStructures] = useImmer([]);
+    const [wordModalShown, setWordModalShown] = useState(false);
+    const [wordStructures, setWordStructures] = useImmer([]);
+
+    /* Rules Section State Variables */
+    const [rulesShown, setRulesShown] = useState(true);
+    const [rulesModalShown, setRulesModalShown] = useState(false);
+    const [rules, setRules] = useImmer([]);
+
+    /* Misc State Variables */
+    const [bulkAddShown, setBulkAddShown] = useState(false);
 
     const scrollRef = useRef(null);
 
-    const clearGenerator = () => {
-        setClasses([]);
-        setPhonotactics([]);
-    };
+    const clearGenerator = () => {};
 
     return (
-        <WordGeneratorContext.Provider value={{ classesShown, setClassesShown, classes, setClasses, classModalShown, setClassModalShown, defaultClassName, setDefaultClassName, defaultPhonemes, setDefaultPhonemes, defaultClassId, setDefaultClassId, phonotactics, setPhonotactics, phonotacticsShown, setPhonotacticsShown, phonotacticsModalShown, setPhonotacticsModalShown, defaultStructure, setDefaultStructure, phonologyShown, setPhonologyShown, newPhonotacticsShown, setNewPhonotacticsShown, rulesShown, setRulesShown, bulkAddShown, setBulkAddShown, scrollRef }}>
+        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, classModalShown, setClassModalShown, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, bulkAddShown, setBulkAddShown, scrollRef }}>
+            <PhonemeModal />
             <div className="flex-1 grid grid-cols-3 gap-2">
                 <div className="flex flex-col col-span-2 gap-2 min-h-0">
                     <div className="flex flex-row justify-between items-center">
@@ -260,7 +263,7 @@ export function WordGenerator() {
                         <div ref={scrollRef} className="absolute inset-0 overflow-y-scroll rounded-4xl pr-3 pl-2 pt-3 pb-2 overflow-anchor-none">
                             <div className="flex flex-col gap-4">
                                 <PhonologyDisplay />
-                                <NewPhonotacticsDisplay />
+                                <PhonotacticsDisplay />
                                 <RulesDisplay />
                             </div>
                         </div>
