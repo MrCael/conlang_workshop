@@ -24,6 +24,10 @@ export function PhonemeModal() {
 
     const closeModal = () => {
         setPhonemeModalShown(false);
+        setPhoneme(null);
+        setPhonemeError(null);
+        setRomanization(null);
+        setClasses([]);
     };
 
     const modalRef = useOnKeyPressed((e) => {
