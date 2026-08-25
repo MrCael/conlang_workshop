@@ -48,6 +48,7 @@ These are some potential UI/UX fixes/features to add:
 - Reformat imports at beginning of all pages to just separate external and internal imports
 - Show scroll bar when content becomes larger than max dimensions
 - Fix jump when toggling sections on word generator page
+- Fix sidebar text appearing on page reload when collapsed
 
 ### Features
 
