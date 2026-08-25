@@ -196,7 +196,7 @@ apiRouter.get("/me", utils.authenticateUser, async (req, res) => {
             return user;
         });
 
-        return res.status(200).json({ user });
+        return res.status(200).json(user);
     } catch (err) {
         console.log(err);
 
