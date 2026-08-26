@@ -14,6 +14,7 @@ import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
 import { useWordGenerator, useOnKeyPressed, useUpdateEffect } from "../../../functions/hooks";
+import { cn } from "../../../functions/utils";
 
 /* Internal Components */
 import { PhonemeModal } from "../../ui/modals/wordGeneratorModals/phonemeModal";
@@ -45,7 +46,7 @@ function BulkAddInput() {
 }
 
 function PhonologyDisplay() {
-    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, classes } = useWordGenerator();
+    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, classes, setClasses } = useWordGenerator();
 
     let phonemeDisplay;
     let classDisplay;
@@ -100,27 +101,52 @@ function PhonologyDisplay() {
         <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
             <div className="p-3 max-h-50 overflow-y-auto">
                 <div className="flex flex-col gap-2">
-                    {classes.map((_class) => (
-                        <div key={_class.id} className="flex flex-row items-center justify-between bg-slate-50 rounded-full">
-                            <div className="py-2 pr-1 pl-2">
-                                <GripVertical size={20} />
-                            </div>
-                            <div className="grow flex flex-row gap-2 items-center justify-between border-x border-slate-300 p-2">
-                                <p className="whitespace-pre-wrap ">
-                                    {_class.name},  {_class.identifier}
-                                </p>
-                                <div className="flex flex-row gap-1 items-center text-sm text-slate-500 hover:text-violet-400">
-                                    <ChevronUp size={15} />
-                                    <p>
-                                        {_class.phonemes.length} phonemes
-                                    </p>
+                    {classes.map((_class) => {
+                        const hasPhonemes = _class.phonemes.length > 0;
+
+                        const setClassPhonemesShown = () => {
+                            if (hasPhonemes) setClasses((draft) => {
+                                console.log(draft.find((item) => item.id === _class.id));
+                                draft.find((item) => item.id === _class.id).phonemesShown = !_class.phonemesShown;
+                            });
+                        };
+
+                        return (
+                            <div key={_class.id} className="flex flex-row items-center justify-between bg-slate-50 rounded-full">
+                                <div className="py-2 pr-1 pl-2">
+                                    <GripVertical size={20} />
+                                </div>
+                                <div className="grow flex flex-col gap-1">
+                                    <div className="flex flex-row gap-2 items-center justify-between border-x border-slate-300 p-2">
+                                        <p className="whitespace-pre-wrap ">
+                                            {_class.name},  {_class.identifier}
+                                        </p>
+                                        <div onClick={setClassPhonemesShown} className={cn("flex flex-row gap-0.5 items-center text-xs text-slate-500", hasPhonemes ? "hover:text-violet-400, cursor-pointer" : "")}>
+                                            {hasPhonemes && (
+                                                <motion.div
+                                                    animate={{ rotate: _class.phonemesShown ? 0 : 180 }}
+                                                    transition={{ duration: 0.3 }}
+                                                >
+                                                    <ChevronUp size={14} />
+                                                </motion.div>
+                                            )}
+                                            <p className="select-none">
+                                                {`${_class.phonemes.length} ${_class.phonemes.length === 1 ? "phoneme" : "phonemes"}`} 
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {_class.phonemesShown && (
+                                        <div className="text-wrap ml-2">
+                                            {_class.phonemes.join(", ")}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="py-2 pr-2 pl-1">
+                                    <EllipsisVertical size={20} />
                                 </div>
                             </div>
-                            <div className="py-2 pr-2 pl-1">
-                                <EllipsisVertical size={20} />
-                            </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </div>
@@ -332,7 +358,7 @@ export function WordGenerator() {
                         </h1>
                         <div className="flex flex-row gap-2">
                             <button onClick={() => setBulkAddShown(!bulkAddShown)} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                {bulkAddShown ? 'Hide' : 'Show'} Bulk Add
+                                {bulkAddShown ? 'Hide' : 'Show'} Bulk Input
                             </button>
                             <button onClick={clearGenerator} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 Clear

@@ -42,7 +42,7 @@ export function ClassModal() {
         setClassNameError(null);
         setIdentifierError(null);
 
-        /* Check that the user entered a class name, that is contains no whitespace, and that it is not already used */
+        /* Check that the user entered a class name, that is contains no whitespace, and that it is not already used as a class name or a phoneme character (the later only if identifier is not entered) */
         if (className === "") {
             setClassNameError("You must enter a class name");
             valid = false;
@@ -55,11 +55,19 @@ export function ClassModal() {
             setClassNameError("This class name is already defined");
             valid = false;
             invalidInputs.push(classNameRef);
+        } else if (!identifier && phonemes.some((phoneme) => phoneme.character === className)) {
+            setClassNameError("This symbol already exists as a phoneme character");
+            valid = false;
+            invalidInputs.push(classNameRef);
         }
 
-        /* Check that the identifier is not already used */
+        /* Check that the identifier is not already used as an identifier or a phoneme character */
         if (classes.some((_class) => _class.identifier === identifier)) {
             setIdentifierError("This identifier is already assigned to a class");
+            valid = false;
+            invalidInputs.push(identifierRef);
+        } else if (phonemes.some((phoneme) => phoneme.character === identifier)) {
+            setIdentifierError("This identifier already exists as a phoneme character");
             valid = false;
             invalidInputs.push(identifierRef);
         }

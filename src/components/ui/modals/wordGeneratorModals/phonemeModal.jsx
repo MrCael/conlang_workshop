@@ -11,6 +11,7 @@ import { useWordGenerator, useOnKeyPressed } from "../../../../functions/hooks";
 import { Modal } from "../modal";
 import { Card } from "../../card";
 import { Input as UIInput } from "../../input/formInput";
+import { Checkbox } from "../../input/checkbox";
 
 export function PhonemeModal() {
     const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classes } = useWordGenerator();
@@ -69,7 +70,7 @@ export function PhonemeModal() {
             setPhonemes((draft) => {
                 draft.push({ id: draft.length, character, transcription: transcription || character });
             });
-            
+
             closeModal();
         } else invalidInputs[0].current.focus();
     };
@@ -87,7 +88,12 @@ export function PhonemeModal() {
                         <p>
                             Belongs To
                         </p>
-                        <div className="border border-slate-300 rounded-2xl items-center justify-center w-100 max-h-50 p-4">
+                        <div className="flex flex-col gap-1 border border-slate-300 rounded-2xl items-start w-100 max-h-50 overflow-y-scroll p-2">
+                            {classes.map((_class) => (
+                                <Checkbox key={_class.id}>
+                                    {_class.name}, {_class.identifier}
+                                </Checkbox>
+                            ))}
                         </div>
                     </div>
                 )}
