@@ -49,6 +49,7 @@ These are some potential UI/UX fixes/features to add:
 - Show scroll bar when content becomes larger than max dimensions
 - Fix jump when toggling sections on word generator page
 - Fix sidebar text appearing on page reload when collapsed
+- Indicate which form fields are necessary and which are required
 
 ### Features
 

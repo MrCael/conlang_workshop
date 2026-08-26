@@ -13,21 +13,60 @@ import { Card } from "../../card";
 import { Input as UIInput } from "../../input/formInput";
 
 export function PhonemeModal() {
-    const { phonemeModalShown, setPhonemeModalShown } = useWordGenerator();
+    const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classes } = useWordGenerator();
 
-    const [phoneme, setPhoneme] = useState(null);
-    const [phonemeError, setPhonemeError] = useState(null);
-    const [romanization, setRomanization] = useState(null);
-    const [classes, setClasses] = useImmer([]);
+    const [character, setCharacter] = useState("");
+    const [characterError, setCharacterError] = useState(null);
 
-    const phonemeRef = useRef(null);
+    const [transcription, setTranscription] = useState(null);
+    const [transcriptionError, setTranscriptionError] = useState(null);
+
+    const characterRef = useRef(null);
+    const transcriptionRef = useRef(null);
 
     const closeModal = () => {
         setPhonemeModalShown(false);
-        setPhoneme(null);
-        setPhonemeError(null);
-        setRomanization(null);
-        setClasses([]);
+        setCharacter("");
+        setCharacterError(null);
+        setTranscription(null);
+        setTranscriptionError(null);
+    };
+
+    const modalValidation = () => {
+        const invalidInputs = [];
+        let valid = true;
+
+        setCharacterError(null);
+        setTranscriptionError(null);
+
+        /* Check that the user entered a character, that is contains no whitespace, and that it is not already used */
+        if (character === "") {
+            setCharacterError("You must enter a character");
+            valid = false;
+            invalidInputs.push(characterRef);
+        } else if (/\s/.test(character)) {
+            setCharacterError("Your character must not contain any whitespace");
+            valid = false;
+            invalidInputs.push(characterRef);
+        } else if (phonemes.some((phoneme) => phoneme.character === character)) {
+            setCharacterError("This character is already assigned to a phoneme");
+            valid = false;
+            invalidInputs.push(characterRef);
+        }
+
+        /* Check that the transcription is not already used */
+        if (phonemes.some((phoneme) => phoneme.transcription === transcription)) {
+            setTranscriptionError("This transcription is already assigned to a phoneme");
+            valid = false;
+            invalidInputs.push(transcriptionRef);
+        }
+
+        if (valid) {
+            setPhonemes((draft) => {
+                draft.push({ id: draft.length, character, transcription: transcription || character });
+            });
+            closeModal();
+        } else invalidInputs[0].current.focus();
     };
 
     const modalRef = useOnKeyPressed((e) => {
@@ -36,14 +75,26 @@ export function PhonemeModal() {
 
     return (
         <Modal ref={modalRef} isOpen={phonemeModalShown}>
-            <Card variant="form" className="flex flex-col gap-4">
-                <UIInput ref={phonemeRef} onChange={setPhoneme} title="Phoneme" placeholder={"ŋ"} error={phonemeError} autoFocus />
-                <UIInput onChange={setRomanization} title="Romanization" placeholder={"ng"} />
+            <Card variant="form" className="flex flex-col items-start gap-4">
+                <p className="text-2xl font-semibold">
+                    New Phoneme
+                </p>
+                <UIInput ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} error={characterError} autoFocus />
+                <UIInput ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} error={transcriptionError} />
+                {classes.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                        <p>
+                            Belongs To
+                        </p>
+                        <div className="border border-slate-300 rounded-2xl items-center justify-center w-100 max-h-50 p-4">
+                        </div>
+                    </div>
+                )}
                 <div className="flex flex-row gap-16 self-center">
                     <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
                         Cancel
                     </button>
-                    <button onClick={() => {}} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
+                    <button onClick={modalValidation} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
                         Create
                     </button>
                 </div>

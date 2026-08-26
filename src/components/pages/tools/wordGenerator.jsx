@@ -44,7 +44,58 @@ function BulkAddInput() {
 }
 
 function PhonologyDisplay() {
-    const { phonologyShown, setPhonologyShown, setPhonemeModalShown } = useWordGenerator();
+    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, phonemes, classes } = useWordGenerator();
+
+    let phonemeDisplay;
+    let classDisplay;
+
+    /* This is the phonemes display if none have been created */
+    if (phonemes.length === 0) phonemeDisplay = (
+        <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+            <p className="text-center">
+                You haven't defined any phonemes yet.<br />Add some now!
+            </p>
+            <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                Add Phoneme
+            </button>
+        </div>
+    );
+    /* This is the phonemes display if some have been created */
+    else phonemeDisplay = (
+        <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
+            <div className="p-3 max-h-50 overflow-y-auto">
+                <div className="flex flex-wrap gap-2">
+                    {phonemes.map((phoneme) => (
+                        <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
+                            <div className="py-2 pr-1 pl-2">
+                                <GripVertical size={20} />
+                            </div>
+                            <p className="whitespace-pre-wrap border-x border-slate-300 p-2">
+                                {phoneme.character} = /{phoneme.transcription}/
+                            </p>
+                            <div className="py-2 pr-2 pl-1">
+                                <EllipsisVertical size={20} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+
+    /* This is the class display if none have been created */
+    if (classes.length === 0) classDisplay = (
+        <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+            <p className="text-center">
+                You haven't defined any classes yet.<br />Add some now!
+            </p>
+            <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                Add Class
+            </button>
+        </div>
+    );
+    /* This is the class display if some have been created */
+    else classDisplay = (<></>);
 
     return (
         <div className="flex flex-col gap-2">
@@ -70,30 +121,23 @@ function PhonologyDisplay() {
                         className="grid grid-cols-2 gap-2 overflow-hidden"
                     >
                         <div className="flex flex-col gap-2">
-                            <h3 className="font-semibold text-xl ml-5">
-                                Phonemes
-                            </h3>
-                            <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5 text-base">
-                                <p className="text-center">
-                                    You haven't defined any phonemes yet.<br />Add some now!
-                                </p>
-                                <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                    Add Phoneme
-                                </button>
+                            <div className="flex flex-row justify-between">
+                                <h3 className="font-semibold text-xl ml-5">
+                                    Phonemes
+                                </h3>
+                                {phonemes.length > 0 && (
+                                    <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                        Add 
+                                    </button>
+                                )}
                             </div>
+                            {phonemeDisplay}
                         </div>
                         <div className="flex flex-col gap-2">
                             <h3 className="font-semibold text-xl ml-5">
                                 Classes
                             </h3>
-                            <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
-                                <p className="text-center">
-                                    You haven't defined any classes yet.<br />Add some now!
-                                </p>
-                                <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                    Add Class
-                                </button>
-                            </div>
+                            {classDisplay}
                         </div>
                         <BulkAddInput />
                     </motion.div>
@@ -241,7 +285,7 @@ export function WordGenerator() {
     const clearGenerator = () => {};
 
     return (
-        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, classModalShown, setClassModalShown, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, bulkAddShown, setBulkAddShown, scrollRef }}>
+        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classModalShown, setClassModalShown, classes, setClasses, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, bulkAddShown, setBulkAddShown, scrollRef }}>
             <PhonemeModal />
             <div className="flex-1 grid grid-cols-3 gap-2">
                 <div className="flex flex-col col-span-2 gap-2 min-h-0">
