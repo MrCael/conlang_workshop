@@ -105,40 +105,56 @@ function PhonologyDisplay() {
                         const hasPhonemes = _class.phonemes.length > 0;
 
                         const setClassPhonemesShown = () => {
-                            if (hasPhonemes) setClasses((draft) => {
+                            setClasses((draft) => {
                                 draft.find((item) => item.id === _class.id).phonemesShown = !_class.phonemesShown;
                             });
                         };
+
+                        const memberPhonemes = phonemes.filter((phoneme) => _class.phonemes.includes(phoneme.id));
+
+                        let phonemeIndicator;
+
+                        if (hasPhonemes) phonemeIndicator = (
+                            <button onClick={setClassPhonemesShown} className="flex flex-row gap-0.5 items-center text-xs text-slate-500 hover:text-violet-400 focus:text-violet-400 select-none outline-none cursor-pointer">
+                                <motion.div
+                                    animate={{ rotate: _class.phonemesShown ? 0 : 180 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <ChevronUp size={14} />
+                                </motion.div>
+                                {`${_class.phonemes.length} ${_class.phonemes.length === 1 ? "phoneme" : "phonemes"}`} 
+                            </button>
+                        );
+                        else phonemeIndicator = (
+                            <p className="text-xs text-slate-500 select-none">
+                                0 phonemes
+                            </p>
+                        );
 
                         return (
                             <div key={_class.id} className="flex flex-row items-center justify-between bg-slate-50 rounded-full">
                                 <div className="py-2 pr-1 pl-2">
                                     <GripVertical size={20} />
                                 </div>
-                                <div className="grow flex flex-col gap-1">
-                                    <div className="flex flex-row gap-2 items-center justify-between border-x border-slate-300 p-2">
+                                <div className="grow flex flex-col border-x border-slate-300 p-2">
+                                    <div className="flex flex-row gap-2 items-center justify-between">
                                         <p className="whitespace-pre-wrap ">
                                             {_class.name},  {_class.identifier}
                                         </p>
-                                        <div onClick={setClassPhonemesShown} className={cn("flex flex-row gap-0.5 items-center text-xs text-slate-500", hasPhonemes ? "hover:text-violet-400, cursor-pointer" : "")}>
-                                            {hasPhonemes && (
-                                                <motion.div
-                                                    animate={{ rotate: _class.phonemesShown ? 0 : 180 }}
-                                                    transition={{ duration: 0.3 }}
-                                                >
-                                                    <ChevronUp size={14} />
-                                                </motion.div>
-                                            )}
-                                            <p className="select-none">
-                                                {`${_class.phonemes.length} ${_class.phonemes.length === 1 ? "phoneme" : "phonemes"}`} 
-                                            </p>
-                                        </div>
+                                        {phonemeIndicator}
                                     </div>
-                                    {_class.phonemesShown && (
-                                        <div className="text-wrap ml-2">
-                                            {_class.phonemes.join(", ")}
-                                        </div>
-                                    )}
+                                    <AnimatePresence initial={false}>
+                                        {_class.phonemesShown && (
+                                            <motion.div
+                                                initial={{ height: 0, transition: { duration: 0.3 } }}
+                                                animate={{ height: "auto", transition: { duration: 0.3 } }}
+                                                exit={{ height: 0, transition: { duration: 0.3 } }}
+                                                className="text-wrap ml-3 overflow-hidden"
+                                            >
+                                                {memberPhonemes.map((memberPhoneme) => memberPhoneme.character).join(", ")}
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                                 <div className="py-2 pr-2 pl-1">
                                     <EllipsisVertical size={20} />

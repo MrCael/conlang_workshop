@@ -22,7 +22,7 @@ export function PhonemeModal() {
     const [transcription, setTranscription] = useState(null);
     const [transcriptionError, setTranscriptionError] = useState(null);
 
-    const [assignedClasses, setAssignedClasses] = useImmer([]);
+    const [assignedClassIds, setAssignedClassIds] = useImmer([]);
 
     const characterRef = useRef(null);
     const transcriptionRef = useRef(null);
@@ -33,7 +33,7 @@ export function PhonemeModal() {
         setCharacterError(null);
         setTranscription(null);
         setTranscriptionError(null);
-        setAssignedClasses([]);
+        setAssignedClassIds([]);
     };
 
     const modalRef = useOnKeyPressed((e) => {
@@ -78,10 +78,9 @@ export function PhonemeModal() {
             });
 
             /* For each assigned class, find it in the classes list and add the phoneme id to it */
-            for (const assignedClass of assignedClasses) {
-                console.log(assignedClass);
+            for (const assignedClassId of assignedClassIds) {
                 setClasses((draft) => {
-                    draft.find((_class) => _class.id == assignedClass).phonemes.push(phonemeId);
+                    draft.find((_class) => _class.id == assignedClassId).phonemes.push(phonemeId);
                 });
             }
 
@@ -106,11 +105,11 @@ export function PhonemeModal() {
                             {classes.map((_class) => {
                                 const onChange = () => {
                                     /* If selected class is in list of assigned classes then filter it out */
-                                    if (assignedClasses.some((assignedClass) => assignedClass === _class.id)) setAssignedClasses((draft) => {
+                                    if (assignedClassIds.some((assignedClassId) => assignedClassId === _class.id)) setAssignedClassIds((draft) => {
                                         return draft.filter((id) => id !== _class.id);
                                     });
                                     /* If selected class is not in list of assigned classes then add it to the list */
-                                    else setAssignedClasses((draft) => {
+                                    else setAssignedClassIds((draft) => {
                                         draft.push(_class.id);
                                     });
                                 };
