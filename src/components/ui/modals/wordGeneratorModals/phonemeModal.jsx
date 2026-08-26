@@ -80,7 +80,7 @@ export function PhonemeModal() {
             /* For each assigned class, find it in the classes list and add the phoneme id to it */
             for (const assignedClassId of assignedClassIds) {
                 setClasses((draft) => {
-                    draft.find((_class) => _class.id == assignedClassId).phonemes.push(phonemeId);
+                    draft.find((_class) => _class.id == assignedClassId).memberPhonemes.push(phonemeId);
                 });
             }
 

@@ -102,32 +102,43 @@ function PhonologyDisplay() {
             <div className="p-3 max-h-50 overflow-y-auto">
                 <div className="flex flex-col gap-2">
                     {classes.map((_class) => {
-                        const hasPhonemes = _class.phonemes.length > 0;
+                        const hasMembers = _class.memberPhonemes.length > 0 || _class.memberClasses.length > 0;
 
-                        const setClassPhonemesShown = () => {
+                        const setMembersShown = () => {
                             setClasses((draft) => {
-                                draft.find((item) => item.id === _class.id).phonemesShown = !_class.phonemesShown;
+                                draft.find((item) => item.id === _class.id).membersShown = !_class.membersShown;
                             });
                         };
 
-                        const memberPhonemes = phonemes.filter((phoneme) => _class.phonemes.includes(phoneme.id));
+                        /* Select all member phonemes from the master phoneme list and then concat all their characters together for display */
+                        const memberPhonemes = phonemes.filter((phoneme) => _class.memberPhonemes.includes(phoneme.id));
+                        const memberPhonemeDisplay = memberPhonemes.map((memberPhoneme) => memberPhoneme.character).join(", ");
 
-                        let phonemeIndicator;
+                        /* Select all member classes from the master class list and then concat all their identifiers together for display */
+                        const memberClasses = classes.filter((possibleMember) => _class.memberClasses.includes(possibleMember.id));
+                        const memberClassDisplay = memberClasses.map((memberClass) => memberClass.identifier).join(", ");
 
-                        if (hasPhonemes) phonemeIndicator = (
-                            <button onClick={setClassPhonemesShown} className="flex flex-row gap-0.5 items-center text-xs text-slate-500 hover:text-violet-400 focus:text-violet-400 select-none outline-none cursor-pointer">
+                        /* Remove phoneme or class display if empty, otherwise concat them together for display */
+                        const memberDisplay = [memberPhonemeDisplay, memberClassDisplay].filter((display) => display !== "").join(", ");
+
+                        const numMembers = _class.memberPhonemes.length + _class.memberClasses.length;
+
+                        let membersIndicator;
+
+                        if (hasMembers) membersIndicator = (
+                            <button onClick={setMembersShown} className="flex flex-row gap-0.5 items-center text-xs text-slate-500 hover:text-violet-400 focus:text-violet-400 select-none outline-none cursor-pointer">
                                 <motion.div
-                                    animate={{ rotate: _class.phonemesShown ? 0 : 180 }}
+                                    animate={{ rotate: _class.membersShown ? 0 : 180 }}
                                     transition={{ duration: 0.3 }}
                                 >
                                     <ChevronUp size={14} />
                                 </motion.div>
-                                {`${_class.phonemes.length} ${_class.phonemes.length === 1 ? "phoneme" : "phonemes"}`} 
+                                {`${numMembers} ${numMembers === 1 ? "member" : "members"}`} 
                             </button>
                         );
-                        else phonemeIndicator = (
+                        else membersIndicator = (
                             <p className="text-xs text-slate-500 select-none">
-                                0 phonemes
+                                0 members
                             </p>
                         );
 
@@ -141,17 +152,17 @@ function PhonologyDisplay() {
                                         <p className="whitespace-pre-wrap ">
                                             {_class.name},  {_class.identifier}
                                         </p>
-                                        {phonemeIndicator}
+                                        {membersIndicator}
                                     </div>
                                     <AnimatePresence initial={false}>
-                                        {_class.phonemesShown && (
+                                        {_class.membersShown && (
                                             <motion.div
                                                 initial={{ height: 0, transition: { duration: 0.3 } }}
                                                 animate={{ height: "auto", transition: { duration: 0.3 } }}
                                                 exit={{ height: 0, transition: { duration: 0.3 } }}
                                                 className="text-wrap ml-3 overflow-hidden"
                                             >
-                                                {memberPhonemes.map((memberPhoneme) => memberPhoneme.character).join(", ")}
+                                                {memberDisplay}
                                             </motion.div>
                                         )}
                                     </AnimatePresence>

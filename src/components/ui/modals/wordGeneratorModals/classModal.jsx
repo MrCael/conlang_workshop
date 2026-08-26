@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useState, useRef } from "react";
+import { useImmer } from "use-immer";
 
 /* Internal Functions */
 import { useWordGenerator, useOnKeyPressed } from "../../../../functions/hooks";
@@ -10,6 +11,7 @@ import { useWordGenerator, useOnKeyPressed } from "../../../../functions/hooks";
 import { Modal } from "../modal";
 import { Card } from "../../card";
 import { Input as UIInput } from "../../input/formInput";
+import { Checkbox } from "../../input/checkbox";
 
 export function ClassModal() {
     const { classModalShown, setClassModalShown, classes, setClasses, phonemes } = useWordGenerator();
@@ -19,6 +21,9 @@ export function ClassModal() {
 
     const [identifier, setIdentifier] = useState("");
     const [identifierError, setIdentifierError] = useState(null);
+
+    const [assignedPhonemeIds, setAssignedPhonemeIds] = useImmer([]);
+    const [assignedClassIds, setAssignedClassIds] = useImmer([]);
 
     const classNameRef = useRef(null);
     const identifierRef = useRef(null);
@@ -74,7 +79,7 @@ export function ClassModal() {
 
         if (valid) {
             setClasses((draft) => {
-                draft.push({ id: draft.length, name: className, identifier: identifier || className, phonemes: [], phonemesShown: false });
+                draft.push({ id: draft.length, name: className, identifier: identifier || className, memberPhonemes: assignedPhonemeIds, memberClasses: assignedClassIds, membersShown: false });
             });
 
             closeModal();
@@ -89,12 +94,62 @@ export function ClassModal() {
                 </p>
                 <UIInput ref={classNameRef} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
                 <UIInput ref={identifierRef} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
-                {classes.length > 0 || phonemes.length > 0 && (
+                {(classes.length > 0 || phonemes.length > 0) && ( /* Add condition to check if the only existing class is the one being edited */
                     <div className="flex flex-col gap-2">
                         <p>
                             Members
                         </p>
-                        <div className="border border-slate-300 rounded-2xl items-center justify-center w-100 max-h-50 p-4">
+                        <div className="flex flex-col gap-2 border border-slate-300 rounded-2xl items-start w-100 max-h-50 overflow-y-scroll px-3 py-2">
+                            {phonemes.length > 0 && (
+                                <div className="flex flex-col gap-1">
+                                    <h4 className="font-semibold">
+                                        Phonemes
+                                    </h4>
+                                    {phonemes.map((phoneme) => {
+                                        const onChange = () => {
+                                            /* If selected class is in list of assigned classes then filter it out  */
+                                            if (assignedPhonemeIds.some((assignedPhonemeId) => assignedPhonemeId === phoneme.id)) setAssignedPhonemeIds((draft) => {
+                                                return draft.filter((id) => id !== phoneme.id);
+                                            });
+                                            /* If selected class is not in list of assigned classes then add it to the list */
+                                            else setAssignedPhonemeIds((draft) => {
+                                                draft.push(phoneme.id);
+                                            });
+                                        };
+
+                                        return (
+                                            <Checkbox key={phoneme.id} onChange={onChange}>
+                                                {phoneme.character}  =  /{phoneme.transcription}/
+                                            </Checkbox>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                            {classes.length > 0 && (
+                                <div className="flex flex-col gap-1">
+                                    <h4 className="font-semibold">
+                                        Classes
+                                    </h4>
+                                    {classes.map((_class) => {
+                                        const onChange = () => {
+                                            /* If selected class is in list of assigned classes then filter it out  */
+                                            if (assignedClassIds.some((assignedClassId) => assignedClassId === _class.id)) setAssignedClassIds((draft) => {
+                                                return draft.filter((id) => id !== _class.id);
+                                            });
+                                            /* If selected class is not in list of assigned classes then add it to the list */
+                                            else setAssignedClassIds((draft) => {
+                                                draft.push(_class.id);
+                                            });
+                                        };
+
+                                        return (
+                                            <Checkbox key={_class.id} onChange={onChange}>
+                                                {_class.name}, {_class.identifier}
+                                            </Checkbox>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
