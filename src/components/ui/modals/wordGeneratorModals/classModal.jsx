@@ -1,0 +1,104 @@
+import React from "react";
+
+/* External Functions */
+import { useState, useRef } from "react";
+
+/* Internal Functions */
+import { useWordGenerator, useOnKeyPressed } from "../../../../functions/hooks";
+
+/* Internal Components */
+import { Modal } from "../modal";
+import { Card } from "../../card";
+import { Input as UIInput } from "../../input/formInput";
+
+export function ClassModal() {
+    const { classModalShown, setClassModalShown, classes, setClasses, phonemes } = useWordGenerator();
+
+    const [className, setClassName] = useState("");
+    const [classNameError, setClassNameError] = useState(null);
+
+    const [identifier, setIdentifier] = useState("");
+    const [identifierError, setIdentifierError] = useState(null);
+
+    const classNameRef = useRef(null);
+    const identifierRef = useRef(null);
+
+    const closeModal = () => {
+        setClassModalShown(false);
+        setClassName("");
+        setClassNameError(null);
+        setIdentifier(null);
+        setIdentifierError(null);
+    };
+    
+    const modalRef = useOnKeyPressed((e) => {
+        closeModal();
+    }, ["Escape"]);
+
+    const modalValidation = () => {
+        const invalidInputs = [];
+        let valid = true;
+
+        setClassNameError(null);
+        setIdentifierError(null);
+
+        /* Check that the user entered a class name, that is contains no whitespace, and that it is not already used */
+        if (className === "") {
+            setClassNameError("You must enter a class name");
+            valid = false;
+            invalidInputs.push(classNameRef);
+        } else if (/\s/.test(className)) {
+            setClassNameError("Your class name must not contain any whitespace");
+            valid = false;
+            invalidInputs.push(classNameRef);
+        } else if (classes.some((_class) => _class.name === className)) {
+            setClassNameError("This class name is already defined");
+            valid = false;
+            invalidInputs.push(classNameRef);
+        }
+
+        /* Check that the identifier is not already used */
+        if (classes.some((_class) => _class.identifier === identifier)) {
+            setIdentifierError("This identifier is already assigned to a class");
+            valid = false;
+            invalidInputs.push(identifierRef);
+        }
+
+        if (valid) {
+            setClasses((draft) => {
+                draft.push({ id: draft.length, name: className, identifier: identifier || className, phonemes: [], phonemesShown: false });
+            });
+
+            closeModal();
+        } else invalidInputs[0].current.focus();
+    };
+
+    return (
+        <Modal ref={modalRef} isOpen={classModalShown}>
+            <Card variant="form" className="flex flex-col items-start gap-4">
+                <p className="text-2xl font-semibold">
+                    New Class
+                </p>
+                <UIInput ref={classNameRef} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
+                <UIInput ref={identifierRef} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
+                {classes.length > 0 || phonemes.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                        <p>
+                            Members
+                        </p>
+                        <div className="border border-slate-300 rounded-2xl items-center justify-center w-100 max-h-50 p-4">
+                        </div>
+                    </div>
+                )}
+                <div className="flex flex-row gap-16 self-center">
+                    <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
+                        Cancel
+                    </button>
+                    <button onClick={modalValidation} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
+                        Create
+                    </button>
+                </div>
+            </Card>
+        </Modal>
+    );
+}

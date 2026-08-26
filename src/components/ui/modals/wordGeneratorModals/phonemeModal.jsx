@@ -32,6 +32,10 @@ export function PhonemeModal() {
         setTranscriptionError(null);
     };
 
+    const modalRef = useOnKeyPressed((e) => {
+        closeModal();
+    }, ["Escape"]);
+
     const modalValidation = () => {
         const invalidInputs = [];
         let valid = true;
@@ -65,13 +69,10 @@ export function PhonemeModal() {
             setPhonemes((draft) => {
                 draft.push({ id: draft.length, character, transcription: transcription || character });
             });
+            
             closeModal();
         } else invalidInputs[0].current.focus();
     };
-
-    const modalRef = useOnKeyPressed((e) => {
-        closeModal();
-    }, ["Escape"]);
 
     return (
         <Modal ref={modalRef} isOpen={phonemeModalShown}>
