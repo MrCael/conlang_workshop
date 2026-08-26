@@ -106,7 +106,6 @@ function PhonologyDisplay() {
 
                         const setClassPhonemesShown = () => {
                             if (hasPhonemes) setClasses((draft) => {
-                                console.log(draft.find((item) => item.id === _class.id));
                                 draft.find((item) => item.id === _class.id).phonemesShown = !_class.phonemesShown;
                             });
                         };

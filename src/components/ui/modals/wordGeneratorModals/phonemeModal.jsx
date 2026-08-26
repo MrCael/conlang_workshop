@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
@@ -14,13 +14,15 @@ import { Input as UIInput } from "../../input/formInput";
 import { Checkbox } from "../../input/checkbox";
 
 export function PhonemeModal() {
-    const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classes } = useWordGenerator();
+    const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classes, setClasses } = useWordGenerator();
 
     const [character, setCharacter] = useState("");
     const [characterError, setCharacterError] = useState(null);
 
     const [transcription, setTranscription] = useState(null);
     const [transcriptionError, setTranscriptionError] = useState(null);
+
+    const [assignedClasses, setAssignedClasses] = useImmer([]);
 
     const characterRef = useRef(null);
     const transcriptionRef = useRef(null);
@@ -31,6 +33,7 @@ export function PhonemeModal() {
         setCharacterError(null);
         setTranscription(null);
         setTranscriptionError(null);
+        setAssignedClasses([]);
     };
 
     const modalRef = useOnKeyPressed((e) => {
@@ -67,9 +70,20 @@ export function PhonemeModal() {
         }
 
         if (valid) {
+            const phonemeId = phonemes.length;
+
+            /* Add phoneme and all necessary information to the phonemes list */
             setPhonemes((draft) => {
-                draft.push({ id: draft.length, character, transcription: transcription || character });
+                draft.push({ id: phonemeId, character, transcription: transcription || character });
             });
+
+            /* For each assigned class, find it in the classes list and add the phoneme id to it */
+            for (const assignedClass of assignedClasses) {
+                console.log(assignedClass);
+                setClasses((draft) => {
+                    draft.find((_class) => _class.id == assignedClass).phonemes.push(phonemeId);
+                });
+            }
 
             closeModal();
         } else invalidInputs[0].current.focus();
@@ -89,11 +103,24 @@ export function PhonemeModal() {
                             Belongs To
                         </p>
                         <div className="flex flex-col gap-1 border border-slate-300 rounded-2xl items-start w-100 max-h-50 overflow-y-scroll p-2">
-                            {classes.map((_class) => (
-                                <Checkbox key={_class.id}>
-                                    {_class.name}, {_class.identifier}
-                                </Checkbox>
-                            ))}
+                            {classes.map((_class) => {
+                                const onChange = () => {
+                                    /* If selected class is in list of assigned classes then filter it out */
+                                    if (assignedClasses.some((assignedClass) => assignedClass === _class.id)) setAssignedClasses((draft) => {
+                                        return draft.filter((id) => id !== _class.id);
+                                    });
+                                    /* If selected class is not in list of assigned classes then add it to the list */
+                                    else setAssignedClasses((draft) => {
+                                        draft.push(_class.id);
+                                    });
+                                };
+
+                                return (
+                                    <Checkbox key={_class.id} onChange={onChange}>
+                                        {_class.name}, {_class.identifier}
+                                    </Checkbox>
+                                );
+                            })}
                         </div>
                     </div>
                 )}
