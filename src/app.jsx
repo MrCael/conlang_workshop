@@ -22,7 +22,7 @@ import { Languages } from "./components/pages/languages";
 import { ScrollProvider } from "./components/contextProviders/scrollProvider";
 import { ViewLinguisticNode } from "./components/pages/viewLinguisticNode";
 import { ViewEcosystem } from "./components/pages/viewEcosystem";
-import { WordGenerator } from "./components/pages/tools/wordGenerator";
+import { WordGenerator } from "./components/pages/tools/wordGenerator/wordGenerator";
 
 import "./app.css";
 
