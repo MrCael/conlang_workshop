@@ -1,10 +1,5 @@
 /* Finite state machine base class */
 class FiniteStateMachine {
-    /* Each finite state machine is constructed with a token type and an initial state */
-    constructor(_tokenType = "UNDEFINED") {
-        this.tokenType = _tokenType;
-    }
-
     /* This function is an accepted state */
     accepted() {
         return "ACCEPTED";
@@ -30,26 +25,35 @@ class FiniteStateMachine {
             result: { done: Bool, state: Function }
         */
         let result = this.initialState(inputString);
-        let charsRead = 0;
+        let charsRead = 1;
 
         /* Loop until the fsm is done */
         while (!result.done) {
-            /* Increment charsRead first so when fsm terminates an extra character isn't treated as read */
-            charsRead++;
+            /* On each iteration, only pass in the string after the read characters */
             result = result.state(inputString.slice(charsRead));
+            if (!result.done) charsRead++;
         }
+
+        /* Store value that fsm returned */
+        const value = inputString.slice(0, charsRead);
+
+        /*
+            Create a token containing the type and the value.
+            If the token is undefined the value should be the character that was not recognized for error purposes
+        */
+        const token = { type: this.getTokenType(value), value };
 
         /* If fsm ends in a rejected state set characters read to 0 to avoid bugs */
         if (result.state() === "REJECTED") charsRead = 0;
 
-        /* Return the type and value of the token found for the lexer. If the fsm failed the value is an empty string. */
-        return { type: this.tokenType, value: inputString.slice(0, charsRead) };
+        return token
     }
 }
 
-class Colon extends FiniteStateMachine {
-    constructor() {
-        super("COLON");
+export class Colon extends FiniteStateMachine {
+    getTokenType(value) {
+        if (value === ":") return "COLON";
+        else return "UNDEFINED";
     }
 
     initialState(inputString) {

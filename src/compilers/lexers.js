@@ -1,3 +1,5 @@
+import { Colon } from "./fsms/FiniteStateMachine.js";
+
 /* Lexer base class */
 class Lexer {
     /* Each lexer is constructed with a list of fsms */
@@ -13,34 +15,35 @@ class Lexer {
         const tokens = [];
         let lineNum = 1;
         let charNum = 1;
+        let token;
 
-        /* Dedicated start of file token */
-        let token = { type: "SOF", value: "", lineNum: 0, charNum: 0 };
-
-        /* Loop until reaching an undefined token or the end of file token */
-        while (token.type !== "EOF" && token.type !== "UNDEFINED") {
-            /*
-                Initialize longestResult as the first fsm token type with an emtpy string as the value.
-                This might need to be adjusted later. Maybe initialize as an undefined token?
-            */
-            let longestResult = { type: this.fsms[0].tokenType, value: "" };
+        /*
+            Loop until reaching an undefined token or the end of the input
+            On first check token?.type is undefined and undefined !== "UNDEFINED" is true
+        */
+        while (token?.type !== "UNDEFINED" && inputString !== "") {
+            /* Initialize longestResult as an undefined token with an emtpy string as the value */
+            let longestResult = { type: "UNDEFINED", value: "" };
 
             /* Loop through each fsm and take the longest and highest priority result as the token */  
             for (const fsm of this.fsms) {
                 let result = fsm.run(inputString);
 
-                /* If result and longestResult are equal keep longest result, otherwise overwrite longestResult */
-                if (result.value.length > longestResult.value.length) longestResult = { type: fsm.tokenType, value: result.value };
+                /* If result and longestResult are equal keep longestResult, otherwise overwrite it */
+                if (result.value.length > longestResult.value.length) longestResult = result;
             }
 
             /* Set the current token to the longest result with the current line and character numbers */
-            token = { type: longestResult.type, value: longestResult.value, lineNum, charNum };
+            token = { ...longestResult, lineNum, charNum };
 
             /* Update lineNum and reset charNum if token is a new line, otherwise increment charNum for next token */
             if (token.type === "NEWLINE") {
                 lineNum++;
                 charNum = 1;
-            } else charNum += token.value.length; /* or token.length, whichever is easier */
+            } else charNum += token.value.length;
+
+            /* Remove token from front of inputString */
+            inputString = inputString.replace(new RegExp(`^${token.value}`), "");
 
             /* Possibly hide unecessary tokens like whitespace here */
 
@@ -59,3 +62,14 @@ export class PhonologyLexer extends Lexer {
         super([]);
     }
 }
+
+class TestLexer extends Lexer {
+    constructor() {
+        super([new Colon()]);
+    }
+}
+
+const testLexer = new TestLexer();
+
+const tokens = testLexer.run(":: :a::");
+console.log(tokens);
