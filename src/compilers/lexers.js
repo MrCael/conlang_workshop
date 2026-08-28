@@ -1,4 +1,4 @@
-import { Colon } from "./fsms/FiniteStateMachine.js";
+import { Colon, NewLine, WhiteSpace } from "./fsms/FiniteStateMachine.js";
 
 /* Lexer base class */
 class Lexer {
@@ -29,8 +29,8 @@ class Lexer {
             for (const fsm of this.fsms) {
                 let result = fsm.run(inputString);
 
-                /* If result and longestResult are equal keep longestResult, otherwise overwrite it */
-                if (result.value.length > longestResult.value.length) longestResult = result;
+                /* If result.value is longer than longestResult.value or if longestResult.type is undefined and result.type is not, replace longestResult */
+                if (result.value.length > longestResult.value.length || (result.type !== "UNDEFINED" && longestResult.type === "UNDEFINED")) longestResult = result;
             }
 
             /* Set the current token to the longest result with the current line and character numbers */
@@ -65,11 +65,11 @@ export class PhonologyLexer extends Lexer {
 
 class TestLexer extends Lexer {
     constructor() {
-        super([new Colon()]);
+        super([new Colon(), new NewLine(), new WhiteSpace()]);
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run(":: :a::");
+const tokens = testLexer.run(":: ::\ta\r\n::");
 console.log(tokens);

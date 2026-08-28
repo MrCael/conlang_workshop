@@ -1,5 +1,12 @@
 /* Finite state machine base class */
 class FiniteStateMachine {
+    constructor(...states) {
+        /* Bind all methods to this instance of FiniteStateMachine */
+        for (const state of [...states, "accepted", "rejected", "initialState"]) {
+            this[state] = this[state].bind(this);
+        }
+    }
+
     /* This function is an accepted state */
     accepted() {
         return "ACCEPTED";
@@ -20,17 +27,18 @@ class FiniteStateMachine {
         Currently not compatible with multi-codepoint graphemes
     */
     run(inputString) {
+        const inputChars = inputString.split("");
         /*
             Run the fsm with the initial state
             result: { done: Bool, state: Function }
         */
-        let result = this.initialState(inputString);
+        let result = this.initialState(inputChars[0]);
         let charsRead = 1;
 
         /* Loop until the fsm is done */
         while (!result.done) {
             /* On each iteration, only pass in the string after the read characters */
-            result = result.state(inputString.slice(charsRead));
+            result = result.state(inputChars[charsRead]);
             if (!result.done) charsRead++;
         }
 
@@ -51,13 +59,58 @@ class FiniteStateMachine {
 }
 
 export class Colon extends FiniteStateMachine {
+    constructor() {
+        super("getTokenType");
+    }
+
     getTokenType(value) {
         if (value === ":") return "COLON";
         else return "UNDEFINED";
     }
 
-    initialState(inputString) {
-        if (inputString[0] === ":") return { done: true, state: this.accepted };
+    initialState(value) {
+        if (value === ":") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
+    }
+}
+
+export class NewLine extends FiniteStateMachine {
+    constructor() {
+        super("getTokenType");
+    }
+
+    getTokenType(value) {
+        if (value === "\n") return "NEWLINE";
+        else return "UNDEFINED";
+    }
+
+    initialState(value) {
+        if (value === "\n") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class WhiteSpace extends FiniteStateMachine {
+    constructor() {
+        super("validate", "getTokenType", "whitespaceState");
+    }
+
+    validate(value) {
+        return /((?!\n)\s)+/.test(value);
+    }
+
+    getTokenType(value) {
+        if (this.validate(value)) return "WHITESPACE";
+        else return "UNDEFINED";
+    }
+
+    initialState(value) {
+        if (this.validate(value)) return { done: false, state: this.whitespaceState };
+        else return { done: true, state: this.rejected };
+    }
+
+    whitespaceState(value) {
+        if (this.validate(value)) return { done: false, state: this.whitespaceState };
+        else return { done: true, state: this.accepted };
     }
 }
