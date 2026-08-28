@@ -1,4 +1,4 @@
-import { Colon, NewLine, WhiteSpace } from "./fsms/FiniteStateMachine.js";
+import { Colon, NewLine, WhiteSpace, Comma } from "./fsms/FiniteStateMachine.js";
 
 /* Lexer base class */
 class Lexer {
@@ -65,11 +65,11 @@ export class PhonologyLexer extends Lexer {
 
 class TestLexer extends Lexer {
     constructor() {
-        super([new Colon(), new NewLine(), new WhiteSpace()]);
+        super([new Colon(), new Comma(), new NewLine(), new WhiteSpace()]);
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run(":: ::\ta\r\n::");
+const tokens = testLexer.run("::, ::\t,\t\t  \r   \r\n::,");
 console.log(tokens);
