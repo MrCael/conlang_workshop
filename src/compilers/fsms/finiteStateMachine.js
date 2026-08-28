@@ -2,7 +2,7 @@
 class FiniteStateMachine {
     constructor(...states) {
         /* Bind all methods to this instance of FiniteStateMachine */
-        for (const state of [...states, "getTokenType", "validate", "accepted", "rejected", "initialState"]) {
+        for (const state of [...states, "getTokenType", "accepted", "rejected", "initialState"]) {
             this[state] = this[state].bind(this);
         }
     }
@@ -10,11 +10,6 @@ class FiniteStateMachine {
     /* Always return an undefined token as a base case */
     getTokenType() {
         return "UNDEFINED";
-    }
-
-    /* Always validate to false as a base case */
-    validate() {
-        return false;
     }
 
     /* This function is an accepted state */
@@ -46,7 +41,7 @@ class FiniteStateMachine {
         let charsRead = 1;
 
         /* Loop until the fsm is done */
-        while (!result.done) {
+        while (!result.done && inputChars[charsRead]) {
             /* On each iteration, only pass in the string after the read characters */
             result = result.state(inputChars[charsRead]);
             if (!result.done) charsRead++;
@@ -73,17 +68,13 @@ export class Colon extends FiniteStateMachine {
         super();
     }
 
-    validate(value) {
-        return value === ":";
-    }
-
     getTokenType(value) {
-        if (this.validate(value)) return "COLON";
+        if (value === ":") return "COLON";
         else return "UNDEFINED";
     }
 
     initialState(value) {
-        if (this.validate(value)) return { done: true, state: this.accepted };
+        if (value === ":") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
@@ -93,17 +84,13 @@ export class NewLine extends FiniteStateMachine {
         super();
     }
 
-    validate(value) {
-        return value === "\n";
-    }
-
     getTokenType(value) {
-        if (this.validate(value)) return "NEWLINE";
+        if (value === "\n") return "NEWLINE";
         else return "UNDEFINED";
     }
 
     initialState(value) {
-        if (this.validate(value)) return { done: true, state: this.accepted };
+        if (value === "\n") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
@@ -113,22 +100,18 @@ export class WhiteSpace extends FiniteStateMachine {
         super("whitespaceState");
     }
 
-    validate(value) {
-        return /((?!\n)\s)+/.test(value);
-    }
-
     getTokenType(value) {
-        if (this.validate(value)) return "WHITESPACE";
+        if (/((?!\n)\s)+/.test(value)) return "WHITESPACE";
         else return "UNDEFINED";
     }
 
     initialState(value) {
-        if (this.validate(value)) return { done: false, state: this.whitespaceState };
+        if (/((?!\n)\s)/.test(value)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.rejected };
     }
 
     whitespaceState(value) {
-        if (this.validate(value)) return { done: false, state: this.whitespaceState };
+        if (/((?!\n)\s)/.test(value)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.accepted };
     }
 }
@@ -138,17 +121,35 @@ export class Comma extends FiniteStateMachine {
         super();
     }
 
-    validate(value) {
-        return value === ",";
-    }
-
     getTokenType(value) {
-        if (this.validate(value)) return "COMMA";
+        if (value === ",") return "COMMA";
         else return "UNDEFINED";
     }
 
     initialState(value) {
-        if (this.validate(value)) return { done: true, state: this.accepted };
+        if (value === ",") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class Id extends FiniteStateMachine {
+    constructor() { 
+        super("idState");
+    }
+
+    getTokenType(value) {
+        if (/[A-Za-z][A-Za-z0-9]*/.test(value)) return "ID";
+        else return "UNDEFINED";
+    }
+
+    initialState(value) {
+        if (/[A-Za-z]/.test(value)) return { done: false, state: this.idState };
+        else return { done: true, state: this.rejected };
+    }
+
+    idState(value) {
+        if (/[A-Za-z0-9]/.test(value)) return { done: false, state: this.idState };
+        else if (/[^A-Za-z0-9]/.test(value)) return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
