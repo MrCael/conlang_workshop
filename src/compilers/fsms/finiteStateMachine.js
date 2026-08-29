@@ -126,18 +126,19 @@ export class Id extends FiniteStateMachine {
         super("idState");
     }
 
+    /* Revise regex to make sure all valid combinations of characters are recognized */
     getTokenType(value) {
-        if (/^(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)(?:(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)|\p{Number})*$/u.test(value)) return "ID";
+        if (/^(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298])(?:\p{Mark}|\p{Lm})?)(?:(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298])(?:\p{Mark}|\p{Lm})?)|\p{Number})*$/u.test(value)) return "ID";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?/u.test(grapheme)) return { done: false, state: this.idState };
+        if (/(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298])(?:\p{Mark}|\p{Lm})?/u.test(grapheme)) return { done: false, state: this.idState };
         else return { done: true, state: this.rejected };
     }
 
     idState(grapheme) {
-        if (/(?:(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)|\p{Number})/u.test(grapheme)) return { done: false, state: this.idState };
+        if (/(?:(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298])(?:\p{Mark}|\p{Lm})?)|\p{Number})/u.test(grapheme)) return { done: false, state: this.idState };
         else return { done: true, state: this.accepted };
     }
 }

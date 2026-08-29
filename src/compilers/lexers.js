@@ -76,5 +76,9 @@ class TestLexer extends Lexer {
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("Consonants, C = ng:ŋ c:t͡s kwj:kʷʲ 😂 👨‍👩‍👦‍👦 12345 click:ʘǀǃǂǁ");
+const tokens = testLexer.run("");
 console.log(tokens);
+
+/*
+    Unmatched characters: ˩ ˨ ˧ ˦ ˥ ˥˩ ˩˥ ˩˨ ˦˥ ˧˦˧ ˞ ↘︎ ↗︎ ·
+*/
