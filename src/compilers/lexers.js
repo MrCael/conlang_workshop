@@ -1,10 +1,16 @@
-import { Colon, NewLine, WhiteSpace, Comma, Id } from "./fsms/FiniteStateMachine.js";
+import { Colon, NewLine, WhiteSpace, Comma, Id, Equals, Emoji } from "./fsms/FiniteStateMachine.js";
 
 /* Lexer base class */
 class Lexer {
     /* Each lexer is constructed with a list of fsms */
     constructor(..._fsms) {
         this.fsms = [..._fsms];
+        this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    }
+
+
+    graphemes(inputString) {
+        return [...this.segmenter.segment(inputString)].map((segment) => segment.segment);
     }
 
     /*
@@ -12,6 +18,7 @@ class Lexer {
         Currently not compatible with multi-codepoint graphemes
     */
     run(inputString) {
+        const graphemes = this.graphemes(inputString);
         const tokens = [];
         let lineNum = 1;
         let charNum = 1;
@@ -21,16 +28,16 @@ class Lexer {
             Loop until reaching an undefined token or the end of the input
             On first check token?.type is undefined and undefined !== "UNDEFINED" is true
         */
-        while (token?.type !== "UNDEFINED" && inputString !== "") {
+        while (token?.type !== "UNDEFINED" && graphemes.length > 0) {
             /* Initialize longestResult as an undefined token with an emtpy string as the value */
-            let longestResult = { type: "UNDEFINED", value: "" };
+            let longestResult = { type: "UNDEFINED", value: "", length: 0 };
 
             /* Loop through each fsm and take the longest and highest priority result as the token */  
             for (const fsm of this.fsms) {
-                let result = fsm.run(inputString);
+                let result = fsm.run(graphemes);
 
                 /* If result.value is longer than longestResult.value or if longestResult.type is undefined and result.type is not, replace longestResult */
-                if (result.value.length > longestResult.value.length || (result.type !== "UNDEFINED" && longestResult.type === "UNDEFINED")) longestResult = result;
+                if (result.length > longestResult.length || (result.type !== "UNDEFINED" && longestResult.type === "UNDEFINED")) longestResult = result;
             }
 
             /* Set the current token to the longest result with the current line and character numbers */
@@ -40,10 +47,10 @@ class Lexer {
             if (token.type === "NEWLINE") {
                 lineNum++;
                 charNum = 1;
-            } else charNum += token.value.length;
+            } else charNum += token.length;
 
             /* Remove token from front of inputString */
-            inputString = inputString.replace(new RegExp(`^${token.value}`), "");
+            for (let i = 0; i < token.length; i++) graphemes.shift();
 
             /* Possibly hide unecessary tokens like whitespace here */
 
@@ -65,11 +72,11 @@ export class PhonologyLexer extends Lexer {
 
 class TestLexer extends Lexer {
     constructor() {
-        super(new Id(), new Colon(), new Comma(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Emoji(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("Test1 Test2 Test3 abc::, ::a\t,\t\t  \r   \r\n::,a");
+const tokens = testLexer.run("Consonants, C = ng:ŋ c:t͡s kwj:kʷʲ  ́");
 console.log(tokens);

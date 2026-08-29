@@ -27,39 +27,32 @@ class FiniteStateMachine {
         return { done: true, state: this.rejected };
     }
 
-    /*
-        This function takes an input string and returns a token
-        Currently not compatible with multi-codepoint graphemes
-    */
-    run(inputString) {
-        const inputChars = inputString.split("");
+    /* This function takes an input string and returns a token */
+    run(graphemes) {
         /*
             Run the fsm with the initial state
             result: { done: Bool, state: Function }
         */
-        let result = this.initialState(inputChars[0]);
+        let result = this.initialState(graphemes[0]);
         let charsRead = 1;
 
         /* Loop until the fsm is done */
-        while (!result.done && inputChars[charsRead]) {
-            /* On each iteration, only pass in the string after the read characters */
-            result = result.state(inputChars[charsRead]);
+        while (!result.done && graphemes[charsRead]) {
+            /* On each iteration, only pass in the next character to be processed */
+            result = result.state(graphemes[charsRead]);
             if (!result.done) charsRead++;
         }
 
         /* Store value that fsm returned */
-        const value = inputString.slice(0, charsRead);
+        const value = graphemes.slice(0, charsRead).join("");
 
         /*
             Create a token containing the type and the value.
             If the token is undefined the value should be the character that was not recognized for error purposes
         */
-        const token = { type: this.getTokenType(value), value };
+        // const token = { type: this.getTokenType(value), value, length: charsRead };
 
-        /* If fsm ends in a rejected state set characters read to 0 to avoid bugs */
-        if (result.state() === "REJECTED") charsRead = 0;
-
-        return token
+        return { type: this.getTokenType(value), value, length: charsRead };
     }
 }
 
@@ -73,8 +66,8 @@ export class Colon extends FiniteStateMachine {
         else return "UNDEFINED";
     }
 
-    initialState(value) {
-        if (value === ":") return { done: true, state: this.accepted };
+    initialState(grapheme) {
+        if (grapheme === ":") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
@@ -89,29 +82,30 @@ export class NewLine extends FiniteStateMachine {
         else return "UNDEFINED";
     }
 
-    initialState(value) {
-        if (value === "\n") return { done: true, state: this.accepted };
+    initialState(grapheme) {
+        if (grapheme === "\n") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
 
+/* This class recognizes ipa diacritics for some reason */
 export class WhiteSpace extends FiniteStateMachine {
     constructor() {
         super("whitespaceState");
     }
 
     getTokenType(value) {
-        if (/((?!\n)\s)+/.test(value)) return "WHITESPACE";
+        if (/^[^\S\n]+$/u.test(value)) return "WHITESPACE";
         else return "UNDEFINED";
     }
 
-    initialState(value) {
-        if (/((?!\n)\s)/.test(value)) return { done: false, state: this.whitespaceState };
+    initialState(grapheme) {
+        if (/^[^\S\n]$/u.test(grapheme)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.rejected };
     }
 
-    whitespaceState(value) {
-        if (/((?!\n)\s)/.test(value)) return { done: false, state: this.whitespaceState };
+    whitespaceState(grapheme) {
+        if (/^[^\S\n]+$/u.test(grapheme)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.accepted };
     }
 }
@@ -126,8 +120,8 @@ export class Comma extends FiniteStateMachine {
         else return "UNDEFINED";
     }
 
-    initialState(value) {
-        if (value === ",") return { done: true, state: this.accepted };
+    initialState(grapheme) {
+        if (grapheme === ",") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
@@ -138,18 +132,49 @@ export class Id extends FiniteStateMachine {
     }
 
     getTokenType(value) {
-        if (/[A-Za-z][A-Za-z0-9]*/.test(value)) return "ID";
+        if (/(\p{Letter}\p{Mark}?)(?:\1|\p{Number})*/u.test(value)) return "ID";
         else return "UNDEFINED";
     }
 
-    initialState(value) {
-        if (/[A-Za-z]/.test(value)) return { done: false, state: this.idState };
+    initialState(grapheme) {
+        if (/\p{Letter}\p{Mark}?/u.test(grapheme)) return { done: false, state: this.idState };
         else return { done: true, state: this.rejected };
     }
 
-    idState(value) {
-        if (/[A-Za-z0-9]/.test(value)) return { done: false, state: this.idState };
-        else if (/[^A-Za-z0-9]/.test(value)) return { done: true, state: this.accepted };
+    idState(grapheme) {
+        if (/(?:(?:\p{Letter}\p{Mark}?)|\p{Number})/u.test(grapheme)) return { done: false, state: this.idState };
+        else return { done: true, state: this.accepted };
+    }
+}
+
+export class Equals extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "=") return "EQUALS";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "=") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class Emoji extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (/\p{RGI_Emoji}+/v.test(value)) return "EMOJI";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (/\p{RGI_Emoji}/v.test(grapheme)) return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
     }
 }
