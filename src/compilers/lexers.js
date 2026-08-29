@@ -76,9 +76,5 @@ class TestLexer extends Lexer {
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("");
+const tokens = testLexer.run("a˩ a˨ a˧ a˦ a˥ a˥˩ a˩˥ a˩˨ a˦˥ a˧˦˧ a˞ a↘︎ a↗︎ a·");
 console.log(tokens);
-
-/*
-    Unmatched characters: ˩ ˨ ˧ ˦ ˥ ˥˩ ˩˥ ˩˨ ˦˥ ˧˦˧ ˞ ↘︎ ↗︎ ·
-*/
