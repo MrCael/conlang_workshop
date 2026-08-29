@@ -72,44 +72,6 @@ export class Colon extends FiniteStateMachine {
     }
 }
 
-export class NewLine extends FiniteStateMachine {
-    constructor() {
-        super();
-    }
-
-    getTokenType(value) {
-        if (value === "\n") return "NEWLINE";
-        else return "UNDEFINED";
-    }
-
-    initialState(grapheme) {
-        if (grapheme === "\n") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
-    }
-}
-
-/* This class recognizes ipa diacritics for some reason */
-export class WhiteSpace extends FiniteStateMachine {
-    constructor() {
-        super("whitespaceState");
-    }
-
-    getTokenType(value) {
-        if (/^[^\S\n]+$/u.test(value)) return "WHITESPACE";
-        else return "UNDEFINED";
-    }
-
-    initialState(grapheme) {
-        if (/^[^\S\n]$/u.test(grapheme)) return { done: false, state: this.whitespaceState };
-        else return { done: true, state: this.rejected };
-    }
-
-    whitespaceState(grapheme) {
-        if (/^[^\S\n]+$/u.test(grapheme)) return { done: false, state: this.whitespaceState };
-        else return { done: true, state: this.accepted };
-    }
-}
-
 export class Comma extends FiniteStateMachine {
     constructor() {
         super();
@@ -126,24 +88,19 @@ export class Comma extends FiniteStateMachine {
     }
 }
 
-export class Id extends FiniteStateMachine {
-    constructor() { 
-        super("idState");
+export class Emoji extends FiniteStateMachine {
+    constructor() {
+        super();
     }
 
     getTokenType(value) {
-        if (/(\p{Letter}\p{Mark}?)(?:\1|\p{Number})*/u.test(value)) return "ID";
+        if (/^\p{RGI_Emoji}+$/v.test(value)) return "EMOJI";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/\p{Letter}\p{Mark}?/u.test(grapheme)) return { done: false, state: this.idState };
+        if (/\p{RGI_Emoji}/v.test(grapheme)) return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
-    }
-
-    idState(grapheme) {
-        if (/(?:(?:\p{Letter}\p{Mark}?)|\p{Number})/u.test(grapheme)) return { done: false, state: this.idState };
-        else return { done: true, state: this.accepted };
     }
 }
 
@@ -163,18 +120,83 @@ export class Equals extends FiniteStateMachine {
     }
 }
 
-export class Emoji extends FiniteStateMachine {
+/* Search through the IPA to make sure this class catches all the right characters */
+export class Id extends FiniteStateMachine {
+    constructor() { 
+        super("idState");
+    }
+
+    getTokenType(value) {
+        if (/^(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)(?:(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)|\p{Number})*$/u.test(value)) return "ID";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (/(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?/u.test(grapheme)) return { done: false, state: this.idState };
+        else return { done: true, state: this.rejected };
+    }
+
+    idState(grapheme) {
+        if (/(?:(?:(?:\p{Letter}|[!?|\u01C0-\u01C3\u0298])\p{Mark}?)|\p{Number})/u.test(grapheme)) return { done: false, state: this.idState };
+        else return { done: true, state: this.accepted };
+    }
+}
+
+export class NewLine extends FiniteStateMachine {
     constructor() {
         super();
     }
 
     getTokenType(value) {
-        if (/\p{RGI_Emoji}+/v.test(value)) return "EMOJI";
+        if (value === "\n") return "NEWLINE";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/\p{RGI_Emoji}/v.test(grapheme)) return { done: true, state: this.accepted };
+        if (grapheme === "\n") return { done: true, state: this.accepted };
         else return { done: true, state: this.rejected };
+    }
+}
+
+export class Number extends FiniteStateMachine {
+    constructor() {
+        super("numberState");
+    }
+
+    getTokenType(value) {
+        if (/^\p{Number}+$/u.test(value)) return "NUMBER";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (/\p{Number}/u.test(grapheme)) return { done: false, state: this.numberState };
+        else return { done: true, state: this.rejected };
+    }
+
+    numberState(grapheme) {
+        if (/\p{Number}/u.test(grapheme)) return { done: false, state: this.numberState };
+        else return { done: true, state: this.accepted };
+    }
+}
+
+/* This class recognizes ipa diacritics for some reason */
+export class WhiteSpace extends FiniteStateMachine {
+    constructor() {
+        super("whitespaceState");
+    }
+
+    getTokenType(value) {
+        if (/^[^\S\n]+$/u.test(value)) return "WHITESPACE";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (/[^\S\n]/u.test(grapheme)) return { done: false, state: this.whitespaceState };
+        else return { done: true, state: this.rejected };
+    }
+
+    whitespaceState(grapheme) {
+        if (/[^\S\n]/u.test(grapheme)) return { done: false, state: this.whitespaceState };
+        else return { done: true, state: this.accepted };
     }
 }

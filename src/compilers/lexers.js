@@ -1,4 +1,4 @@
-import { Colon, NewLine, WhiteSpace, Comma, Id, Equals, Emoji } from "./fsms/FiniteStateMachine.js";
+import { Colon, NewLine, WhiteSpace, Comma, Id, Equals, Emoji, Number } from "./fsms/FiniteStateMachine.js";
 
 /* Lexer base class */
 class Lexer {
@@ -8,15 +8,12 @@ class Lexer {
         this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
     }
 
-
+    /* This function takes an input string and separates it into individual graphemes for processing */
     graphemes(inputString) {
         return [...this.segmenter.segment(inputString)].map((segment) => segment.segment);
     }
 
-    /*
-        This function takes an input string and returns a list of tokens
-        Currently not compatible with multi-codepoint graphemes
-    */
+    /* This function takes an input string and returns a list of tokens */
     run(inputString) {
         const graphemes = this.graphemes(inputString);
         const tokens = [];
@@ -37,7 +34,7 @@ class Lexer {
                 let result = fsm.run(graphemes);
 
                 /* If result.value is longer than longestResult.value or if longestResult.type is undefined and result.type is not, replace longestResult */
-                if (result.length > longestResult.length || (result.type !== "UNDEFINED" && longestResult.type === "UNDEFINED")) longestResult = result;
+                if (result.length > longestResult.length || (longestResult.type === "UNDEFINED" && result.type !== "UNDEFINED")) longestResult = result;
             }
 
             /* Set the current token to the longest result with the current line and character numbers */
@@ -66,17 +63,18 @@ class Lexer {
 
 export class PhonologyLexer extends Lexer {
     constructor() {
-        super([]);
+        super(new Id(), new Emoji(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
+/* Test Lexer */
 class TestLexer extends Lexer {
     constructor() {
-        super(new Id(), new Emoji(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Emoji(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("Consonants, C = ng:ŋ c:t͡s kwj:kʷʲ  ́");
+const tokens = testLexer.run("Consonants, C = ng:ŋ c:t͡s kwj:kʷʲ 😂 👨‍👩‍👦‍👦 12345 click:ʘǀǃǂǁ");
 console.log(tokens);
