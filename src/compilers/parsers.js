@@ -35,13 +35,15 @@
 /*
     phonologyBulkAdd -> class phonemeList
 
-    class -> ID COMMA ID EQUALS
+    class -> ID classIdentifier EQUALS
+
+    classIdentifier -> COMMA ID | lambda
 
     phonemeList -> phoneme phonemeList | lambda
 
-    phoneme -> ID COLON transcription weight
+    phoneme -> ID transcription weight
 
-    transcription -> 
+    transcription -> COLON ID | lambda
     
-    weight -> 
+    weight -> COLON NUMBER | lambda
 */
