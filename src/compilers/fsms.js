@@ -88,21 +88,21 @@ export class Comma extends FiniteStateMachine {
     }
 }
 
-export class Emoji extends FiniteStateMachine {
-    constructor() {
-        super();
-    }
+// export class Emoji extends FiniteStateMachine {
+//     constructor() {
+//         super();
+//     }
 
-    getTokenType(value) {
-        if (/^\p{RGI_Emoji}+$/v.test(value)) return "EMOJI";
-        else return "UNDEFINED";
-    }
+//     getTokenType(value) {
+//         if (/^\p{RGI_Emoji}+$/v.test(value)) return "EMOJI";
+//         else return "UNDEFINED";
+//     }
 
-    initialState(grapheme) {
-        if (/\p{RGI_Emoji}/v.test(grapheme)) return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
-    }
-}
+//     initialState(grapheme) {
+//         if (/\p{RGI_Emoji}/v.test(grapheme)) return { done: true, state: this.accepted };
+//         else return { done: true, state: this.rejected };
+//     }
+// }
 
 export class Equals extends FiniteStateMachine {
     constructor() {
@@ -121,22 +121,43 @@ export class Equals extends FiniteStateMachine {
 }
 
 export class Id extends FiniteStateMachine {
-    constructor() { 
-        super("idState");
+    constructor() {
+        super("phonemeState");
     }
 
     getTokenType(value) {
-        if (/^(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298]|(?:˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·))\p{Mark}?)(?:(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298]|(?:˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·))\p{Mark}?)|\p{Number})*$/mu.test(value)) return "ID";
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})+/v.test(value)) return "ID";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298]|(?:˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·))\p{Mark}?/mu.test(grapheme)) return { done: false, state: this.idState };
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.phonemeState };
         else return { done: true, state: this.rejected };
     }
 
-    idState(grapheme) {
-        if (/(?:(?:(?:\p{Letter}|[!?|‖∅\u01C0-\u01C3\u0298]|(?:˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·))\p{Mark}?)|\p{Number})/mu.test(grapheme)) return { done: false, state: this.idState };
+    phonemeState(grapheme) {
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.phonemeState };
+        else return { done: true, state: this.accepted };
+    }
+}
+
+export class Modifier extends FiniteStateMachine {
+    constructor() {
+        super("modifierState");
+    }
+
+    getTokenType(value) {
+        if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)+/v.test(value)) return "MODIFIER";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
+        else return { done: true, state: this.rejected };
+    }
+
+    modifierState(grapheme) {
+        if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
         else return { done: true, state: this.accepted };
     }
 }
@@ -178,7 +199,6 @@ export class Number extends FiniteStateMachine {
     }
 }
 
-/* This class recognizes ipa diacritics for some reason */
 export class WhiteSpace extends FiniteStateMachine {
     constructor() {
         super("whitespaceState");

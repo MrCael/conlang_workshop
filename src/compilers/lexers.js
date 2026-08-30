@@ -1,4 +1,4 @@
-import { Colon, NewLine, WhiteSpace, Comma, Id, Equals, Emoji, Number } from "./fsms/FiniteStateMachine.js";
+import { Colon, NewLine, WhiteSpace, Comma, Equals, Number, Id, Modifier } from "./fsms.js";
 
 /* Lexer base class */
 class Lexer {
@@ -52,7 +52,7 @@ class Lexer {
             /* Possibly hide unecessary tokens like whitespace here */
 
             /* Push token to list and loop */
-            tokens.push(token);
+            if (token.type !== "WHITESPACE" && token.type !== "NEWLINE") tokens.push(token);
         }
         
         return tokens;
@@ -63,18 +63,18 @@ class Lexer {
 
 export class PhonologyLexer extends Lexer {
     constructor() {
-        super(new Id(), new Emoji(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Modifier(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 /* Test Lexer */
 class TestLexer extends Lexer {
     constructor() {
-        super(new Id(), new Emoji(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Modifier(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("a˩ a˨ a˧ a˦ a˥ a˥˩ a˩˥ a˩˨ a˦˥ a˧˦˧ a˞ a↘︎ a↗︎ a·");
+const tokens = testLexer.run("");
 console.log(tokens);
