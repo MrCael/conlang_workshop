@@ -39,112 +39,118 @@
     WEIGHT
     COMMA
     EQUALS
+    EOF
 */
 
 /* Word Generator Phonology Section Grammar */
 /*
     phonologyBulkAdd -> ID classOrPhoneme EOF
 
-    classOrPhoneme -> classIdentifier EQUALS phonemeList | phonemeBody phonemeList
+    classOrPhoneme -> classIdentifier EQUALS phonemeList | phonemeBody phonemeList | lambda
     classIdentifier -> COMMA ID | lambda
 
     phonemeList -> phoneme phonemeList | lambda
     phoneme -> ID phonemeBody
-    phonemeBody -> modifier transcription weight | lambda
+    phonemeBody -> optionalModifier optionalTranscription optionalWeight | lambda
 
-    modifier -> MODIFIER | lambda
-    transcription -> TRANSCRIPTION | lambda
-    weight -> WEIGHT | lambda
+    optionalModifier -> MODIFIER | lambda
+    optionalTranscription -> TRANSCRIPTION | lambda
+    optionalWeight -> WEIGHT | lambda
 */
 
 /* FIRST and FOLLOW sets */
 /*
-    FIRST(phonologyBulkAdd) = {}
-    FOLLOW(phonologyBulkAdd) = {}
+    FIRST(phonologyBulkAdd) = {ID}
+    FOLLOW(phonologyBulkAdd) = {EOF}
 
-    FIRST(classOrPhoneme) = {}
-    FOLLOW(classOrPhoneme) = {}
+    FIRST(classOrPhoneme) = {COMMA, EQUALS, MODIFIER, TRANSCRIPTION, WEIGHT, ID, lambda}
+    FOLLOW(classOrPhoneme) = {EOF}
 
-    FIRST(classIdentifier) = {}
-    FOLLOW(classIdentifier) = {}
-
-    FIRST(phonemeList) = {}
-    FOLLOW(phonemeList) = {}
-
-    FIRST(phoneme) = {}
-    FOLLOW(phoneme) = {}
-
-    FIRST(phonemeBody) = {}
-    FOLLOW(phonemeBody) = {}
-
-    FIRST(modifier) = {}
-    FOLLOW(modifier) = {}
-
-    FIRST(transcription) = {}
-    FOLLOW(transcription) = {}
-
-    FIRST(weight) = {}
-    FOLLOW(weight) = {}
-*/
-
-
-
-/* Old word generator phonology section grammar */
-/*
-    phonologyBulkAdd -> class phonemeList EOF
-
-    class -> ID classIdentifier EQUALS | lambda
-
-    classIdentifier -> COMMA ID | lambda
-
-    phonemeList -> phoneme phonemeList | lambda
-
-    phoneme -> ID modifier transcription weight
-
-    modifier -> MODIFIER modifier | lambda
-
-    transcription -> COLON ID | lambda
-
-    weight -> COLON NUMBER | lambda
-*/
-
-/* Old FIRST and FOLLOW sets */
-/*
-    FIRST(phonologyBulkAdd) = {ID, EOF}
-    FOLLOW(phonologyBulkAdd) = {$}
-
-    FIRST(class) = {lambda, ID}
-    FOLLOW(class) = {ID, EOF}
-
-    FIRST(classIdentifier) = {lambda, COMMA}
+    FIRST(classIdentifier) = {COMMA, lambda}
     FOLLOW(classIdentifier) = {EQUALS}
 
-    FIRST(phonemeList) = {lambda, ID}
+    FIRST(phonemeList) = {ID, lambda}
     FOLLOW(phonemeList) = {EOF}
 
     FIRST(phoneme) = {ID}
     FOLLOW(phoneme) = {ID, EOF}
 
-    FIRST(modifier) = {lambda, MODIFIER}
-    FOLLOW(modifier) = {COLON, ID, EOF}
+    FIRST(phonemeBody) = {MODIFIER, TRANSCRIPTION, WEIGHT, lambda}
+    FOLLOW(phonemeBody) = {ID, EOF}
 
-    FIRST(transcription) = {lambda, COLON}
-    FOLLOW(transcription) = {COLON, ID, EOF}
+    FIRST(optionalModifier) = {MODIFIER, lambda}
+    FOLLOW(optionalModifier) = {TRANSCRIPTION, WEIGHT, ID, EOF}
 
-    FIRST(weight) = {lambda, COLON}
-    FOLLOW(weight) = {ID, EOF}
+    FIRST(optionalTranscription) = {TRANSCRIPTION, lambda}
+    FOLLOW(optionalTranscription) = {WEIGHT, ID, EOF}
+
+    FIRST(optionalWeight) = {WEIGHT, lambda}
+    FOLLOW(optionalWeight) = {ID, EOF}
 */
 
+import { PhonologyLexer } from "./lexers.js";
+
 export class Parser {
-    constructor() {
-        // code
+    constructor(_lexer, _initialProduction) {
+        this.lexer = _lexer;
+        this.initialProduction = this[_initialProduction];
     }
 
     match(token, tokenType) {
         return token.type === tokenType;
     }
 
-    run(tokens) {
+    run(inputString) {
+        const tokens = this.lexer.run(inputString);
+        this.initialProduction(tokens);
+    }
+}
+
+export class PhonologyParser extends Parser {
+    constructor(_createClass = () => {}, _createPhoneme = () => {}) {
+        super(new PhonologyLexer(), "phonologyBulkAdd");
+
+        this.createClass = _createClass;
+        this.createPhoneme = _createPhoneme;
+    }
+
+    phonologyBulkAdd(tokens) {
+        // code
+    }
+
+    classOrPhoneme(tokens) {
+        // code
+    }
+
+    classIdentifier(tokens) {
+        // code
+    }
+
+    phonemeList(tokens) {
+        // code
+    }
+
+    phoneme(tokens) {
+        // code
+    }
+
+    phonemeBody(tokens) {
+        // code
+    }
+
+    optionalModifier(tokens) {
+        // code
+    }
+
+    optionalTranscription(tokens) {
+        // code
+    }
+
+    optionalWeight(tokens) {
         // code
     }
 }
+
+const phonologyParser = new PhonologyParser();
+
+phonologyParser.run("Consonants, C = ng˩ c:ts:1");

@@ -80,12 +80,3 @@ const testLexer = new TestLexer();
 
 const tokens = testLexer.run("Consonants, C = ng˩ c:ts:1");
 console.log(tokens);
-
-/*
-    Add an fsm for transcription that detects a colon followed by an id
-    Add an fsm for weight that detects a colon followed by a number
-
-    Then use these new token types to redifine the grammar to be LL(1)
-
-    You may also need to do a similar thing for the `class` grammar entry because I think that is also ambiguous
-*/
