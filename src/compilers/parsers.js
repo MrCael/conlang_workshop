@@ -31,19 +31,120 @@
     ```
 */
 
+/*
+    Non-Terminals:
+    ID
+    MODIFIER
+    TRANSCRIPTION
+    WEIGHT
+    COMMA
+    EQUALS
+*/
+
 /* Word Generator Phonology Section Grammar */
 /*
-    phonologyBulkAdd -> class phonemeList
+    phonologyBulkAdd -> ID classOrPhoneme EOF
 
-    class -> ID classIdentifier EQUALS
+    classOrPhoneme -> classIdentifier EQUALS phonemeList | phonemeBody phonemeList
+    classIdentifier -> COMMA ID | lambda
+
+    phonemeList -> phoneme phonemeList | lambda
+    phoneme -> ID phonemeBody
+    phonemeBody -> modifier transcription weight | lambda
+
+    modifier -> MODIFIER | lambda
+    transcription -> TRANSCRIPTION | lambda
+    weight -> WEIGHT | lambda
+*/
+
+/* FIRST and FOLLOW sets */
+/*
+    FIRST(phonologyBulkAdd) = {}
+    FOLLOW(phonologyBulkAdd) = {}
+
+    FIRST(classOrPhoneme) = {}
+    FOLLOW(classOrPhoneme) = {}
+
+    FIRST(classIdentifier) = {}
+    FOLLOW(classIdentifier) = {}
+
+    FIRST(phonemeList) = {}
+    FOLLOW(phonemeList) = {}
+
+    FIRST(phoneme) = {}
+    FOLLOW(phoneme) = {}
+
+    FIRST(phonemeBody) = {}
+    FOLLOW(phonemeBody) = {}
+
+    FIRST(modifier) = {}
+    FOLLOW(modifier) = {}
+
+    FIRST(transcription) = {}
+    FOLLOW(transcription) = {}
+
+    FIRST(weight) = {}
+    FOLLOW(weight) = {}
+*/
+
+
+
+/* Old word generator phonology section grammar */
+/*
+    phonologyBulkAdd -> class phonemeList EOF
+
+    class -> ID classIdentifier EQUALS | lambda
 
     classIdentifier -> COMMA ID | lambda
 
     phonemeList -> phoneme phonemeList | lambda
 
-    phoneme -> ID transcription weight
+    phoneme -> ID modifier transcription weight
+
+    modifier -> MODIFIER modifier | lambda
 
     transcription -> COLON ID | lambda
-    
+
     weight -> COLON NUMBER | lambda
 */
+
+/* Old FIRST and FOLLOW sets */
+/*
+    FIRST(phonologyBulkAdd) = {ID, EOF}
+    FOLLOW(phonologyBulkAdd) = {$}
+
+    FIRST(class) = {lambda, ID}
+    FOLLOW(class) = {ID, EOF}
+
+    FIRST(classIdentifier) = {lambda, COMMA}
+    FOLLOW(classIdentifier) = {EQUALS}
+
+    FIRST(phonemeList) = {lambda, ID}
+    FOLLOW(phonemeList) = {EOF}
+
+    FIRST(phoneme) = {ID}
+    FOLLOW(phoneme) = {ID, EOF}
+
+    FIRST(modifier) = {lambda, MODIFIER}
+    FOLLOW(modifier) = {COLON, ID, EOF}
+
+    FIRST(transcription) = {lambda, COLON}
+    FOLLOW(transcription) = {COLON, ID, EOF}
+
+    FIRST(weight) = {lambda, COLON}
+    FOLLOW(weight) = {ID, EOF}
+*/
+
+export class Parser {
+    constructor() {
+        // code
+    }
+
+    match(token, tokenType) {
+        return token.type === tokenType;
+    }
+
+    run(tokens) {
+        // code
+    }
+}

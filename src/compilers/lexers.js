@@ -1,4 +1,4 @@
-import { Colon, NewLine, WhiteSpace, Comma, Equals, Number, Id, Modifier } from "./fsms.js";
+import { NewLine, WhiteSpace, Comma, Equals, Id, Transcription, Weight, Modifier } from "./fsms.js";
 
 /* Lexer base class */
 class Lexer {
@@ -54,6 +54,8 @@ class Lexer {
             /* Push token to list and loop */
             if (token.type !== "WHITESPACE" && token.type !== "NEWLINE") tokens.push(token);
         }
+
+        if (tokens.at(-1).type !== "UNDEFINED") tokens.push({ type: "EOF", value: "", lineNum, charNum: charNum });
         
         return tokens;
     }
@@ -63,18 +65,27 @@ class Lexer {
 
 export class PhonologyLexer extends Lexer {
     constructor() {
-        super(new Id(), new Modifier(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Modifier(), new Transcription(), new Weight(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 /* Test Lexer */
 class TestLexer extends Lexer {
     constructor() {
-        super(new Id(), new Modifier(), new Number(), new Colon(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Id(), new Modifier(), new Transcription(), new Weight(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
     }
 }
 
 const testLexer = new TestLexer();
 
-const tokens = testLexer.run("");
+const tokens = testLexer.run("Consonants, C = ng˩ c:ts:1");
 console.log(tokens);
+
+/*
+    Add an fsm for transcription that detects a colon followed by an id
+    Add an fsm for weight that detects a colon followed by a number
+
+    Then use these new token types to redifine the grammar to be LL(1)
+
+    You may also need to do a similar thing for the `class` grammar entry because I think that is also ambiguous
+*/
