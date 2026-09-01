@@ -44,14 +44,14 @@
 
 /* Word Generator Phonology Section Grammar */
 /*
-    phonologyBulkAdd -> ID classOrPhoneme EOF
+    phonologyBulkAdd -> ID classOrMember EOF
 
-    classOrPhoneme -> classIdentifier EQUALS phonemeList | phonemeBody phonemeList | lambda
+    classOrMember -> classIdentifier EQUALS memberList | memberBody memberList | lambda
     classIdentifier -> COMMA ID | lambda
 
-    phonemeList -> phoneme phonemeList | lambda
-    phoneme -> ID phonemeBody
-    phonemeBody -> optionalModifier optionalTranscription optionalWeight | lambda
+    memberList -> member memberList | lambda
+    member -> ID memberBody
+    memberBody -> optionalModifier optionalTranscription optionalWeight | lambda
 
     optionalModifier -> MODIFIER | lambda
     optionalTranscription -> TRANSCRIPTION | lambda
@@ -63,20 +63,20 @@
     FIRST(phonologyBulkAdd) = {ID}
     FOLLOW(phonologyBulkAdd) = {EOF}
 
-    FIRST(classOrPhoneme) = {COMMA, EQUALS, MODIFIER, TRANSCRIPTION, WEIGHT, ID, lambda}
-    FOLLOW(classOrPhoneme) = {EOF}
+    FIRST(classOrMember) = {COMMA, EQUALS, MODIFIER, TRANSCRIPTION, WEIGHT, ID, lambda}
+    FOLLOW(classOrMember) = {EOF}
 
     FIRST(classIdentifier) = {COMMA, lambda}
     FOLLOW(classIdentifier) = {EQUALS}
 
-    FIRST(phonemeList) = {ID, lambda}
-    FOLLOW(phonemeList) = {EOF}
+    FIRST(memberList) = {ID, lambda}
+    FOLLOW(memberList) = {EOF}
 
-    FIRST(phoneme) = {ID}
-    FOLLOW(phoneme) = {ID, EOF}
+    FIRST(member) = {ID}
+    FOLLOW(member) = {ID, EOF}
 
-    FIRST(phonemeBody) = {MODIFIER, TRANSCRIPTION, WEIGHT, lambda}
-    FOLLOW(phonemeBody) = {ID, EOF}
+    FIRST(memberBody) = {MODIFIER, TRANSCRIPTION, WEIGHT, lambda}
+    FOLLOW(memberBody) = {ID, EOF}
 
     FIRST(optionalModifier) = {MODIFIER, lambda}
     FOLLOW(optionalModifier) = {TRANSCRIPTION, WEIGHT, ID, EOF}
@@ -90,67 +90,169 @@
 
 import { PhonologyLexer } from "./lexers.js";
 
+export class CustomIterator {
+    constructor(_collection = []) {
+        this.iterator = _collection.values();
+        this.current = this.next();
+    }
+
+    current() {
+        return this.current.value;
+    }
+
+    next() {
+        this.current = this.iterator.next();
+    }
+}
+
 export class Parser {
     constructor(_lexer, _initialProduction) {
         this.lexer = _lexer;
         this.initialProduction = this[_initialProduction];
+        this.tokens = new CustomIterator();
     }
 
-    match(token, tokenType) {
-        return token.type === tokenType;
+    /* This function is used to test the token when a terminal is expected */
+    match(tokenType) {
+        if (this.tokens.current().type !== tokenType) this.error();
+    }
+
+    /* This function is used to decide what grammar production to choose */
+    test(...tokenTypes) {
+        return [...tokenTypes].some((tokenType) => tokenType === this.tokens.current().type);
+    }
+
+    error() {
+        const token = this.tokens.current();
+        throw new Error(`Invalid Token ${token.type} at line ${token.lineNum} character ${token.charNum}`);
     }
 
     run(inputString) {
-        const tokens = this.lexer.run(inputString);
-        this.initialProduction(tokens);
+        this.tokens = new CustomIterator(this.lexer.run(inputString));
+        this.initialProduction();
     }
 }
 
 export class PhonologyParser extends Parser {
-    constructor(_createClass = () => {}, _createPhoneme = () => {}) {
+    constructor(_addClass = () => {}, _addPhoneme = () => {}) {
         super(new PhonologyLexer(), "phonologyBulkAdd");
 
-        this.createClass = _createClass;
-        this.createPhoneme = _createPhoneme;
+        this.createClass = _addClass;
+        this.createPhoneme = _addPhoneme;
     }
 
-    phonologyBulkAdd(tokens) {
-        // code
+    phonologyBulkAdd() {
+        this.match("ID");
+        this.tokens.next();
+
+        this.classOrMember();
+
+        this.match("EOF");
     }
 
-    classOrPhoneme(tokens) {
-        // code
+    classOrMember() {
+        if (this.test("ID", "MODIFIER", "TRANSCRIPTION", "WEIGHT")) {
+            this.memberBody();
+
+            this.memberList();
+
+            // Add phonemes to list
+        } else if (this.test("COMMA", "EQUALS")) {
+            this.classIdentifier();
+
+            this.match("EQUALS");
+            this.tokens.next();
+
+            this.memberList();
+
+            // Add class to list
+        } else if (this.test("EOF")) {
+            // Assume id is a phoneme and add it to list
+        }
     }
 
-    classIdentifier(tokens) {
-        // code
+    classIdentifier() {
+        if (this.test("COMMA")) {
+            this.match("COMMA");
+            this.tokens.next();
+
+            this.match("ID");
+            this.tokens.next();
+            
+            // Add class information to class
+        } else this.match("EQUALS");
     }
 
-    phonemeList(tokens) {
-        // code
+    memberList() {
+        if (this.test("ID")) {
+            this.member();
+
+            this.memberList();
+
+            // Add members to tracked member list
+        } else this.match("EOF");
     }
 
-    phoneme(tokens) {
-        // code
+    member() {
+        this.match("ID");
+        this.tokens.next();
+
+        this.memberBody();
     }
 
-    phonemeBody(tokens) {
-        // code
+    memberBody() {
+        if (this.test("MODIFIER", "TRANSCRIPTION", "WEIGHT")) {
+            this.optionalModifier();
+            this.tokens.next();
+
+            this.optionalTranscription();
+
+            this.optionalWeight();
+        } else if (this.test("ID", "EOF")) {
+            // empty member body
+        }
+        else this.error();
     }
 
-    optionalModifier(tokens) {
-        // code
+    optionalModifier() {
+        /* Return the modifier */
+        if (this.test("MODIFIER")) return this.tokens.current().value;
+        /* Return an empty string is no modifier is present to concatenate with the member id */
+        else if (this.test("ID", "TRANSCRIPTION", "WEIGHT", "EOF")) return "";
+        /* Error otherwise */
+        else this.error();
     }
 
-    optionalTranscription(tokens) {
-        // code
+    optionalTranscription() {
+        /* Return the transcription without the colon at the start of the token value */
+        if (this.test("TRANSCRIPTION")) this.tokens.current().value.slice(1);
+        /* Return a null transcription if none is present */
+        else if (this.test("ID", "WEIGHT", "EOF")) return null;
+        /* Error otherwise */
+        else this.error();
     }
 
-    optionalWeight(tokens) {
-        // code
+    optionalWeight() {
+        /* Return the weight as a number without the colon at the start of the token value */
+        if (this.test("WEIGHT")) return Number(this.tokens.current().value.slice(1));
+        /* Return a null weight if none is present */
+        else if (this.test("ID", "EOF")) return null;
+        /* Error otherwise */
+        else this.error();
     }
 }
 
-const phonologyParser = new PhonologyParser();
+const classes = [];
+const phonemes = [];
+
+const addClass = (name, identifier, memberPhonemes, memberClasses) => {
+    classes.push({ id: classes.length, name, identifier, memberPhonemes, memberClasses, membersShown: false });
+};
+
+const addPhoneme = (character, transcription, weight) => {
+    phonemes.push({ id: phonemes.length, character, transcription, weight });
+};
+
+const phonologyParser = new PhonologyParser(addClass, addPhoneme);
 
 phonologyParser.run("Consonants, C = ng˩ c:ts:1");
