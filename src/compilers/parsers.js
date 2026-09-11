@@ -1,107 +1,106 @@
+/* Word Generator Parser Grammar */
 /*
-    ## Datalog Grammar
+    wordGeneratorParser -> phonemes classes syllables words rules EOF
 
-    A Datalog program is syntactically correct if there exists a derivation of the Datalog grammar that matches the token stream created by the Datalog program input. Finding a derivation for this project is done with a _recursive descent parser using FIRST and FOLLOW sets_. The token stream for the parser comes from the lexer in Project 0.
+    phonemes -> PHONEMES COLON phonemeList | lambda
+    phonemeList -> phoneme phonemeListBody | lambda
+    phonemeListBody -> COMMA phoneme phonemeListBody | lambda
+    phoneme -> ID symbol
 
-    The Datalog grammar is below. The non-terminals in the grammar begin with a lower-case letter. Terminal symbols in the grammar are written in all upper-case letters. The word 'lambda' in the grammar represents the empty string.
+    classes -> CLASSES COLON classList | lambda
+    classList -> class classListBody | lambda
+    classListBody -> COMMA class classListBody | lambda
+    class -> ID symbol classBody
+    classBody -> EQUALS LEFT_BRACE memberList RIGHT_BRACE | lambda
 
-    Note that comments do not appear in the grammar because comments should be ignored by adding the `COMMENT` token to hidden. See the example in `lexer.py` where the `WHITESPACE` token is added to hidden.
+    memberList -> member memberListBody | lambda
+    memberListBody -> COMMA member memberListBody | lambda
+    member -> ID symbol classBody weight
 
-    ```
-    datalogProgram  ->  SCHEMES COLON scheme schemeList FACTS COLON factList RULES COLON ruleList QUERIES COLON query queryList EOF
+    symbol -> SLASH ID | lambda
+    weight -> COLON number | lambda
 
-    schemeList  ->  scheme schemeList | lambda
-    factList    ->  fact factList | lambda
-    ruleList    ->  rule ruleList | lambda
-    queryList   ->  query queryList | lambda
+    number -> NUMBER decimalPlaces denominator
+    decimalPlaces -> PERIOD NUMBER | lambda
+    denominator -> SLASH NUMBER decimalPlaces | lambda
 
-    scheme      ->  ID LEFT_PAREN ID idList RIGHT_PAREN
-    fact        ->  ID LEFT_PAREN STRING stringList RIGHT_PAREN PERIOD
-    rule        ->  headPredicate COLON_DASH predicate predicateList PERIOD
-    query           ->      predicate Q_MARK
+    syllables -> SYLLABLES COLON syllableList | lambda
+    syllableList -> 
 
-    headPredicate   ->  ID LEFT_PAREN ID idList RIGHT_PAREN
-    predicate   ->  ID LEFT_PAREN parameter parameterList RIGHT_PAREN
+    words -> WORDS COLON wordList | lambda
+    wordList -> 
 
-    predicateList   ->  COMMA predicate predicateList | lambda
-    parameterList   ->  COMMA parameter parameterList | lambda
-    stringList  ->  COMMA STRING stringList | lambda
-    idList      ->  COMMA ID idList | lambda
-    parameter   ->  STRING | ID
-    ```
+    rules -> RULES COLON ruleList | lambda
+    ruleList -> 
 */
 
+/* FIRST and FOLLOW Sets */
 /*
-    Non-Terminals:
-    ID
-    MODIFIER
-    TRANSCRIPTION
-    WEIGHT
-    COMMA
-    EQUALS
-    EOF
-*/
+    FIRST(wordGeneratorParser) = {PHONEMES, CLASSES, SYLLABLES, WORDS, RULES}
+    FOLLOW(wordGeneratorParser) = {EOF}
 
-/* Word Generator Phonology Section Grammar */
-/*
-    phonologyBulkAdd -> ID classOrMember EOF
+    FIRST(phonemes) = {PHONEMES, lambda}
+    FOLLOW(phonemes) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    classOrMember -> classIdentifier EQUALS memberList | memberBody memberList | lambda
-    classIdentifier -> COMMA ID | lambda
+    FIRST(phonemeList) = {ID, lambda}
+    FOLLOW(phonemeList) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    memberList -> member memberList | lambda
-    member -> ID memberBody
-    memberBody -> optionalModifier optionalTranscription optionalWeight | lambda
+    FIRST(phonemeListBody) = {COMMA, lambda}
+    FOLLOW(phonemeListBody) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    optionalModifier -> MODIFIER | lambda
-    optionalTranscription -> TRANSCRIPTION | lambda
-    optionalWeight -> WEIGHT | lambda
-*/
+    FIRST(phoneme) = {ID}
+    FOLLOW(phoneme) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-/* FIRST and FOLLOW sets */
-/*
-    FIRST(phonologyBulkAdd) = {ID}
-    FOLLOW(phonologyBulkAdd) = {EOF}
+    FIRST(classes) = {CLASSES, lambda}
+    FOLLOW(classes) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classOrMember) = {COMMA, EQUALS, MODIFIER, TRANSCRIPTION, WEIGHT, ID, lambda}
-    FOLLOW(classOrMember) = {EOF}
+    FIRST(classList) = {ID, lambda}
+    FOLLOW(classList) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classIdentifier) = {COMMA, lambda}
-    FOLLOW(classIdentifier) = {EQUALS}
+    FIRST(classListBody) = {COMMA, lambda}
+    FOLLOW(classListBody) = {SYLLABLES, WORDS, RULES, EOF}
+
+    FIRST(class) = {ID}
+    FOLLOW(class) = {COMMA, SYLLABLES, WORDS, RULES, EOF}
+
+    FIRST(classBody) = {EQUALS, lambda}
+    FOLLOW(classBody) = {COMMA, COLON, RIGHT_BRACE, SYLLABLES, WORDS, RULES, EOF}
 
     FIRST(memberList) = {ID, lambda}
-    FOLLOW(memberList) = {EOF}
+    FOLLOW(memberList) = {RIGHT_BRACE}
+
+    FIRST(memberListBody) = {COMMA, lambda}
+    FOLLOW(memberListBody) = {RIGHT_BRACE}
 
     FIRST(member) = {ID}
-    FOLLOW(member) = {ID, EOF}
+    FOLLOW(member) = {COMMA, RIGHT_BRACE}
 
-    FIRST(memberBody) = {MODIFIER, TRANSCRIPTION, WEIGHT, lambda}
-    FOLLOW(memberBody) = {ID, EOF}
+    FIRST(symbol) = {SLASH, lambda}
+    FOLLOW(symbol) = {COMMA, EQUALS, COLON, RIGHT_BRACE, EOF}
 
-    FIRST(optionalModifier) = {MODIFIER, lambda}
-    FOLLOW(optionalModifier) = {TRANSCRIPTION, WEIGHT, ID, EOF}
+    FIRST(weight) = {COLON, lambda}
+    FOLLOW(weight) = {COMMA, RIGHT_BRACE}
 
-    FIRST(optionalTranscription) = {TRANSCRIPTION, lambda}
-    FOLLOW(optionalTranscription) = {WEIGHT, ID, EOF}
+    FIRST(number) = {NUMBER}
+    FOLLOW(number) = {COMMA, RIGHT_BRACE}
 
-    FIRST(optionalWeight) = {WEIGHT, lambda}
-    FOLLOW(optionalWeight) = {ID, EOF}
+    FIRST(decimalPlaces) = {PERIOD, lambda}
+    FOLLOW(decimalPlaces) = {SLASH, COMMA, RIGHT_BRACE}
+
+    FIRST(denominator) = {SLASH, lambda}
+    FOLLOW(denominator) = {COMMA, RIGHT_BRACE}
 */
 
-import { PhonologyLexer } from "./lexers.js";
+import { WordGeneratorLexer } from "./lexers.js";
 
 export class CustomIterator {
     constructor(_collection = []) {
-        this.iterator = _collection.values();
-        this.current = this.next();
-    }
-
-    current() {
-        return this.current.value;
+        this.iterator = Iterator.from(_collection);
+        this.next();
     }
 
     next() {
-        this.current = this.iterator.next();
+        this.current = this.iterator.next().value;
     }
 }
 
@@ -114,145 +113,264 @@ export class Parser {
 
     /* This function is used to test the token when a terminal is expected */
     match(tokenType) {
-        if (this.tokens.current().type !== tokenType) this.error();
+        if (this.tokens.current.type !== tokenType) this.error();
     }
 
     /* This function is used to decide what grammar production to choose */
     test(...tokenTypes) {
-        return [...tokenTypes].some((tokenType) => tokenType === this.tokens.current().type);
+        return [...tokenTypes].some((tokenType) => tokenType === this.tokens.current.type);
     }
 
-    error() {
-        const token = this.tokens.current();
-        throw new Error(`Invalid Token ${token.type} at line ${token.lineNum} character ${token.charNum}`);
+    /* Display an error with the current line and character numbers. Defaults to an invalid token message */
+    error(error = null) {
+        const token = this.tokens.current;
+        throw new Error(`Error at line ${token.lineNum} character ${token.charNum}: ${error ?? `Invalid token ${token.type}`}`);
     }
 
     run(inputString) {
         this.tokens = new CustomIterator(this.lexer.run(inputString));
-        this.initialProduction();
+        return this.initialProduction();
     }
 }
 
-export class PhonologyParser extends Parser {
-    constructor(_addClass = () => {}, _addPhoneme = () => {}) {
-        super(new PhonologyLexer(), "phonologyBulkAdd");
-
-        this.createClass = _addClass;
-        this.createPhoneme = _addPhoneme;
+export class WordGeneratorParser extends Parser {
+    constructor() {
+        super(new WordGeneratorLexer(), "wordGeneratorParser");
     }
 
-    phonologyBulkAdd() {
+    wordGeneratorParser() {
+        if (this.test("PHONEMES", "CLASSES", "SYLLABLES", "WORDS", "RULES")) {
+            return { phonemes: this.phonemes(), classes: this.classes(), syllables: this.syllables(), words: this.words(), rules: this.rules() };
+        } else if (this.test("EOF")) return;
+        else this.error();
+    }
+
+    phonemes() {
+        if (this.test("PHONEMES")) {
+            this.tokens.next();
+
+            this.match("COLON");
+            this.tokens.next();
+
+            const phonemes = this.phonemeList();
+
+            return phonemes;
+        } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    phonemeList() {
+        if (this.test("ID")) {
+            const phonemes = [this.phoneme()];
+
+            phonemes.push(...this.phonemeListBody());
+
+            return phonemes;
+        } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    phonemeListBody() {
+        if (this.test("COMMA")) {
+            this.tokens.next();
+
+            const phonemes = [this.phoneme()];
+
+            phonemes.push(...this.phonemeListBody());
+
+            return phonemes;
+        } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    phoneme() {
         this.match("ID");
+        const name = this.tokens.current.value;
         this.tokens.next();
 
-        this.classOrMember();
+        const symbol = this.symbol() ?? name;
 
-        this.match("EOF");
+        return { name, symbol };
     }
 
-    classOrMember() {
-        if (this.test("ID", "MODIFIER", "TRANSCRIPTION", "WEIGHT")) {
-            this.memberBody();
-
-            this.memberList();
-
-            // Add phonemes to list
-        } else if (this.test("COMMA", "EQUALS")) {
-            this.classIdentifier();
-
-            this.match("EQUALS");
+    classes() {
+        if (this.test("CLASSES")) {
             this.tokens.next();
 
-            this.memberList();
+            this.match("COLON");
+            this.tokens.next();
 
-            // Add class to list
-        } else if (this.test("EOF")) {
-            // Assume id is a phoneme and add it to list
-        }
+            const classes = this.classList();
+
+            return classes;
+        } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
     }
 
-    classIdentifier() {
+    classList() {
+        if (this.test("ID")) {
+            const classes = [this.class()];
+
+            classes.push(...this.classListBody());
+
+            return classes;
+        } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    classListBody() {
         if (this.test("COMMA")) {
-            this.match("COMMA");
             this.tokens.next();
 
-            this.match("ID");
+            const classes = [this.class()];
+
+            classes.push(...this.classListBody());
+
+            return classes;
+        } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    class() {
+        this.match("ID");
+        const name = this.tokens.current.value;
+        this.tokens.next();
+
+        const symbol = this.symbol() ?? name;
+        const classBody = this.classBody();
+
+        return { name, symbol, classBody };
+    }
+
+    classBody() {
+        if (this.test("EQUALS")) {
             this.tokens.next();
-            
-            // Add class information to class
-        } else this.match("EQUALS");
+            this.match("LEFT_BRACE");
+            this.tokens.next();
+
+            const members = this.memberList();
+
+            this.match("RIGHT_BRACE");
+            this.tokens.next();
+
+            return members;
+        } else if (this.test("COMMA", "COLON", "RIGHT_BRACE", "SYLLABLES", "WORDS", "RULES", "EOF")) return null; // or {}
+        else this.error();
     }
 
     memberList() {
         if (this.test("ID")) {
-            this.member();
+            const members = [this.member()];
 
-            this.memberList();
+            members.push(...this.memberListBody());
 
-            // Add members to tracked member list
-        } else this.match("EOF");
+            return members;
+        } else if (this.test("RIGHT_BRACE")) return [];
+        else this.error();
+    }
+
+    memberListBody() {
+        if (this.test("COMMA")) {
+            this.tokens.next();
+
+            const members = [this.member()];
+
+            members.push(...this.memberListBody());
+
+            return members;
+        } else if (this.test("RIGHT_BRACE")) return [];
+        else this.error();
     }
 
     member() {
         this.match("ID");
+        const name = this.tokens.current.value;
         this.tokens.next();
 
-        this.memberBody();
+        const symbol = this.symbol() ?? name;
+        const classBody = this.classBody();
+        const weight = this.weight();
+
+        return { name, symbol, classBody, weight };
     }
 
-    memberBody() {
-        if (this.test("MODIFIER", "TRANSCRIPTION", "WEIGHT")) {
-            this.optionalModifier();
+    symbol() {
+        if (this.test("SLASH")) {
             this.tokens.next();
 
-            this.optionalTranscription();
+            this.match("ID");
+            const symbol = this.tokens.current.value;
+            this.tokens.next();
 
-            this.optionalWeight();
-        } else if (this.test("ID", "EOF")) {
-            // empty member body
-        }
+            return symbol;
+        } else if (this.test("COMMA", "EQUALS", "COLON", "RIGHT_BRACE", "EOF")) return null;
         else this.error();
     }
 
-    optionalModifier() {
-        /* Return the modifier */
-        if (this.test("MODIFIER")) return this.tokens.current().value;
-        /* Return an empty string is no modifier is present to concatenate with the member id */
-        else if (this.test("ID", "TRANSCRIPTION", "WEIGHT", "EOF")) return "";
-        /* Error otherwise */
+    weight() {
+        // weight -> COLON number | lambda
+        if (this.test("COLON")) {
+            this.tokens.next();
+
+            return this.number();
+        } else if (this.test("COMMA", "RIGHT_BRACE")) return 1;
         else this.error();
     }
 
-    optionalTranscription() {
-        /* Return the transcription without the colon at the start of the token value */
-        if (this.test("TRANSCRIPTION")) this.tokens.current().value.slice(1);
-        /* Return a null transcription if none is present */
-        else if (this.test("ID", "WEIGHT", "EOF")) return null;
-        /* Error otherwise */
+    number() {
+        this.match("NUMBER");
+        const number = this.tokens.current.value;
+        this.tokens.next();
+
+        const numerator = Number(`${number}${this.decimalPlaces()}`);
+        const denominator = this.denominator() ?? 1;
+
+        return numerator / denominator;
+    }
+
+    decimalPlaces() {
+        if (this.test("PERIOD")) {
+            this.tokens.next();
+
+            this.match("NUMBER");
+            const decimalPlaces = this.tokens.current.value;
+            this.tokens.next();
+
+            return `.${decimalPlaces}`;
+        } else if (this.test("SLASH", "COMMA", "RIGHT_BRACE")) return "";
         else this.error();
     }
 
-    optionalWeight() {
-        /* Return the weight as a number without the colon at the start of the token value */
-        if (this.test("WEIGHT")) return Number(this.tokens.current().value.slice(1));
-        /* Return a null weight if none is present */
-        else if (this.test("ID", "EOF")) return null;
-        /* Error otherwise */
+    denominator() {
+        if (this.test("SLASH")) {
+            this.tokens.next();
+
+            this.match("NUMBER");
+            const number = this.tokens.current.value;
+            this.tokens.next();
+
+            const denominator = Number(`${number}${this.decimalPlaces()}`);
+            if (denominator === 0) this.error("Denominator cannot be zero");
+
+            return denominator;
+        } else if (this.test("COMMA", "RIGHT_BRACE")) return null;
         else this.error();
+    }
+
+    syllables() {
+        return [];
+    }
+
+    words() {
+        return [];
+    }
+
+    rules() {
+        return [];
     }
 }
 
-const classes = [];
-const phonemes = [];
+const parser = new WordGeneratorParser();
 
-const addClass = (name, identifier, memberPhonemes, memberClasses) => {
-    classes.push({ id: classes.length, name, identifier, memberPhonemes, memberClasses, membersShown: false });
-};
-
-const addPhoneme = (character, transcription, weight) => {
-    phonemes.push({ id: phonemes.length, character, transcription, weight });
-};
-
-const phonologyParser = new PhonologyParser(addClass, addPhoneme);
-
-phonologyParser.run("Consonants, C = ng˩ c:ts:1");
+const ast = parser.run("Phonemes: p, t, k, f, s, ʃ/sh, c/ts\n\n\n Classes: Consonants / C = { Stops / S = { p, t, k } : 2, f : 3, s : 0.5/2, ʃ : 1 }");
+console.log(JSON.stringify(ast, null, 2));

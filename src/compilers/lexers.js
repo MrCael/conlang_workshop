@@ -1,4 +1,4 @@
-import { NewLine, WhiteSpace, Comma, Equals, Id, Transcription, Weight, Modifier } from "./fsms.js";
+import { WhiteSpace, Comma, Equals, Id, Classes, LeftBrace, Number, Phonemes, RightBrace, Slash, Colon, Period } from "./fsms.js";
 
 /* Lexer base class */
 class Lexer {
@@ -40,43 +40,39 @@ class Lexer {
             /* Set the current token to the longest result with the current line and character numbers */
             token = { ...longestResult, lineNum, charNum };
 
-            /* Update lineNum and reset charNum if token is a new line, otherwise increment charNum for next token */
-            if (token.type === "NEWLINE") {
-                lineNum++;
+            /* If the token contains newline characters, update lineNum and reset charNum. Otherwise increment charNum for next token */
+            if (token.type === "WHITESPACE" && token.value.includes("\n")) {
+                lineNum += token.value.split("\n").length - 1;
                 charNum = 1;
             } else charNum += token.length;
 
             /* Remove token from front of inputString */
             for (let i = 0; i < token.length; i++) graphemes.shift();
 
-            /* Possibly hide unecessary tokens like whitespace here */
-
-            /* Push token to list and loop */
-            if (token.type !== "WHITESPACE" && token.type !== "NEWLINE") tokens.push(token);
+            /* Push token to list if not whitespace */
+            if (token.type !== "WHITESPACE") tokens.push(token);
         }
 
-        if (tokens.at(-1).type !== "UNDEFINED") tokens.push({ type: "EOF", value: "", lineNum, charNum: charNum });
+        if (tokens.at(-1).type !== "UNDEFINED") tokens.push({ type: "EOF", value: "", lineNum, charNum });
         
         return tokens;
     }
 }
 
-/* Word Generator Lexers */
-
-export class PhonologyLexer extends Lexer {
+export class WordGeneratorLexer extends Lexer {
     constructor() {
-        super(new Id(), new Modifier(), new Transcription(), new Weight(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new Slash(), new Colon(), new Comma(), new WhiteSpace());
     }
 }
 
 /* Test Lexer */
 class TestLexer extends Lexer {
     constructor() {
-        super(new Id(), new Modifier(), new Transcription(), new Weight(), new Comma(), new Equals(), new NewLine(), new WhiteSpace());
+        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new Slash(), new Colon(), new Comma(), new WhiteSpace());
     }
 }
 
-const testLexer = new TestLexer();
+// const testLexer = new TestLexer();
 
-const tokens = testLexer.run("Consonants, C = ng˩ c:ts:1");
-console.log(tokens);
+// const tokens = testLexer.run("Classes: Consonants : C = { ng˩ c/ts:1 Stops / S = { p t k } : 5 }");
+// console.log(tokens);

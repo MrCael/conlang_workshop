@@ -55,6 +55,52 @@ class FiniteStateMachine {
     }
 }
 
+export class Classes extends FiniteStateMachine {
+    constructor() {
+        super("cState", "lState", "aState", "sState", "eState", "completedState");
+    }
+
+    getTokenType(value) {
+        if (value === "Classes") return "CLASSES";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "C") return { done: false, state: this.cState };
+        else return { done: true, state: this.rejected };
+    }
+
+    cState(grapheme) {
+        if (grapheme === "l") return { done: false, state: this.lState };
+        else return { done: true, state: this.rejected };
+    }
+
+    lState(grapheme) {
+        if (grapheme === "a") return { done: false, state: this.aState };
+        else return { done: true, state: this.rejected };
+    }
+
+    aState(grapheme) {
+        if (grapheme === "s") return { done: false, state: this.sState };
+        else return { done: true, state: this.rejected };
+    }
+
+    sState(grapheme) {
+        if (grapheme === "s") return { done: false, state: this.sState };
+        else if (grapheme === "e") return { done: false, state: this.eState };
+        else return { done: true, state: this.rejected };
+    }
+
+    eState(grapheme) {
+        if (grapheme === "s") return { done: false, state: this.completedState };
+        else return { done: true, state: this.rejected };
+    }
+
+    completedState() {
+        return { done: true, state: this.accepted };
+    }
+}
+
 export class Colon extends FiniteStateMachine {
     constructor() {
         super();
@@ -109,75 +155,18 @@ export class Id extends FiniteStateMachine {
     }
 
     getTokenType(value) {
-        if (/^(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})+$/v.test(value)) return "ID";
+        if (["Phonemes", "Classes", "Syllables", "Words", "Rules"].includes(value)) return "UNDEFINED";
+        else if (/^(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})+(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)*$/v.test(value)) return "ID";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
         else return { done: true, state: this.rejected };
     }
 
     charState(grapheme) {
-        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298\p{Number}]\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
-        else return { done: true, state: this.accepted };
-    }
-}
-
-export class Modifier extends FiniteStateMachine {
-    constructor() {
-        super("modifierState");
-    }
-
-    getTokenType(value) {
-        if (/^(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)+$/v.test(value)) return "MODIFIER";
-        else return "UNDEFINED";
-    }
-
-    initialState(grapheme) {
-        if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
-        else return { done: true, state: this.rejected };
-    }
-
-    modifierState(grapheme) {
-        if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
-        else return { done: true, state: this.accepted };
-    }
-}
-
-export class NewLine extends FiniteStateMachine {
-    constructor() {
-        super();
-    }
-
-    getTokenType(value) {
-        if (value === "\n") return "NEWLINE";
-        else return "UNDEFINED";
-    }
-
-    initialState(grapheme) {
-        if (grapheme === "\n") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
-    }
-}
-
-export class Transcription extends FiniteStateMachine {
-    constructor() {
-        super("charState", "modifierState");
-    }
-
-    getTokenType(value) {
-        if (/^:(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298]\p{Mark}*)|\p{RGI_Emoji})+(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)*$/v.test(value)) return "TRANSCRIPTION";
-        else return "UNDEFINED";
-    }
-
-    initialState(grapheme) {
-        if (grapheme === ":") return { done: false, state: this.charState };
-        else return { done: true, state: this.rejected };
-    }
-
-    charState(grapheme) {
-        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298]\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
         else if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
         else return { done: true, state: this.accepted };
     }
@@ -188,24 +177,139 @@ export class Transcription extends FiniteStateMachine {
     }
 }
 
-export class Weight extends FiniteStateMachine {
+export class LeftBrace extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "{") return "LEFT_BRACE";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "{") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class Number extends FiniteStateMachine {
     constructor() {
         super("numberState");
     }
 
     getTokenType(value) {
-        if (/^:\p{Number}+$/u.test(value)) return "WEIGHT";
+        if (/^[0-9]+$/u.test(value)) return "NUMBER";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (grapheme === ":") return { done: false, state: this.numberState };
+        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
         else return { done: true, state: this.rejected };
     }
 
     numberState(grapheme) {
-        if (/\p{Number}/u.test(grapheme)) return { done: false, state: this.numberState };
+        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
         else return { done: true, state: this.accepted };
+    }
+}
+
+export class Period extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === ".") return "PERIOD";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === ".") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class Phonemes extends FiniteStateMachine {
+    constructor() {
+        super("pState", "hState", "oState", "nState", "eState", "mState", "completedState");
+    }
+
+    getTokenType(value) {
+        if (value === "Phonemes") return "PHONEMES";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "P") return { done: false, state: this.pState };
+        else return { done: true, state: this.rejected };
+    }
+
+    pState(grapheme) {
+        if (grapheme === "h") return { done: false, state: this.hState };
+        else return { done: true, state: this.rejected };
+    }
+
+    hState(grapheme) {
+        if (grapheme === "o") return { done: false, state: this.oState };
+        else return { done: true, state: this.rejected };
+    }
+
+    oState(grapheme) {
+        if (grapheme === "n") return { done: false, state: this.nState };
+        else return { done: true, state: this.rejected };
+    }
+
+    nState(grapheme) {
+        if (grapheme === "e") return { done: false, state: this.eState };
+        else return { done: true, state: this.rejected };
+    }
+
+    eState(grapheme) {
+        if (grapheme === "m") return { done: false, state: this.mState };
+        else if (grapheme === "s") return { done: false, state: this.completedState };
+        else return { done: true, state: this.rejected };
+    }
+
+    mState(grapheme) {
+        if (grapheme === "e") return { done: false, state: this.eState };
+        else return { done: true, state: this.rejected };
+    }
+
+    completedState() {
+        return { done: true, state: this.accepted };
+    }
+}
+
+export class RightBrace extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "}") return "RIGHT_BRACE";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "}") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
+    }
+}
+
+export class Slash extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "/") return "SLASH";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "/") return { done: true, state: this.accepted };
+        else return { done: true, state: this.rejected };
     }
 }
 
@@ -215,17 +319,17 @@ export class WhiteSpace extends FiniteStateMachine {
     }
 
     getTokenType(value) {
-        if (/^[^\S\n]+$/u.test(value)) return "WHITESPACE";
+        if (/^\s+$/u.test(value)) return "WHITESPACE";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/[^\S\n]/u.test(grapheme)) return { done: false, state: this.whitespaceState };
+        if (/\s/u.test(grapheme)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.rejected };
     }
 
     whitespaceState(grapheme) {
-        if (/[^\S\n]/u.test(grapheme)) return { done: false, state: this.whitespaceState };
+        if (/\s/u.test(grapheme)) return { done: false, state: this.whitespaceState };
         else return { done: true, state: this.accepted };
     }
 }
