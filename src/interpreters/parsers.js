@@ -186,11 +186,13 @@ export class WordGeneratorParser extends Parser {
     phoneme() {
         this.match("ID");
         const name = this.tokens.current.value;
+        const lineNum = this.tokens.current.lineNum;
+        const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
         const symbol = this.symbol() ?? name;
 
-        return { name, symbol };
+        return { name, symbol, lineNum, charNum };
     }
 
     classes() {
@@ -234,12 +236,14 @@ export class WordGeneratorParser extends Parser {
     class() {
         this.match("ID");
         const name = this.tokens.current.value;
+        const lineNum = this.tokens.current.lineNum;
+        const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
         const symbol = this.symbol() ?? name;
         const classBody = this.classBody();
 
-        return { name, symbol, classBody };
+        return { name, symbol, classBody, lineNum, charNum };
     }
 
     classBody() {
@@ -254,7 +258,7 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             return members;
-        } else if (this.test("COMMA", "COLON", "RIGHT_BRACE", "SYLLABLES", "WORDS", "RULES", "EOF")) return null; // or {}
+        } else if (this.test("COMMA", "COLON", "RIGHT_BRACE", "SYLLABLES", "WORDS", "RULES", "EOF")) return null;
         else this.error();
     }
 
@@ -285,13 +289,15 @@ export class WordGeneratorParser extends Parser {
     member() {
         this.match("ID");
         const name = this.tokens.current.value;
+        const lineNum = this.tokens.current.lineNum;
+        const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
         const symbol = this.symbol() ?? name;
         const classBody = this.classBody();
         const weight = this.weight();
 
-        return { name, symbol, classBody, weight };
+        return { name, symbol, classBody, weight, lineNum, charNum };
     }
 
     symbol() {
@@ -308,7 +314,6 @@ export class WordGeneratorParser extends Parser {
     }
 
     weight() {
-        // weight -> COLON number | lambda
         if (this.test("COLON")) {
             this.tokens.next();
 
@@ -372,5 +377,5 @@ export class WordGeneratorParser extends Parser {
 
 const parser = new WordGeneratorParser();
 
-const ast = parser.run("Phonemes: p, t, k, f, s, ʃ/sh, c/ts\n\n\n Classes: Consonants / C = { Stops / S = { p, t, k } : 2, f : 3, s : 0.5/2, ʃ : 1 }");
+const ast = parser.run("Phonemes: p, t, k, f, s, ʃ/sh, c/ts\n\n\n Classes: Stops / S, Consonants / C = { Stops = { p, t, k } : 2, f : 3, s : 0.5/2, ʃ : 1 }");
 console.log(JSON.stringify(ast, null, 2));
