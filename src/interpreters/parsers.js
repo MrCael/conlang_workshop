@@ -192,7 +192,7 @@ export class WordGeneratorParser extends Parser {
 
         const symbol = this.symbol() ?? name;
 
-        return { name, symbol, lineNum, charNum };
+        return { type: "PHONEME", name, symbol, lineNum, charNum };
     }
 
     classes() {
@@ -243,7 +243,7 @@ export class WordGeneratorParser extends Parser {
         const symbol = this.symbol() ?? name;
         const classBody = this.classBody();
 
-        return { name, symbol, classBody, lineNum, charNum };
+        return { type: "CLASS", name, symbol, classBody, lineNum, charNum };
     }
 
     classBody() {
@@ -297,9 +297,10 @@ export class WordGeneratorParser extends Parser {
         const classBody = this.classBody();
         const weight = this.weight();
 
-        return { name, symbol, classBody, weight, lineNum, charNum };
+        return { type: "MEMBER", name, symbol, classBody, weight, lineNum, charNum };
     }
 
+    /* TODO: Allow symbol to detect either an ID or a NUMBER token */
     symbol() {
         if (this.test("SLASH")) {
             this.tokens.next();
