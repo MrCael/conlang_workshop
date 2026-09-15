@@ -15,9 +15,9 @@
 
     memberList -> member memberListBody | lambda
     memberListBody -> COMMA member memberListBody | lambda
-    member -> ID symbol classBody weight
+    member -> ID symbol weight
 
-    symbol -> SLASH ID | lambda
+    symbol -> SLASH (ID | NUMBER) | lambda
     weight -> COLON number | lambda
 
     number -> NUMBER decimalPlaces denominator
@@ -112,12 +112,14 @@ export class Parser {
     }
 
     /* This function is used to test the token when a terminal is expected */
-    match(tokenType) {
-        if (this.tokens.current.type !== tokenType) this.error();
+    match(...tokenTypes) {
+        /* Throw an error if no provided token types match the current token type */
+        if ([...tokenTypes].every((tokenType) => tokenType !== this.tokens.current.type)) this.error();
     }
 
     /* This function is used to decide what grammar production to choose */
     test(...tokenTypes) {
+        /* Return true if at least one of the provided token types match the current token type */
         return [...tokenTypes].some((tokenType) => tokenType === this.tokens.current.type);
     }
 
@@ -294,18 +296,16 @@ export class WordGeneratorParser extends Parser {
         this.tokens.next();
 
         const symbol = this.symbol() ?? name;
-        const classBody = this.classBody();
         const weight = this.weight();
 
-        return { type: "MEMBER", name, symbol, classBody, weight, lineNum, charNum };
+        return { type: "MEMBER", name, symbol, weight, lineNum, charNum };
     }
 
-    /* TODO: Allow symbol to detect either an ID or a NUMBER token */
     symbol() {
         if (this.test("SLASH")) {
             this.tokens.next();
 
-            this.match("ID");
+            this.match("ID", "NUMBER");
             const symbol = this.tokens.current.value;
             this.tokens.next();
 

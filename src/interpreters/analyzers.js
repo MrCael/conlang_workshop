@@ -13,7 +13,7 @@ class Analyzer {
 
     run(inputString) {
         const ast = this.parser.run(inputString);
-        return this.analyze(ast);
+        this.analyze(ast);
     }
 }
 
@@ -39,7 +39,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
             this.analyzeClass(astClass);
         }
 
-        this.analyzeClassDependencies(); // Figure out exactly what to pass in
+        this.analyzeClassDependencies(ast.classes);
 
         /* Syllable Analysis */
 
@@ -74,6 +74,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
     /*
         Classes CANNOT be declared inline. Inline classes must be fully defined.
         Figure out how to catch class dependency loops
+        TODO: Maybe require class identifiers to be a single character?
     */
     analyzeClass(astClass) {
         /*
@@ -103,10 +104,12 @@ export class WordGeneratorAnalyzer extends Analyzer {
         this.classes.push({ name: astClass.name, identifier: astClass.symbol });
         astMember.type = "CLASS";
 
-        /* Analyze all class members */
-        for (const astMember of astClass.classBody) {
-            if (astClass.classBody) this.analyzeClass(astMember);
-            else this.analyzePhoneme(astMember);
+        /* Analyze all class members for class definitions only */
+        if (astClass.classBody) {
+            for (const astMember of astClass.classBody) {
+                if (astClass.classBody) this.analyzeClass(astMember);
+                else this.analyzePhoneme(astMember);
+            }
         }
     }
 
@@ -130,7 +133,11 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
                     if (!astMemberState) visitClass(astMember);
                     /* Error here instead of returning */
-                    else if (astMemberState === "visiting") return path.slice(path.indexOf(astMember.name)).concat(astMember.name);
+                    else if (astMemberState === "visiting") {
+                        const pathMembers = path.slice(path.indexOf(astMember.name)).concat(astMember.name);
+                        const pathText = pathMembers.join(" > ");
+                        this.error(astMember.lineNum, astMember.charNum, `Class loop detected: ${pathText}`);
+                    }
                 }
             }
 
