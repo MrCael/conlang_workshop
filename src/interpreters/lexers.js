@@ -64,15 +64,3 @@ export class WordGeneratorLexer extends Lexer {
         super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new Slash(), new Colon(), new Comma(), new WhiteSpace());
     }
 }
-
-/* Test Lexer */
-class TestLexer extends Lexer {
-    constructor() {
-        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new Slash(), new Colon(), new Comma(), new WhiteSpace());
-    }
-}
-
-// const testLexer = new TestLexer();
-
-// const tokens = testLexer.run("Classes: Consonants : C = { ng˩ c/ts:1 Stops / S = { p t k } : 5 }");
-// console.log(tokens);

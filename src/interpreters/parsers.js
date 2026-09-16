@@ -15,7 +15,7 @@
 
     memberList -> member memberListBody | lambda
     memberListBody -> COMMA member memberListBody | lambda
-    member -> ID symbol weight
+    member -> ID weight
 
     symbol -> SLASH (ID | NUMBER) | lambda
     weight -> COLON number | lambda
@@ -76,7 +76,7 @@
     FOLLOW(member) = {COMMA, RIGHT_BRACE}
 
     FIRST(symbol) = {SLASH, lambda}
-    FOLLOW(symbol) = {COMMA, EQUALS, COLON, RIGHT_BRACE, EOF}
+    FOLLOW(symbol) = {CLASSES, COMMA, EQUALS, COLON, RIGHT_BRACE, EOF}
 
     FIRST(weight) = {COLON, lambda}
     FOLLOW(weight) = {COMMA, RIGHT_BRACE}
@@ -91,8 +91,6 @@
     FOLLOW(denominator) = {COMMA, RIGHT_BRACE}
 */
 
-import { WordGeneratorLexer } from "./lexers.js";
-
 export class CustomIterator {
     constructor(_collection = []) {
         this.iterator = Iterator.from(_collection);
@@ -105,8 +103,7 @@ export class CustomIterator {
 }
 
 export class Parser {
-    constructor(_lexer, _initialProduction) {
-        this.lexer = _lexer;
+    constructor(_initialProduction) {
         this.initialProduction = this[_initialProduction];
         this.tokens = new CustomIterator();
     }
@@ -129,15 +126,15 @@ export class Parser {
         throw new Error(`Error at line ${token.lineNum} character ${token.charNum}: ${error ?? `Invalid token ${token.type}`}`);
     }
 
-    run(inputString) {
-        this.tokens = new CustomIterator(this.lexer.run(inputString));
+    run(tokenList) {
+        this.tokens = new CustomIterator(tokenList);
         return this.initialProduction();
     }
 }
 
 export class WordGeneratorParser extends Parser {
     constructor() {
-        super(new WordGeneratorLexer(), "wordGeneratorParser");
+        super("wordGeneratorParser");
     }
 
     wordGeneratorParser() {
@@ -187,14 +184,14 @@ export class WordGeneratorParser extends Parser {
 
     phoneme() {
         this.match("ID");
-        const name = this.tokens.current.value;
+        const character = this.tokens.current.value;
         const lineNum = this.tokens.current.lineNum;
         const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
-        const symbol = this.symbol() ?? name;
+        const transcription = this.symbol() ?? character;
 
-        return { type: "PHONEME", name, symbol, lineNum, charNum };
+        return { character, transcription, lineNum, charNum };
     }
 
     classes() {
@@ -242,10 +239,10 @@ export class WordGeneratorParser extends Parser {
         const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
-        const symbol = this.symbol() ?? name;
-        const classBody = this.classBody();
+        const identifier = this.symbol() ?? name;
+        const members = this.classBody();
 
-        return { type: "CLASS", name, symbol, classBody, lineNum, charNum };
+        return { name, identifier, members, lineNum, charNum };
     }
 
     classBody() {
@@ -295,10 +292,9 @@ export class WordGeneratorParser extends Parser {
         const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
-        const symbol = this.symbol() ?? name;
         const weight = this.weight();
 
-        return { type: "MEMBER", name, symbol, weight, lineNum, charNum };
+        return { name, weight, lineNum, charNum };
     }
 
     symbol() {
@@ -310,7 +306,7 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             return symbol;
-        } else if (this.test("COMMA", "EQUALS", "COLON", "RIGHT_BRACE", "EOF")) return null;
+        } else if (this.test("CLASSES", "COMMA", "EQUALS", "COLON", "RIGHT_BRACE", "EOF")) return null;
         else this.error();
     }
 
@@ -375,8 +371,3 @@ export class WordGeneratorParser extends Parser {
         return [];
     }
 }
-
-const parser = new WordGeneratorParser();
-
-const ast = parser.run("Phonemes: p, t, k, f, s, ʃ/sh, c/ts\n\n\n Classes: Stops / S, Consonants / C = { Stops = { p, t, k } : 2, f : 3, s : 0.5/2, ʃ : 1 }");
-console.log(JSON.stringify(ast, null, 2));
