@@ -10,6 +10,8 @@ function wordGeneratorInterpreter(inputString) {
     const tokens = lexer.run(inputString);
     const ast = parser.run(tokens);
     analyzer.run(ast);
+
+    /* Transfer AST to the active state */
 }
 
 wordGeneratorInterpreter("Phonemes: p, t, k");

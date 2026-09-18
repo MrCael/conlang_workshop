@@ -32,8 +32,9 @@ const popoverVariants = cva(
 );
 
 const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref) => {
-    const rect = anchorRef.current.getBoundingClientRect();
-    const style = getPopoverPositionOffsets(position, rect);
+    const anchor = data.useParentAnchor ? anchorRef.current.parentElement : anchorRef.current;
+    const rect = anchor.getBoundingClientRect();
+    const style = getPopoverPositionOffsets(position, rect, data.useParentAnchor ? 3 : 8);
 
     return createPortal(
         <motion.div
@@ -51,6 +52,7 @@ const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref)
 
 export function Popover({ data, position, borderColor, className = "", ...props }) {
     const triggerRef = useRef();
+    const anchorRef = useRef();
     const popoverRef = useRef();
 
     useOnClickOutside(() => {
@@ -58,10 +60,10 @@ export function Popover({ data, position, borderColor, className = "", ...props 
     }, [triggerRef, popoverRef]);
 
     return (
-        <div {...props} className={cn("relative", className)}>
+        <div ref={anchorRef} className={cn("relative", className)} {...props}>
             <IconButton ref={triggerRef} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
             <AnimatePresence>
-                {data.popoverShown && <PopoverBody ref={popoverRef} anchorRef={triggerRef} data={data} position={position} borderColor={borderColor} />}
+                {data.popoverShown && <PopoverBody ref={popoverRef} anchorRef={anchorRef} data={data} position={position} borderColor={borderColor} />}
             </AnimatePresence>
         </div>
     );

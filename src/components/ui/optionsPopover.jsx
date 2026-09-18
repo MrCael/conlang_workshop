@@ -28,7 +28,7 @@ function Options({ options, setOptionsShown }) {
     );
 }
 
-export function OptionsPopover({ iconSize, position, borderColor, options, className = "" }) {
+export function OptionsPopover({ iconSize, position, borderColor, options, useParentAnchor = false, className = "" }) {
     const [optionsShown, setOptionsShown] = useState(false);
 
     const popoverData = {
@@ -37,7 +37,8 @@ export function OptionsPopover({ iconSize, position, borderColor, options, class
         size: iconSize,
         popoverShown: optionsShown,
         setPopoverShown: setOptionsShown,
-        content: <Options options={options} setOptionsShown={setOptionsShown} />
+        content: <Options options={options} setOptionsShown={setOptionsShown} />,
+        useParentAnchor
     };
 
     return <Popover data={popoverData} position={position} borderColor={borderColor} className={className}/>;

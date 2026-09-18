@@ -12,6 +12,7 @@ import { useWordGenerator } from "../../../../functions/hooks";
 
 /* Internal Components */
 import { BulkAddInput } from "../../../ui/input/bulkAdd";
+import { OptionsPopover } from "../../../ui/optionsPopover";
 
 export function PhonologyDisplay() {
     const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, classes, setClasses } = useWordGenerator();
@@ -35,19 +36,32 @@ export function PhonologyDisplay() {
         <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
             <div className="p-3 max-h-50 overflow-y-auto">
                 <div className="flex flex-wrap gap-2">
-                    {phonemes.map((phoneme) => (
-                        <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
-                            <div className="py-2 pr-1 pl-2">
-                                <GripVertical size={20} />
+                    {phonemes.map((phoneme) => {
+                        const options = [
+                            {
+                                label: "Edit",
+                                action: () => {}
+                            },
+                            {
+                                label: "Delete",
+                                action: () => {}
+                            }
+                        ];
+
+                        return (
+                            <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
+                                <div className="py-2 pr-1.5 pl-2.5">
+                                    <GripVertical size={20} />
+                                </div>
+                                <p className="whitespace-pre-wrap border-x border-slate-300 p-2 h-full">
+                                    {phoneme.character} = /{phoneme.transcription}/
+                                </p>
+                                <div className="py-2 pr-2 pl-1">
+                                    <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
+                                </div>
                             </div>
-                            <p className="whitespace-pre-wrap border-x border-slate-300 p-2">
-                                {phoneme.character} = /{phoneme.transcription}/
-                            </p>
-                            <div className="py-2 pr-2 pl-1">
-                                <EllipsisVertical size={20} />
-                            </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </div>

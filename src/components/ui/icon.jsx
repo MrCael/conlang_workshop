@@ -29,7 +29,7 @@ const sourceVariants = cva(
             variant: {
                 default: "hover:text-violet-400 group-focus:text-violet-400",
                 defaultDark: "hover:text-violet-500 group-focus:text-violet-500",
-                options: "p-1 text-slate-400 rounded-full group-hover:bg-violet-400 group-hover:text-slate-50 group-focus:bg-violet-400 group-focus:text-slate-50"
+                options: "p-1 rounded-full group-hover:bg-violet-400 group-hover:text-slate-50 group-focus:bg-violet-400 group-focus:text-slate-50"
             }
         },
         compoundVariants: [
