@@ -4,7 +4,7 @@ import React from "react";
 import { useRef, useState } from "react";
 
 /* External Components */
-import { CircleUserRound, CircleX, LogOut } from "lucide-react";
+import { CircleUserRound, CircleX, LogOut, BellDot, Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 /* Internal Constants */
@@ -12,7 +12,6 @@ import { notifications } from "../../../../functions/utils";
 
 /* Internal Functions */
 import { useUser } from "../../../../functions/hooks";
-import { getHeaderPopoverItems } from "../../../../functions/utils";
 
 /* Internal Components */
 import { Icon as IconButton } from "../../icon";
@@ -50,7 +49,7 @@ function NotificationMenu({ notifications }) {
         <div className="flex flex-col gap-1">
             <p>Notifications</p>
             <div className="flex flex-col gap-2">
-                <div className="flex flex-col border-b border-t border-slate-300 py-2 gap-2 w-70 text-wrap">
+                <div className="flex flex-col border-y border-slate-300 py-2 gap-2 w-70 text-wrap">
                     {notifications.map((notification, index) => (
                         <Notification key={index} message={notification.message} timestamp={notification.timestamp} isRead={notification.isRead} />
                     ))}
@@ -113,20 +112,8 @@ function UserMenu() {
 
 export function LoggedInNav() {
     const [haveUnread, setHaveUnread] = useState(notifications.some((notification) => !notification.isRead));
-    const [notificationsShown, setNotificationsShown] = useState(false);
-    const [userMenuShown, setUserMenuShown] = useState(false);
 
     const searchRef = useRef(null);
-
-    const popovers = getHeaderPopoverItems(
-        haveUnread,
-        notificationsShown,
-        setNotificationsShown,
-        <NotificationMenu notifications={notifications} />,
-        userMenuShown,
-        setUserMenuShown,
-        <UserMenu />
-    );
 
     const ClearSearchButton = () => {
         return <IconButton Source={CircleX} onClick={() => { searchRef.current.value = ""; searchRef.current.focus(); }} />;
@@ -136,9 +123,21 @@ export function LoggedInNav() {
         <>
             <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
             <div className="flex gap-3 items-center">
-                {popovers.map((data, index) => (
-                    <Popover key={index} data={data} position={"topRightBottomRight"} />
-                ))}
+                {/* Notifications Popover */}
+                <Popover
+                    Source={haveUnread ? BellDot : Bell}
+                    size={30}
+                    contentRenderer={() => { return <NotificationMenu notifications={notifications} /> }}
+                    position="topRightBottomRight"
+                    isNotifications
+                />
+                {/* User Menu Popover */}
+                <Popover
+                    Source={CircleUserRound}
+                    size={30}
+                    contentRenderer={() => { return <UserMenu /> }}
+                    position="topRightBottomRight"
+                />
             </div>
         </>
     );

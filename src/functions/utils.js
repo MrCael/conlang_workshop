@@ -78,29 +78,6 @@ export function getGlobalSidebarItems(isCollapsed, setIsCollapsed, navigate) {
 }
 
 /*
-    This function returns all logged in header popover items
-*/
-export function getHeaderPopoverItems(haveUnread, notificationsShown, setNotificationsShown, notificationMenu, userMenuShown, setUserMenuShown, userMenu) {
-    return [
-        {
-            Source: haveUnread ? BellDot : Bell,
-            notifications: haveUnread,
-            size: 30,
-            popoverShown: notificationsShown,
-            setPopoverShown: setNotificationsShown,
-            content: notificationMenu
-        },
-        {
-            Source: CircleUserRound,
-            size: 30,
-            popoverShown: userMenuShown,
-            setPopoverShown: setUserMenuShown,
-            content: userMenu
-        }
-    ];
-}
-
-/*
     This constant holds all placeholder notifications
 */
 export const notifications = [

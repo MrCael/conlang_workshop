@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { cva } from "class-variance-authority";
 import { createPortal } from "react-dom";
-import { useRef, forwardRef } from "react";
+import { useRef, forwardRef, useState } from "react";
 
 /* External Components */
 import { AnimatePresence } from "framer-motion";
@@ -31,10 +31,10 @@ const popoverVariants = cva(
     }
 );
 
-const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref) => {
-    const anchor = data.useParentAnchor ? anchorRef.current.parentElement : anchorRef.current;
+const PopoverBody = forwardRef(({ anchorRef, contentRenderer, closePopover, useParentAnchor = false, position, borderColor }, ref) => {
+    const anchor = useParentAnchor ? anchorRef.current.parentElement : anchorRef.current;
     const rect = anchor.getBoundingClientRect();
-    const style = getPopoverPositionOffsets(position, rect, data.useParentAnchor ? 3 : 8);
+    const style = getPopoverPositionOffsets(position, rect, useParentAnchor ? 3 : 8);
 
     return createPortal(
         <motion.div
@@ -44,26 +44,40 @@ const PopoverBody = forwardRef(({ anchorRef, data, position, borderColor }, ref)
             animate={{ height: "auto", opacity: 1, transition: { duration: 0.1 } }}
             exit={{ height: 0, opacity: 0, transition: { duration: 0.2 } }}
         >
-            {data.content}
+            {contentRenderer(closePopover)}
         </motion.div>,
         document.body
     );
 });
 
-export function Popover({ data, position, borderColor, className = "", ...props }) {
+export function Popover({ position, borderColor, variant, Source, size, contentRenderer, isNotifications = false, useParentAnchor = false, className = "", ...props }) {
+    const [popoverShown, setPopoverShown] = useState(false);
+
     const triggerRef = useRef();
     const anchorRef = useRef();
     const popoverRef = useRef();
 
-    useOnClickOutside(() => {
-        data.setPopoverShown(false);
-    }, [triggerRef, popoverRef]);
+    const closePopover = () => {
+        setPopoverShown(false);
+    };
+
+    useOnClickOutside(closePopover, [triggerRef, popoverRef]);
 
     return (
         <div ref={anchorRef} className={cn("relative", className)} {...props}>
-            <IconButton ref={triggerRef} variant={data.variant} Source={data.Source} onClick={() => data.setPopoverShown(!data.popoverShown)} notifications={data.notifications} size={data.size} strokeWidth={1.75} />
+            <IconButton ref={triggerRef} variant={variant} Source={Source} onClick={() => setPopoverShown(!popoverShown)} notifications={isNotifications} size={size} strokeWidth={1.75} />
             <AnimatePresence>
-                {data.popoverShown && <PopoverBody ref={popoverRef} anchorRef={anchorRef} data={data} position={position} borderColor={borderColor} />}
+                {popoverShown && (
+                    <PopoverBody
+                        ref={popoverRef}
+                        anchorRef={anchorRef}
+                        contentRenderer={contentRenderer}
+                        closePopover={closePopover}
+                        useParentAnchor={useParentAnchor}
+                        position={position}
+                        borderColor={borderColor}
+                    />
+                )}
             </AnimatePresence>
         </div>
     );
