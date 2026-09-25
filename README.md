@@ -51,6 +51,7 @@ These are some potential UI/UX fixes/features to add:
 - Fix sidebar text appearing on page reload when collapsed
 - Indicate which form fields are necessary and which are required
 - Make text across site unselectable
+- Refactor project ids to be uuids
 
 ### Features
 

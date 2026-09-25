@@ -13,7 +13,7 @@ export function OptionsPopover({ iconSize, position, borderColor, options, usePa
         variant="options"
         Source={EllipsisVertical}
         size={iconSize}
-        contentRenderer={({ closeModal }) => {
+        contentRenderer={(closeModal) => {
             return (
                 <div className="flex flex-col gap-1">
                     {options.map((option, index) => {

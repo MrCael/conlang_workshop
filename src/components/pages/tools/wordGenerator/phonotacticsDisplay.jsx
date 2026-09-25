@@ -10,9 +10,6 @@ import { AnimatePresence } from "framer-motion";
 /* Internal Functions */
 import { useWordGenerator } from "../../../../functions/hooks";
 
-/* Internal Components */
-import { BulkAddInput } from "../../../ui/input/bulkAdd";
-
 export function PhonotacticsDisplay() {
     const { phonotacticsShown, setPhonotacticsShown } = useWordGenerator();
     
@@ -65,7 +62,6 @@ export function PhonotacticsDisplay() {
                                 </button>
                             </div>
                         </div>
-                        <BulkAddInput />
                     </motion.div>
                 )}
             </AnimatePresence>

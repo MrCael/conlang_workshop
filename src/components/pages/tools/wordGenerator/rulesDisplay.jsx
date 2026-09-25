@@ -11,9 +11,6 @@ import { AnimatePresence } from "framer-motion";
 /* Internal Functions */
 import { useWordGenerator, useUpdateEffect } from "../../../../functions/hooks";
 
-/* Internal Components */
-import { BulkAddInput } from "../../../ui/input/bulkAdd";
-
 export function RulesDisplay() {
     const { rulesShown, setRulesShown, scrollRef } = useWordGenerator();
 
@@ -56,7 +53,6 @@ export function RulesDisplay() {
                                 Add Rule
                             </button>
                         </div>
-                        <BulkAddInput />
                     </motion.div>
                 )}
             </AnimatePresence>

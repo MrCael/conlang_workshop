@@ -2,18 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { useImmer } from "use-immer";
-import { useState, createContext, useRef } from "react";
-import { motion } from "framer-motion";
-
-/* External Components */
-import { Plus, Equal, EllipsisVertical, GripVertical, ChevronUp, Heading2, Info } from "lucide-react";
-import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { restrictToParentElement } from "@dnd-kit/modifiers";
-import { AnimatePresence } from "framer-motion";
-
-/* Internal Functions */
-import { useWordGenerator } from "../../../../functions/hooks";
+import { useState, createContext, useRef, useEffect } from "react";
 
 /* Internal Components */
 import { PhonemeModal } from "../../../ui/modals/wordGeneratorModals/phonemeModal";
@@ -44,15 +33,78 @@ export function WordGenerator() {
     const [rulesModalShown, setRulesModalShown] = useState(false);
     const [rules, setRules] = useImmer([]);
 
-    /* Bulk Add State Variables */
-    const [bulkAddShown, setBulkAddShown] = useState(false);
-
     const scrollRef = useRef(null);
 
-    const clearGenerator = () => {};
+    const clearGenerator = () => {
+        setClasses([]);
+        setPhonemes([]);
+        setSyllableStructures([]);
+        setWordStructures([]);
+        setRules([]);
+    };
+
+    const addPhoneme = (character, transcription) => {
+        const phonemeId = crypto.randomUUID();
+
+        setPhonemes((state) => {
+            return [...state, { id: phonemeId, character, transcription: transcription || character }];
+        });
+
+        return phonemeId;
+    }
+
+    const deletePhoneme = (id) => {
+        setPhonemes((state) => {
+            return state.filter((phoneme) => phoneme.id !== id);
+        });
+
+        setClasses((state) => {
+            return state.map((_class) => {
+                const newMembers = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
+
+                return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
+            });
+        });
+    };
+
+    const addClass = (name, identifier, members = []) => {
+        const classId = crypto.randomUUID();
+
+        setClasses((state) => {
+            return [...state, { id: classId, name, identifier: identifier || name, members, membersShown: false }];
+        });
+
+        return classId;
+    };
+
+    const deleteClass = (id) => {
+        setClasses((state) => {
+            return state.filter(_class => _class.id !== id).map(_class => {
+                const newMembers = _class.members.filter((member) => member.type !== "CLASS" || member.id !== id);
+
+                return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
+            });
+        });
+        
+    };
+
+    const addMember = (classId, type, memberId, weight = 1) => {
+        setClasses((state) => {
+            return state.map((_class) => {
+                if (_class.id !== classId) return _class;
+                else return { ..._class, members: [..._class.members, { type, id: memberId, weight }] };
+            });
+        });
+    };
+
+    const toggleMembers = (classId) => {
+        setClasses((state) => {
+            state.find((_class) => _class.id === classId).membersShown ^= true;
+        });
+    };
 
     return (
-        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classModalShown, setClassModalShown, classes, setClasses, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, bulkAddShown, setBulkAddShown, scrollRef }}>
+        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, addPhoneme, deletePhoneme, classModalShown, setClassModalShown, classes, setClasses, addClass, addMember, deleteClass, toggleMembers, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, scrollRef }}>
             <PhonemeModal />
             <ClassModal />
             <div className="flex-1 grid grid-cols-3 gap-2">
@@ -62,8 +114,8 @@ export function WordGenerator() {
                             Word Generator
                         </h1>
                         <div className="flex flex-row gap-2">
-                            <button onClick={() => setBulkAddShown(!bulkAddShown)} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                {bulkAddShown ? 'Hide' : 'Show'} Bulk Add
+                            <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                Toggle Display
                             </button>
                             <button onClick={clearGenerator} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
                                 Clear

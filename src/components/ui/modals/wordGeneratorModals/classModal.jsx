@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
@@ -14,7 +14,7 @@ import { Input as UIInput } from "../../input/formInput";
 import { Checkbox } from "../../input/checkbox";
 
 export function ClassModal() {
-    const { classModalShown, setClassModalShown, classes, setClasses, phonemes } = useWordGenerator();
+    const { classModalShown, setClassModalShown, classes, addClass, phonemes } = useWordGenerator();
 
     const [className, setClassName] = useState("");
     const [classNameError, setClassNameError] = useState(null);
@@ -22,8 +22,8 @@ export function ClassModal() {
     const [identifier, setIdentifier] = useState("");
     const [identifierError, setIdentifierError] = useState(null);
 
-    const [assignedPhonemeIds, setAssignedPhonemeIds] = useImmer([]);
-    const [assignedClassIds, setAssignedClassIds] = useImmer([]);
+    const [memberPhonemeIds, setMemberPhonemeIds] = useImmer([]);
+    const [memberClassIds, setMemberClassIds] = useImmer([]);
 
     const classNameRef = useRef(null);
     const identifierRef = useRef(null);
@@ -34,6 +34,8 @@ export function ClassModal() {
         setClassNameError(null);
         setIdentifier(null);
         setIdentifierError(null);
+        setMemberPhonemeIds([]);
+        setMemberClassIds([]);
     };
     
     const modalRef = useOnKeyPressed((e) => {
@@ -47,6 +49,7 @@ export function ClassModal() {
         setClassNameError(null);
         setIdentifierError(null);
 
+        /* TODO: Make sure these validations are the same as in the text analyzer */
         /* Check that the user entered a class name, that is contains no whitespace, and that it is not already used as a class name or a phoneme character (the later only if identifier is not entered) */
         if (className === "") {
             setClassNameError("You must enter a class name");
@@ -78,9 +81,9 @@ export function ClassModal() {
         }
 
         if (valid) {
-            setClasses((draft) => {
-                draft.push({ id: draft.length, name: className, identifier: identifier || className, memberPhonemes: assignedPhonemeIds, memberClasses: assignedClassIds, membersShown: false });
-            });
+            const memberPhonemes = memberPhonemeIds.map((phonemeId) => ({ type: "PHONEME", id: phonemeId, weight: 1 }));
+            const memberClasses = memberClassIds.map((classId) => ({ type: "CLASS", id: classId, weight: 1 }));
+            addClass(className, identifier, [...memberPhonemes, ...memberClasses]);
 
             closeModal();
         } else invalidInputs[0].current.focus();
@@ -108,18 +111,20 @@ export function ClassModal() {
                                     {phonemes.map((phoneme) => {
                                         const onChange = () => {
                                             /* If selected class is in list of assigned classes then filter it out  */
-                                            if (assignedPhonemeIds.some((assignedPhonemeId) => assignedPhonemeId === phoneme.id)) setAssignedPhonemeIds((draft) => {
-                                                return draft.filter((id) => id !== phoneme.id);
+                                            if (memberPhonemeIds.some((memberPhonemeId) => memberPhonemeId === phoneme.id)) setMemberPhonemeIds((state) => {
+                                                return state.filter((id) => id !== phoneme.id);
                                             });
                                             /* If selected class is not in list of assigned classes then add it to the list */
-                                            else setAssignedPhonemeIds((draft) => {
-                                                draft.push(phoneme.id);
+                                            else setMemberPhonemeIds((state) => {
+                                                state.push(phoneme.id);
                                             });
                                         };
 
+                                        const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
+
                                         return (
                                             <Checkbox key={phoneme.id} onChange={onChange}>
-                                                {phoneme.character}  =  /{phoneme.transcription}/
+                                                {phonemeDisplay}
                                             </Checkbox>
                                         );
                                     })}
@@ -133,18 +138,20 @@ export function ClassModal() {
                                     {classes.map((_class) => {
                                         const onChange = () => {
                                             /* If selected class is in list of assigned classes then filter it out  */
-                                            if (assignedClassIds.some((assignedClassId) => assignedClassId === _class.id)) setAssignedClassIds((draft) => {
-                                                return draft.filter((id) => id !== _class.id);
+                                            if (memberClassIds.some((assignedClassId) => assignedClassId === _class.id)) setMemberClassIds((state) => {
+                                                return state.filter((id) => id !== _class.id);
                                             });
                                             /* If selected class is not in list of assigned classes then add it to the list */
-                                            else setAssignedClassIds((draft) => {
-                                                draft.push(_class.id);
+                                            else setMemberClassIds((state) => {
+                                                state.push(_class.id);
                                             });
                                         };
 
+                                        const classDisplay = _class.name === _class.identifier ? _class.identifier : `${_class.name}  :  ${_class.identifier}`
+
                                         return (
                                             <Checkbox key={_class.id} onChange={onChange}>
-                                                {_class.name}, {_class.identifier}
+                                                {classDisplay}
                                             </Checkbox>
                                         );
                                     })}

@@ -4,18 +4,18 @@ import React from "react";
 import { motion } from "framer-motion";
 
 /* External Components */
-import { GripVertical, EllipsisVertical, ChevronUp } from "lucide-react";
+import { GripVertical, ChevronUp } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
 import { useWordGenerator } from "../../../../functions/hooks";
+import { cn } from "../../../../functions/utils";
 
 /* Internal Components */
-import { BulkAddInput } from "../../../ui/input/bulkAdd";
 import { OptionsPopover } from "../../../ui/optionsPopover";
 
 export function PhonologyDisplay() {
-    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, classes, setClasses } = useWordGenerator();
+    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, deletePhoneme, classes, deleteClass, toggleMembers } = useWordGenerator();
 
     let phonemeDisplay;
     let classDisplay;
@@ -44,17 +44,20 @@ export function PhonologyDisplay() {
                             },
                             {
                                 label: "Delete",
-                                action: () => {}
+                                action: () => deletePhoneme(phoneme.id)
                             }
                         ];
+
+                        const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
+                        const padding = phoneme.character === phoneme.transcription ? "px-4 py-2" : "p-2";
 
                         return (
                             <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
                                 <div className="py-2 pr-1.5 pl-2.5">
                                     <GripVertical size={20} />
                                 </div>
-                                <p className="whitespace-pre-wrap border-x border-slate-300 p-2 h-full">
-                                    {phoneme.character} = /{phoneme.transcription}/
+                                <p className={cn("whitespace-pre-wrap border-x border-slate-300 h-full", padding)}>
+                                    {phonemeDisplay}
                                 </p>
                                 <div className="py-2 pr-2 pl-1">
                                     <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
@@ -84,31 +87,18 @@ export function PhonologyDisplay() {
             <div className="p-3 max-h-50 overflow-y-auto">
                 <div className="flex flex-col gap-2">
                     {classes.map((_class) => {
-                        const hasMembers = _class.memberPhonemes.length > 0 || _class.memberClasses.length > 0;
+                        const memberDisplay = _class.members.map((member) => {
+                            if (member.type === "PHONEME") return phonemes.find((phoneme) => phoneme.id === member.id)?.character;
+                            if (member.type === "CLASS") return classes.find((classItem) => classItem.id === member.id)?.identifier;
+                            return null;
+                        }).filter(Boolean).join(", ");
 
-                        const setMembersShown = () => {
-                            setClasses((draft) => {
-                                draft.find((item) => item.id === _class.id).membersShown = !_class.membersShown;
-                            });
-                        };
-
-                        /* Select all member phonemes from the master phoneme list and then concat all their characters together for display */
-                        const memberPhonemes = phonemes.filter((phoneme) => _class.memberPhonemes.includes(phoneme.id));
-                        const memberPhonemeDisplay = memberPhonemes.map((memberPhoneme) => memberPhoneme.character).join(", ");
-
-                        /* Select all member classes from the master class list and then concat all their identifiers together for display */
-                        const memberClasses = classes.filter((possibleMember) => _class.memberClasses.includes(possibleMember.id));
-                        const memberClassDisplay = memberClasses.map((memberClass) => memberClass.identifier).join(", ");
-
-                        /* Remove phoneme or class display if empty, otherwise concat them together for display */
-                        const memberDisplay = [memberPhonemeDisplay, memberClassDisplay].filter((display) => display !== "").join(", ");
-
-                        const numMembers = _class.memberPhonemes.length + _class.memberClasses.length;
+                        const numMembers = _class.members.length;
 
                         let membersIndicator;
 
-                        if (hasMembers) membersIndicator = (
-                            <button onClick={setMembersShown} className="flex flex-row gap-0.5 items-center text-xs text-slate-500 hover:text-violet-400 focus:text-violet-400 select-none outline-none cursor-pointer">
+                        if (_class.members.length > 0) membersIndicator = (
+                            <button onClick={() => toggleMembers(_class.id)} className="flex flex-row gap-0.5 items-center text-xs text-slate-500 hover:text-violet-400 focus:text-violet-400 select-none outline-none cursor-pointer">
                                 <motion.div
                                     animate={{ rotate: _class.membersShown ? 0 : 180 }}
                                     transition={{ duration: 0.3 }}
@@ -124,15 +114,26 @@ export function PhonologyDisplay() {
                             </p>
                         );
 
+                        const options = [
+                            {
+                                label: "Edit",
+                                action: () => {}
+                            },
+                            {
+                                label: "Delete",
+                                action: () => deleteClass(_class.id)
+                            }
+                        ];
+
                         return (
                             <div key={_class.id} className="flex flex-row items-center justify-between bg-slate-50 rounded-full">
-                                <div className="py-2 pr-1 pl-2">
+                                <div className="py-2 pr-1.5 pl-2.5">
                                     <GripVertical size={20} />
                                 </div>
-                                <div className="grow flex flex-col border-x border-slate-300 p-2">
+                                <div className="grow flex flex-col border-x border-slate-300 p-2 h-full">
                                     <div className="flex flex-row gap-2 items-center justify-between">
                                         <p className="whitespace-pre-wrap ">
-                                            {_class.name},  {_class.identifier}
+                                            {_class.name} : {_class.identifier}
                                         </p>
                                         {membersIndicator}
                                     </div>
@@ -150,7 +151,7 @@ export function PhonologyDisplay() {
                                     </AnimatePresence>
                                 </div>
                                 <div className="py-2 pr-2 pl-1">
-                                    <EllipsisVertical size={20} />
+                                    <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
                                 </div>
                             </div>
                         );
@@ -209,7 +210,6 @@ export function PhonologyDisplay() {
                             </div>
                             {classDisplay}
                         </div>
-                        <BulkAddInput />
                     </motion.div>
                 )}
             </AnimatePresence>

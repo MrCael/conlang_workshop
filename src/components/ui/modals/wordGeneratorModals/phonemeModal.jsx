@@ -14,7 +14,7 @@ import { Input as UIInput } from "../../input/formInput";
 import { Checkbox } from "../../input/checkbox";
 
 export function PhonemeModal() {
-    const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, classes, setClasses } = useWordGenerator();
+    const { phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, addPhoneme, classes, setClasses, addMember } = useWordGenerator();
 
     const [character, setCharacter] = useState("");
     const [characterError, setCharacterError] = useState(null);
@@ -63,25 +63,18 @@ export function PhonemeModal() {
         }
 
         /* Check that the transcription is not already used */
-        if (phonemes.some((phoneme) => phoneme.transcription === transcription)) {
-            setTranscriptionError("This transcription is already assigned to a phoneme");
-            valid = false;
-            invalidInputs.push(transcriptionRef);
-        }
+        // if (phonemes.some((phoneme) => phoneme.transcription === transcription)) {
+        //     setTranscriptionError("This transcription is already assigned to a phoneme");
+        //     valid = false;
+        //     invalidInputs.push(transcriptionRef);
+        // }
 
         if (valid) {
-            const phonemeId = phonemes.length;
-
-            /* Add phoneme and all necessary information to the phonemes list */
-            setPhonemes((draft) => {
-                draft.push({ id: phonemeId, character, transcription: transcription || character });
-            });
+            const phonemeId = addPhoneme(character, transcription);
 
             /* For each assigned class, find it in the classes list and add the phoneme id to it */
             for (const assignedClassId of assignedClassIds) {
-                setClasses((draft) => {
-                    draft.find((_class) => _class.id == assignedClassId).memberPhonemes.push(phonemeId);
-                });
+                addMember(assignedClassId, "PHONEME", phonemeId, 1);
             }
 
             closeModal();
