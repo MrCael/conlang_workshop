@@ -7,7 +7,7 @@ import { useRef, useEffect, useContext } from "react";
 import { UserContext } from "../components/contextProviders/userProvider";
 import { GlobalLayoutContext } from "../components/contextProviders/globalLayoutProvider";
 import { ScrollContext } from "../components/contextProviders/scrollProvider";
-import { WordGeneratorContext } from "../components/pages/tools/wordGenerator/wordGenerator";
+import { WordGeneratorContext } from "../components/pages/tools/wordGenerator/views/visual/visualDisplay";
 
 /* This hook detects clicks outside the component it is attached to */
 export function useOnClickOutside(callback, refs) {

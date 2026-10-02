@@ -9,14 +9,14 @@ import { GripVertical, ChevronUp } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
-import { useWordGenerator } from "../../../../functions/hooks";
-import { cn } from "../../../../functions/utils";
+import { useWordGenerator } from "../../../../../../../functions/hooks";
+import { cn } from "../../../../../../../functions/utils";
 
 /* Internal Components */
-import { OptionsPopover } from "../../../ui/optionsPopover";
-import { Modal } from "../../../ui/modals/modal";
-import { PhonemeForm } from "../../../ui/modals/forms/wordGeneratorForms/phonemeForm";
-import { ClassForm } from "../../../ui/modals/forms/wordGeneratorForms/classForm";
+import { OptionsPopover } from "../../../../../../ui/optionsPopover";
+import { Modal } from "../../../../../../ui/modals/modal";
+import { PhonemeForm } from "../../../../../../ui/modals/forms/wordGeneratorForms/phonemeForm";
+import { ClassForm } from "../../../../../../ui/modals/forms/wordGeneratorForms/classForm";
 
 function PhonemeModal({ long = false }) {
     return (
@@ -48,7 +48,7 @@ function ClassModal({ long = false }) {
     )
 }
 
-export function PhonologyDisplay() {
+export function PhonologySection() {
     const { visualState, deletePhoneme, deleteClass, toggleMembers } = useWordGenerator();
     const phonemes = visualState.phonemes;
     const classes = visualState.classes;

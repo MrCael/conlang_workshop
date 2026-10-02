@@ -2,16 +2,18 @@ import React from "react";
 
 /* External Functions */
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 /* External Components */
 import { ChevronUp } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
-import { useWordGenerator } from "../../../../functions/hooks";
+import { useWordGenerator } from "../../../../../../../functions/hooks";
 
-export function PhonotacticsDisplay() {
-    const { phonotacticsShown, setPhonotacticsShown } = useWordGenerator();
+export function PhonotacticsSection() {
+    // const {  } = useWordGenerator();
+    const [isOpen, setIsOpen] = useState(true);
     
     return (
         <div className="flex flex-col gap-2">
@@ -20,16 +22,16 @@ export function PhonotacticsDisplay() {
                     Phonotactics
                 </h2>
                 <motion.button
-                    animate={{ rotate: phonotacticsShown ? 0 : 180 }}
+                    animate={{ rotate: isOpen ? 0 : 180 }}
                     transition={{ duration: 0.3}}
-                    onClick={() => setPhonotacticsShown(!phonotacticsShown)}
+                    onClick={() => setIsOpen(!isOpen)}
                     className="cursor-pointer fit-content outline-none focus:text-violet-400"
                 >
                     <ChevronUp size={25} />
                 </motion.button>
             </div>
             <AnimatePresence initial={false}>
-                {phonotacticsShown && (
+                {isOpen && (
                     <motion.div
                         initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}

@@ -2,43 +2,44 @@ import React from "react";
 
 /* External Functions */
 import { motion } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 /* External Components */
 import { ChevronUp } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 /* Internal Functions */
-import { useWordGenerator, useUpdateEffect } from "../../../../functions/hooks";
+import { useWordGenerator, useUpdateEffect } from "../../../../../../../functions/hooks";
 
-export function RulesDisplay() {
-    const { rulesShown, setRulesShown, scrollRef } = useWordGenerator();
+export function RulesSection() {
+    // const {  } = useWordGenerator();
+    const [isOpen, setIsOpen] = useState(true);
 
-    const titleRef = useRef(null);
+    // const titleRef = useRef(null);
 
-    useUpdateEffect(() => {
-        const titleElement = titleRef?.current;
+    // useUpdateEffect(() => {
+    //     const titleElement = titleRef?.current;
 
-        if (titleElement) titleElement.scrollIntoView({ behavior: "smooth", block: "end" });
-    }, [rulesShown]);
+    //     if (titleElement) titleElement.scrollIntoView({ behavior: "smooth", block: "end" });
+    // }, [rulesShown]);
 
     return (
         <div className="flex flex-col gap-2">
-            <div ref={titleRef} className="flex flex-row gap-2">
+            <div className="flex flex-row gap-2">
                 <h2 className="font-semibold text-3xl ml-5">
                     Rules
                 </h2>
                 <motion.button
-                    animate={{ rotate: rulesShown ? 0 : 180 }}
+                    animate={{ rotate: isOpen ? 0 : 180 }}
                     transition={{ duration: 0.3}}
-                    onClick={() => setRulesShown(!rulesShown)}
+                    onClick={() => setIsOpen(!isOpen)}
                     className="cursor-pointer fit-content outline-none focus:text-violet-400"
                 >
                     <ChevronUp size={25} />
                 </motion.button>
             </div>
             <AnimatePresence initial={false}>
-                {rulesShown && (
+                {isOpen && (
                     <motion.div
                         initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
