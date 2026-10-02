@@ -5,8 +5,6 @@ import { useImmer } from "use-immer";
 import { useState, createContext, useRef, useEffect } from "react";
 
 /* Internal Components */
-import { PhonemeModal } from "../../../ui/modals/wordGeneratorModals/phonemeModal";
-import { ClassModal } from "../../../ui/modals/wordGeneratorModals/classModal";
 import { PhonologyDisplay } from "./phonologyDisplay";
 import { PhonotacticsDisplay } from "./phonotacticsDisplay";
 import { RulesDisplay } from "./rulesDisplay";
@@ -14,99 +12,106 @@ import { RulesDisplay } from "./rulesDisplay";
 export const WordGeneratorContext = createContext();
 
 export function WordGenerator() {
-    /* Phonology Section State Variables */
-    const [phonologyShown, setPhonologyShown] = useState(true);
-    const [phonemeModalShown, setPhonemeModalShown] = useState(false);
-    const [phonemes, setPhonemes] = useImmer([]);
-    const [classModalShown, setClassModalShown] = useState(false);
-    const [classes, setClasses] = useImmer([]);
+    /* Empty State Objects */
+    const emptyActiveState = { phonemes: [], classes: [], syllableStructures: [], wordStructures: [], rules: [] };
+    const emptyVisualState = { ...emptyActiveState, phonologyShown: true, phonotacticsShown: true, rulesShown: true };
+
+    /* Revised State Variables */
+    const [activeState, setActiveState] = useState(emptyActiveState);
+    const [visualState, setVisualState] = useState(emptyVisualState);
+    const [textState, setTextState] = useState("");
+
 
     /* Phonotactics Section State Variables */
-    const [phonotacticsShown, setPhonotacticsShown] = useState(true);
     const [syllableModalShown, setSyllableModalShown] = useState(false);
-    const [syllableStructures, setSyllableStructures] = useImmer([]);
     const [wordModalShown, setWordModalShown] = useState(false);
-    const [wordStructures, setWordStructures] = useImmer([]);
 
     /* Rules Section State Variables */
-    const [rulesShown, setRulesShown] = useState(true);
     const [rulesModalShown, setRulesModalShown] = useState(false);
-    const [rules, setRules] = useImmer([]);
 
     const scrollRef = useRef(null);
 
     const clearGenerator = () => {
-        setClasses([]);
-        setPhonemes([]);
-        setSyllableStructures([]);
-        setWordStructures([]);
-        setRules([]);
+        setActiveState(emptyActiveState);
+        setVisualState(emptyVisualState);
+        setTextState("");
     };
 
     const addPhoneme = (character, transcription) => {
         const phonemeId = crypto.randomUUID();
 
-        setPhonemes((state) => {
-            return [...state, { id: phonemeId, character, transcription: transcription || character }];
+        setVisualState((state) => {
+            return { ...state, phonemes: [...state.phonemes, { id: phonemeId, character, transcription: transcription || character }] };
         });
 
         return phonemeId;
     }
 
     const deletePhoneme = (id) => {
-        setPhonemes((state) => {
-            return state.filter((phoneme) => phoneme.id !== id);
-        });
+        setVisualState((state) => {
+            return {
+                ...state,
+                phonemes: state.phonemes.filter((phoneme) => phoneme.id !== id),
+                classes: state.classes.map((_class) => {
+                    const newMembers = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
 
-        setClasses((state) => {
-            return state.map((_class) => {
-                const newMembers = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
-
-                return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
-            });
+                    return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
+                })
+            };
         });
     };
 
     const addClass = (name, identifier, members = []) => {
         const classId = crypto.randomUUID();
 
-        setClasses((state) => {
-            return [...state, { id: classId, name, identifier: identifier || name, members, membersShown: false }];
+        setVisualState((state) => {
+            return { ...state, classes: [...state.classes, { id: classId, name, identifier: identifier || name, members, membersShown: false }]}
         });
 
         return classId;
     };
 
     const deleteClass = (id) => {
-        setClasses((state) => {
-            return state.filter(_class => _class.id !== id).map(_class => {
-                const newMembers = _class.members.filter((member) => member.type !== "CLASS" || member.id !== id);
+        setVisualState((state) => {
+            return {
+                ...state,
+                classes: state.classes.filter((_class) => _class.id !== id).map((_class) => {
+                    const newMembers = _class.members.filter((member) => member.type !== "CLASS" || member.id !== id);
 
-                return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
-            });
+                    return { ..._class, members: newMembers, membersShown: newMembers.length > 0 };
+                })
+            };
         });
-        
     };
 
     const addMember = (classId, type, memberId, weight = 1) => {
-        setClasses((state) => {
-            return state.map((_class) => {
-                if (_class.id !== classId) return _class;
-                else return { ..._class, members: [..._class.members, { type, id: memberId, weight }] };
-            });
+        setVisualState((state) => {
+            return {
+                ...state,
+                classes: state.classes.map((_class) => {
+                    if (_class.id !== classId) return _class;
+                    else return { ..._class, members: [..._class.members, { type, id: memberId, weight }]};
+                })
+            }
         });
     };
 
+    /* XOR the current value with true to toggle inline */
     const toggleMembers = (classId) => {
-        setClasses((state) => {
-            state.find((_class) => _class.id === classId).membersShown ^= true;
+        setVisualState((state) => {
+            return {
+                ...state,
+                classes: state.classes.map((_class) => {
+                    if (_class.id === classId) return { ..._class, membersShown: !_class.membersShown };
+                    else return _class;
+                })
+            }
+
         });
     };
 
     return (
-        <WordGeneratorContext.Provider value={{ phonologyShown, setPhonologyShown, phonemeModalShown, setPhonemeModalShown, phonemes, setPhonemes, addPhoneme, deletePhoneme, classModalShown, setClassModalShown, classes, setClasses, addClass, addMember, deleteClass, toggleMembers, phonotacticsShown, setPhonotacticsShown, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesShown, setRulesShown, rulesModalShown, setRulesModalShown, scrollRef }}>
-            <PhonemeModal />
-            <ClassModal />
+        <WordGeneratorContext.Provider value={{ visualState, addPhoneme, deletePhoneme, addClass, addMember, deleteClass, toggleMembers, syllableModalShown, setSyllableModalShown, wordModalShown, setWordModalShown, rulesModalShown, setRulesModalShown, scrollRef }}>
             <div className="flex-1 grid grid-cols-3 gap-2">
                 <div className="flex flex-col col-span-2 gap-2 min-h-0">
                     <div className="flex flex-row justify-between items-center">

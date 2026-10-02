@@ -2,15 +2,37 @@ import React from "react";
 
 /* External Functions */
 import { createPortal } from "react-dom";
-import { forwardRef } from "react";
+import { useState } from "react";
 
-export const Modal = forwardRef(({ isOpen = false, children }, ref) => {
-    if (!isOpen) return null;
+export function Modal({ triggerRenderer, contentRenderer }) {
+    const [isOpen, setIsOpen] = useState(false);
 
-    return createPortal(
-        <div ref={ref} className="fixed inset-0 flex items-center justify-center bg-slate-800/50">
-            {children}
+    const closeModal = () => {
+        setIsOpen(false);
+    };
+
+    const openModal = () => {
+        setIsOpen(true);
+    };
+
+    // const ref = useOnKeyPressed((e) => {
+    //     closeModal();
+    //     /* I need to find some way to reset the form here */
+    // }, ["Escape"]);
+
+    let content = null;
+
+    if (isOpen) content = createPortal(
+        <div className="fixed inset-0 flex items-center justify-center bg-slate-800/50">
+            {contentRenderer(closeModal)}
         </div>,
         document.body
-    )
-});
+    );
+
+    return (
+        <>
+            {triggerRenderer(openModal)}
+            {content}
+        </>
+    );
+}

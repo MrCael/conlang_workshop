@@ -2,6 +2,7 @@ import React from "react";
 
 /* External Functions */
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 /* External Components */
 import { GripVertical, ChevronUp } from "lucide-react";
@@ -13,9 +14,46 @@ import { cn } from "../../../../functions/utils";
 
 /* Internal Components */
 import { OptionsPopover } from "../../../ui/optionsPopover";
+import { Modal } from "../../../ui/modals/modal";
+import { PhonemeForm } from "../../../ui/modals/forms/wordGeneratorForms/phonemeForm";
+import { ClassForm } from "../../../ui/modals/forms/wordGeneratorForms/classForm";
+
+function PhonemeModal({ long = false }) {
+    return (
+        <Modal
+            triggerRenderer={(openModal) => (
+                <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                    {long ? "Add Phoneme" : "Add"}
+                </button>
+            )}
+            contentRenderer={(closeModal) => (
+                <PhonemeForm closeModal={closeModal} />
+            )}
+        />
+    );
+}
+
+function ClassModal({ long = false }) {
+    return (
+        <Modal
+            triggerRenderer={(openModal) => (
+                <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                    {long ? "Add Class" : "Add"}
+                </button>
+            )}
+            contentRenderer={(closeModal) => (
+                <ClassForm closeModal={closeModal} />
+            )}
+        />
+    )
+}
 
 export function PhonologyDisplay() {
-    const { phonologyShown, setPhonologyShown, setPhonemeModalShown, setClassModalShown, phonemes, deletePhoneme, classes, deleteClass, toggleMembers } = useWordGenerator();
+    const { visualState, deletePhoneme, deleteClass, toggleMembers } = useWordGenerator();
+    const phonemes = visualState.phonemes;
+    const classes = visualState.classes;
+
+    const [isOpen, setIsOpen] = useState(true);
 
     let phonemeDisplay;
     let classDisplay;
@@ -26,9 +64,7 @@ export function PhonologyDisplay() {
             <p className="text-center">
                 You haven't defined any phonemes yet.<br />Add some now!
             </p>
-            <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                Add Phoneme
-            </button>
+            <PhonemeModal long />
         </div>
     );
     /* This is the phonemes display if some have been created */
@@ -76,9 +112,7 @@ export function PhonologyDisplay() {
             <p className="text-center">
                 You haven't defined any classes yet.<br />Add some now!
             </p>
-            <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                Add Class
-            </button>
+            <ClassModal long />
         </div>
     );
     /* This is the class display if some have been created */
@@ -168,16 +202,16 @@ export function PhonologyDisplay() {
                     Phonology
                 </h2>
                 <motion.button
-                    animate={{ rotate: phonologyShown ? 0 : 180 }}
+                    animate={{ rotate: isOpen ? 0 : 180 }}
                     transition={{ duration: 0.3}}
-                    onClick={() => setPhonologyShown(!phonologyShown)}
+                    onClick={() => setIsOpen(!isOpen)}
                     className="cursor-pointer fit-content outline-none focus:text-violet-400"
                 >
                     <ChevronUp size={25} />
                 </motion.button>
             </div>
             <AnimatePresence initial={false}>
-                {phonologyShown && (
+                {isOpen && (
                     <motion.div
                         initial={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         animate={{ height: "auto", marginTop: 0, transition: { duration: 0.01, height: { delay: 0.01, duration: 0.3 } } }}
@@ -190,9 +224,7 @@ export function PhonologyDisplay() {
                                     Phonemes
                                 </h3>
                                 {phonemes.length > 0 && (
-                                    <button onClick={() => setPhonemeModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                        Add 
-                                    </button>
+                                    <PhonemeModal />
                                 )}
                             </div>
                             {phonemeDisplay}
@@ -203,9 +235,7 @@ export function PhonologyDisplay() {
                                     Classes
                                 </h3>
                                 {classes.length > 0 && (
-                                    <button onClick={() => setClassModalShown(true)} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                        Add 
-                                    </button>
+                                    <ClassModal />
                                 )}
                             </div>
                             {classDisplay}
