@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
@@ -12,7 +12,7 @@ import { Card } from "../../../card";
 import { Input as UIInput } from "../../../input/formInput";
 import { Checkbox } from "../../../input/checkbox";
 
-export function PhonemeForm({ closeModal }) {
+export function PhonemeForm({ closeModal, phoneme = null }) {
     const { visualState, addPhoneme, addMember } = useWordGenerator();
 
     const [character, setCharacter] = useState("");
@@ -32,8 +32,10 @@ export function PhonemeForm({ closeModal }) {
     const resetForm = () => {
         setCharacter("");
         setCharacterError(null);
+
         setTranscription(null);
         setTranscriptionError(null);
+
         setAssignedClassIds([]);
     };
 
@@ -83,11 +85,25 @@ export function PhonemeForm({ closeModal }) {
         } else invalidInputs[0].current.focus();
     };
 
+    useEffect(() => {
+        if (phoneme === null) resetForm();
+        else {
+            setCharacter(phoneme.character);
+            setCharacterError(null);
+
+            setTranscription(phoneme.transcription);
+            setTranscriptionError(null);
+
+            setAssignedClassIds(classes.filter((_class) => _class.members.some((member) => member.type === "PHONEME" && member.id === phoneme.id)).map((_class) => _class.id));
+        }
+    }, [phoneme]);
+
     return (
         <Card variant="form" className="flex flex-col items-start gap-4">
             <p className="text-2xl font-semibold">
                 New Phoneme
             </p>
+            {/* Next thing is to refactor these components to allow them to be prefilled with text */}
             <UIInput ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} error={characterError} autoFocus />
             <UIInput ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} error={transcriptionError} />
             {classes.length > 0 && (

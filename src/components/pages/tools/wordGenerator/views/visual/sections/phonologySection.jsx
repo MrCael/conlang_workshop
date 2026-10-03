@@ -18,16 +18,21 @@ import { Modal } from "../../../../../../ui/modals/modal";
 import { PhonemeForm } from "../../../../../../ui/modals/forms/wordGeneratorForms/phonemeForm";
 import { ClassForm } from "../../../../../../ui/modals/forms/wordGeneratorForms/classForm";
 
-function PhonemeModal({ long = false }) {
+function PhonemeModal({ children }) {
+    const [editingPhoneme, setEditingPhoneme] = useState(null);
+
+    const fillForm = (phoneme) => {
+        console.log("testing");
+        setEditingPhoneme(phoneme);
+    };
+
     return (
         <Modal
             triggerRenderer={(openModal) => (
-                <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                    {long ? "Add Phoneme" : "Add"}
-                </button>
+                children(openModal, fillForm)
             )}
             contentRenderer={(closeModal) => (
-                <PhonemeForm closeModal={closeModal} />
+                <PhonemeForm closeModal={closeModal} phoneme={editingPhoneme} />
             )}
         />
     );
@@ -55,56 +60,58 @@ export function PhonologySection() {
 
     const [isOpen, setIsOpen] = useState(true);
 
-    let phonemeDisplay;
+    // let phonemeDisplay;
     let classDisplay;
 
     /* This is the phonemes display if none have been created */
-    if (phonemes.length === 0) phonemeDisplay = (
-        <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
-            <p className="text-center">
-                You haven't defined any phonemes yet.<br />Add some now!
-            </p>
-            <PhonemeModal long />
-        </div>
-    );
-    /* This is the phonemes display if some have been created */
-    else phonemeDisplay = (
-        <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
-            <div className="p-3 max-h-50 overflow-y-auto">
-                <div className="flex flex-wrap gap-2">
-                    {phonemes.map((phoneme) => {
-                        const options = [
-                            {
-                                label: "Edit",
-                                action: () => {}
-                            },
-                            {
-                                label: "Delete",
-                                action: () => deletePhoneme(phoneme.id)
-                            }
-                        ];
+    // if (phonemes.length === 0) phonemeDisplay = (openModal) => (
+    //     <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+    //         <p className="text-center">
+    //             You haven't defined any phonemes yet.<br />Add some now!
+    //         </p>
+    //         <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+    //             Add Phoneme
+    //         </button>
+    //     </div>
+    // );
+    // /* This is the phonemes display if some have been created */
+    // else phonemeDisplay = (openModal) => (
+    //     <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
+    //         <div className="p-3 max-h-50 overflow-y-auto">
+    //             <div className="flex flex-wrap gap-2">
+    //                 {phonemes.map((phoneme) => {
+    //                     const options = [
+    //                         {
+    //                             label: "Edit",
+    //                             action: () => openModal()
+    //                         },
+    //                         {
+    //                             label: "Delete",
+    //                             action: () => deletePhoneme(phoneme.id)
+    //                         }
+    //                     ];
 
-                        const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
-                        const padding = phoneme.character === phoneme.transcription ? "px-4 py-2" : "p-2";
+    //                     const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
+    //                     const padding = phoneme.character === phoneme.transcription ? "px-4 py-2" : "p-2";
 
-                        return (
-                            <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
-                                <div className="py-2 pr-1.5 pl-2.5">
-                                    <GripVertical size={20} />
-                                </div>
-                                <p className={cn("whitespace-pre-wrap border-x border-slate-300 h-full", padding)}>
-                                    {phonemeDisplay}
-                                </p>
-                                <div className="py-2 pr-2 pl-1">
-                                    <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </div>
-    );
+    //                     return (
+    //                         <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
+    //                             <div className="py-2 pr-1.5 pl-2.5">
+    //                                 <GripVertical size={20} />
+    //                             </div>
+    //                             <p className={cn("whitespace-pre-wrap border-x border-slate-300 h-full", padding)}>
+    //                                 {phonemeDisplay}
+    //                             </p>
+    //                             <div className="py-2 pr-2 pl-1">
+    //                                 <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
+    //                             </div>
+    //                         </div>
+    //                     );
+    //                 })}
+    //             </div>
+    //         </div>
+    //     </div>
+    // );
 
     /* This is the class display if none have been created */
     if (classes.length === 0) classDisplay = (
@@ -123,8 +130,8 @@ export function PhonologySection() {
                     {classes.map((_class) => {
                         const memberDisplay = _class.members.map((member) => {
                             if (member.type === "PHONEME") return phonemes.find((phoneme) => phoneme.id === member.id)?.character;
-                            if (member.type === "CLASS") return classes.find((classItem) => classItem.id === member.id)?.identifier;
-                            return null;
+                            else if (member.type === "CLASS") return classes.find((classItem) => classItem.id === member.id)?.identifier;
+                            else return null;
                         }).filter(Boolean).join(", ");
 
                         const numMembers = _class.members.length;
@@ -218,17 +225,71 @@ export function PhonologySection() {
                         exit={{ height: 0, marginTop: -8, transition: { duration: 0.3, marginTop: { delay: 0.3, duration: 0.01 } } }}
                         className="grid grid-cols-2 gap-2 overflow-hidden"
                     >
-                        <div className="flex flex-col gap-2">
-                            <div className="flex flex-row justify-between">
-                                <h3 className="font-semibold text-xl ml-5">
-                                    Phonemes
-                                </h3>
-                                {phonemes.length > 0 && (
-                                    <PhonemeModal />
-                                )}
-                            </div>
-                            {phonemeDisplay}
-                        </div>
+                        <PhonemeModal>
+                            {(openModal, fillForm) => (
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex flex-row justify-between">
+                                        <h3 className="font-semibold text-xl ml-5">
+                                            Phonemes
+                                        </h3>
+                                        {phonemes.length > 0 && (
+                                            <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                                Add
+                                            </button>
+                                        )}
+                                    </div>
+                                    {phonemes.length === 0 ? ( /* If there are no existing phonemes */
+                                        <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5">
+                                            <p className="text-center">
+                                                You haven't defined any phonemes yet.<br />Add some now!
+                                            </p>
+                                            <button onClick={openModal} className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                                Add Phoneme
+                                            </button>
+                                        </div>
+                                    ) : ( /* If there are existing phonemes */
+                                        <div className="rounded-3xl bg-slate-200 max-h-50 overflow-hidden">
+                                            <div className="p-3 max-h-50 overflow-y-auto">
+                                                <div className="flex flex-wrap gap-2">
+                                                    {phonemes.map((phoneme) => {
+                                                        const options = [
+                                                            {
+                                                                label: "Edit",
+                                                                action: () => {
+                                                                    fillForm(phoneme);
+                                                                    openModal();
+                                                                }
+                                                            },
+                                                            {
+                                                                label: "Delete",
+                                                                action: () => deletePhoneme(phoneme.id)
+                                                            }
+                                                        ];
+
+                                                        const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
+                                                        const padding = phoneme.character === phoneme.transcription ? "px-4 py-2" : "p-2";
+
+                                                        return (
+                                                            <div key={phoneme.id} className="flex flex-row items-center bg-slate-50 rounded-full w-fit">
+                                                                <div className="py-2 pr-1.5 pl-2.5">
+                                                                    <GripVertical size={20} />
+                                                                </div>
+                                                                <p className={cn("whitespace-pre-wrap border-x border-slate-300 h-full", padding)}>
+                                                                    {phonemeDisplay}
+                                                                </p>
+                                                                <div className="py-2 pr-2 pl-1">
+                                                                    <OptionsPopover iconSize={20} position={"topLeftTopRight"} options={options} useParentAnchor />
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </PhonemeModal>
                         <div className="flex flex-col gap-2">
                             <div className="flex flex-row justify-between">
                                 <h3 className="font-semibold text-xl ml-5">
