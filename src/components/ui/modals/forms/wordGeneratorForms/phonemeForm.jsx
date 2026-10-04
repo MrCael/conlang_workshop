@@ -9,7 +9,7 @@ import { useWordGenerator } from "../../../../../functions/hooks";
 
 /* Internal Components */
 import { Card } from "../../../card";
-import { Input as UIInput } from "../../../input/formInput";
+import { InputField } from "../../../input/inputField";
 import { Checkbox } from "../../../input/checkbox";
 
 export function PhonemeForm({ closeModal, phoneme = null }) {
@@ -113,8 +113,8 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
                 New Phoneme
             </p>
             {/* Next thing is to refactor these components to allow them to be prefilled with text */}
-            <UIInput ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} value={character} error={characterError} autoFocus />
-            <UIInput ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} value={transcription} error={transcriptionError} />
+            <InputField ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} value={character} error={characterError} autoFocus />
+            <InputField ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} value={transcription} error={transcriptionError} />
             {classes.length > 0 && (
                 <div className="flex flex-col gap-2">
                     <p>

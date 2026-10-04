@@ -9,7 +9,7 @@ import { useWordGenerator } from "../../../../../functions/hooks";
 
 /* Internal Components */
 import { Card } from "../../../card";
-import { Input as UIInput } from "../../../input/formInput";
+import { InputField } from "../../../input/inputField";
 import { Checkbox } from "../../../input/checkbox";
 
 export function ClassForm({ closeModal }) {
@@ -96,8 +96,8 @@ export function ClassForm({ closeModal }) {
             <p className="text-2xl font-semibold">
                 New Class
             </p>
-            <UIInput ref={classNameRef} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
-            <UIInput ref={identifierRef} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
+            <InputField ref={classNameRef} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
+            <InputField ref={identifierRef} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
             {(classes.length > 0 || phonemes.length > 0) && ( /* Add condition to check if the only existing class is the one being edited */
                 <div className="flex flex-col gap-2">
                     <p>

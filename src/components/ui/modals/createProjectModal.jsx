@@ -11,7 +11,7 @@ import { getLinguisticNodesForDropdownApi } from "../../../functions/endpoints";
 /* Internal Components */
 import { Modal } from "./modal";
 import { Card } from "../card";
-import { Input as UIInput } from "../input/formInput";
+import { InputField } from "../input/inputField";
 import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
@@ -134,7 +134,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                     </p>
                     <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility" />
                 </div>
-                <UIInput ref={titleRef} title="Title" type="text" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
+                <InputField ref={titleRef} title="Title" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
                     <textarea ref={descriptionRef} onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>

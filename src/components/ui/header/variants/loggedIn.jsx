@@ -115,19 +115,29 @@ export function LoggedInNav() {
 
     const searchRef = useRef(null);
 
-    const ClearSearchButton = () => {
-        return <IconButton Source={CircleX} onClick={() => { searchRef.current.value = ""; searchRef.current.focus(); }} />;
+    const clearSearchBar = () => {
+        searchRef.current.value = "";
+        searchRef.current.focus();
     };
 
     return (
         <>
-            <InputBox ref={searchRef} type="text" placeholder="Search Your Languages..." className="mx-2 mt-2" width={225} CondIcon={ClearSearchButton} />
+            <InputBox
+                ref={searchRef}
+                type="text"
+                placeholder="Search Your Languages..."
+                className="mx-2 mt-2"
+                width={225}
+                endAdornment={
+                    <IconButton Source={CircleX} onClick={clearSearchBar} />
+                }
+            />
             <div className="flex gap-3 items-center">
                 {/* Notifications Popover */}
                 <Popover
                     Source={haveUnread ? BellDot : Bell}
                     size={30}
-                    contentRenderer={() => { return <NotificationMenu notifications={notifications} /> }}
+                    contentRenderer={() => (<NotificationMenu notifications={notifications} />)}
                     position="topRightBottomRight"
                     isNotifications
                 />
@@ -135,7 +145,7 @@ export function LoggedInNav() {
                 <Popover
                     Source={CircleUserRound}
                     size={30}
-                    contentRenderer={() => { return <UserMenu /> }}
+                    contentRenderer={() => (<UserMenu />)}
                     position="topRightBottomRight"
                 />
             </div>

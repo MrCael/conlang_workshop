@@ -15,7 +15,8 @@ import { setAllowScroll } from "../../functions/utils";
 /* Internal Components */
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { Input as UIInput } from "../ui/input/formInput";
+import { InputField } from "../ui/input/inputField";
+import { PasswordField } from "../ui/input/passwordField";
 import { Link as UILink } from "../ui/link";
 
 const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -152,9 +153,9 @@ export function Signup() {
                         Start your conlanging journey today!
                     </p>
                     <div className="flex flex-col gap-4">
-                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} error={usernameError} autoFocus />
-                        <UIInput ref={emailRef} title="Email" type="email" placeholder="Email Address" onChange={setEmail} error={emailError} />
-                        <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={passwordError}>
+                        <InputField ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} error={usernameError} autoFocus />
+                        <InputField ref={emailRef} title="Email" placeholder="Email Address" type="email" onChange={setEmail} error={emailError} />
+                        <PasswordField ref={passwordRef} title="Password" placeholder="Password" onChange={setPassword} error={passwordError}>
                             <div className="hidden peer-has-focus:block">
                                 {passwordRequirements.map((req, index) => {
                                     const Icon = req.condition ? Check : X;
@@ -168,8 +169,8 @@ export function Signup() {
                                     );
                                 })}
                             </div>
-                        </UIInput>
-                        <UIInput ref={confirmPasswordRef} title="Confirm Password" type="password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
+                        </PasswordField>
+                        <PasswordField ref={confirmPasswordRef} title="Confirm Password" placeholder="Confirm Password" onChange={setConfirmPassword} error={confirmPasswordError} />
                     </div>
                     <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
                         Create Account

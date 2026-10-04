@@ -11,7 +11,8 @@ import { setAllowScroll } from "../../functions/utils";
 /* Internal Components */
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { Input as UIInput } from "../ui/input/formInput";
+import { InputField } from "../ui/input/inputField";
+import { PasswordField } from "../ui/input/passwordField";
 import { Link as UILink } from "../ui/link";
 
 export function Login() {
@@ -72,8 +73,8 @@ export function Login() {
                         Log In to Conlang Workshop
                     </h1>
                     <div className="flex flex-col gap-4">
-                        <UIInput ref={usernameRef} title="Username" type="text" placeholder="Username" onChange={setUsername} autoFocus />
-                        <UIInput ref={passwordRef} title="Password" type="password" placeholder="Password" onChange={setPassword} error={error} />
+                        <InputField ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} autoFocus />
+                        <PasswordField ref={passwordRef} title="Password" placeholder="Password" onChange={setPassword} error={error} />
                     </div>
                     <Button variant="solid" size="lg" className="w-100 my-6" onClick={formValidation}>
                         Log In
