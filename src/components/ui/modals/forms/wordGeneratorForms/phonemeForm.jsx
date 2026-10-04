@@ -13,12 +13,14 @@ import { Input as UIInput } from "../../../input/formInput";
 import { Checkbox } from "../../../input/checkbox";
 
 export function PhonemeForm({ closeModal, phoneme = null }) {
-    const { visualState, addPhoneme, addMember } = useWordGenerator();
+    const { visualState, addPhoneme, addMember, updatePhoneme } = useWordGenerator();
+
+    const [id, setId] = useState(null);
 
     const [character, setCharacter] = useState("");
     const [characterError, setCharacterError] = useState(null);
 
-    const [transcription, setTranscription] = useState(null);
+    const [transcription, setTranscription] = useState("");
     const [transcriptionError, setTranscriptionError] = useState(null);
 
     const [assignedClassIds, setAssignedClassIds] = useImmer([]);
@@ -30,10 +32,12 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
     const classes = visualState.classes;
 
     const resetForm = () => {
+        setId(null);
+        
         setCharacter("");
         setCharacterError(null);
 
-        setTranscription(null);
+        setTranscription("");
         setTranscriptionError(null);
 
         setAssignedClassIds([]);
@@ -60,34 +64,39 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
             setCharacterError("Your character must not contain any whitespace");
             valid = false;
             invalidInputs.push(characterRef);
-        } else if (phonemes.some((phoneme) => phoneme.character === character)) {
+        } else if (phonemes.some((phoneme) => phoneme.character === character && phoneme.id !== id)) {
             setCharacterError("This character is already assigned to a phoneme");
             valid = false;
             invalidInputs.push(characterRef);
         }
 
         /* Check that the transcription is not already used */
-        // if (phonemes.some((phoneme) => phoneme.transcription === transcription)) {
+        // if (phonemes.some((phoneme) => phoneme.transcription === transcription && phoneme.id !== id)) {
         //     setTranscriptionError("This transcription is already assigned to a phoneme");
         //     valid = false;
         //     invalidInputs.push(transcriptionRef);
         // }
 
         if (valid) {
-            const phonemeId = addPhoneme(character, transcription);
+            if (id === null) {
+                const phonemeId = addPhoneme(character, transcription);
 
-            /* For each assigned class, find it in the classes list and add the phoneme id to it */
-            for (const assignedClassId of assignedClassIds) {
-                addMember(assignedClassId, "PHONEME", phonemeId, 1);
-            }
+                /* For each assigned class, find it in the classes list and add the phoneme id to it */
+                for (const assignedClassId of assignedClassIds) {
+                    addMember(assignedClassId, "PHONEME", phonemeId, 1);
+                }
+            } else updatePhoneme(id, character, transcription || character, assignedClassIds);
 
             closeForm();
         } else invalidInputs[0].current.focus();
     };
 
+    /* Updates form state each time the phoneme prop is changed */
     useEffect(() => {
         if (phoneme === null) resetForm();
         else {
+            setId(phoneme.id);
+
             setCharacter(phoneme.character);
             setCharacterError(null);
 
@@ -104,8 +113,8 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
                 New Phoneme
             </p>
             {/* Next thing is to refactor these components to allow them to be prefilled with text */}
-            <UIInput ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} error={characterError} autoFocus />
-            <UIInput ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} error={transcriptionError} />
+            <UIInput ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} value={character} error={characterError} autoFocus />
+            <UIInput ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} value={transcription} error={transcriptionError} />
             {classes.length > 0 && (
                 <div className="flex flex-col gap-2">
                     <p>
