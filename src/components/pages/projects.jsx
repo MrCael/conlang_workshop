@@ -4,7 +4,7 @@ import React from "react";
 import { useEffect, useState, useCallback, useRef } from "react";
 
 /* External Components */
-import { Plus, ArrowRight, ListFilter, ChevronDown, Check } from "lucide-react";
+import { Plus, ArrowRight, ListFilter } from "lucide-react";
 
 /* Internal Functions */
 import { setAllowScroll } from "../../functions/utils";
@@ -14,14 +14,12 @@ import { createProjectApi, getProjectsApi, getProjectFiltersApi, updateProjectFi
 import { Link as UILink } from "../ui/link";
 import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
-import { CreateProjectModal } from "../ui/modals/projectModal";
+import { CreateProjectModal } from "../ui/modals/createProjectModal";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
     const [filters, setFilters] = useState(null);
     const [projects, setProjects] = useState(null);
-    const [createModalOpen, setCreateModalOpen] = useState(false);
-    const [filterModalOpen, setFilterModalOpen] = useState(false);
 
     const createProjectRef = useRef();
 
@@ -110,9 +108,13 @@ export function Projects() {
                                 Your Projects
                             </h1>
                             <div className="flex-1 flex flex-row justify-between items-center">
-                                <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
-                                    <ListFilter size={20} />
-                                </button>
+                                <ProjectFilterModal filters={filters} setFilters={updateProjectFilters}>
+                                    {(openModal) => (
+                                        <button onClick={openModal} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
+                                            <ListFilter size={20} />
+                                        </button>
+                                    )}
+                                </ProjectFilterModal>
                                 {projects.length !== 0 && (
                                     <button onClick={openModal} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
                                         <Plus /> Create
