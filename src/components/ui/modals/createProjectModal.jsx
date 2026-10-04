@@ -11,7 +11,7 @@ import { getLinguisticNodesForDropdownApi } from "../../../functions/endpoints";
 /* Internal Components */
 import { Modal } from "./modal";
 import { Card } from "../card";
-import { InputField } from "../input/inputField";
+import { TextField } from "../input/textField";
 import { Select } from "../input/select";
 import { Error } from "../error";
 import { GroupSelect } from "../input/groupSelect";
@@ -50,7 +50,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
         closeModal();
     }, ["Escape"]);
 
-    const modalValidation = async () => {
+    const validateForm = async () => {
         const invalidInputs = [];
         let valid = true;
 
@@ -134,7 +134,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                     </p>
                     <Select value={visibility} setValue={setVisibility} options={getVisibilityTypes()} placeholder="Select visibility" />
                 </div>
-                <InputField ref={titleRef} title="Title" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
+                <TextField ref={titleRef} title="Title" placeholder="Title" onChange={setTitle} error={titleError} autoFocus={type} />
                 <div className="flex flex-col gap-2 w-full">
                     <p>Description</p>
                     <textarea ref={descriptionRef} onInput={extendTextBox} onChange={(e) => setDescription(e.target.value)} placeholder="Description" className="border border-slate-300 rounded-2xl w-full p-2 resize-none outline-none focus:border-violet-400"></textarea>
@@ -143,7 +143,7 @@ export const CreateProjectModal = forwardRef(({ isOpen, setIsOpen, createProject
                     <button onClick={closeModal} className="border border-violet-400 hover:bg-violet-400 focus:bg-violet-400 text-violet-400 hover:text-slate-50 focus:text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
                         Cancel
                     </button>
-                    <button onClick={modalValidation} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
+                    <button onClick={validateForm} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
                         Create
                     </button>
                 </div>

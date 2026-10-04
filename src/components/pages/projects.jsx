@@ -14,7 +14,7 @@ import { createProjectApi, getProjectsApi, getProjectFiltersApi, updateProjectFi
 import { Link as UILink } from "../ui/link";
 import { Button } from "../ui/button";
 import { ProjectList } from "../ui/projectList";
-import { CreateProjectModal } from "../ui/modals/createProjectModal";
+import { CreateProjectModal } from "../ui/modals/projectModal";
 import { ProjectFilterModal } from "../ui/modals/projectFilterModal";
 
 export function Projects() {
@@ -81,8 +81,8 @@ export function Projects() {
 
     if (filters && projects) return (
         <div className="flex flex-col flex-1 gap-2 min-h-0">
-            <CreateProjectModal ref={createProjectRef} isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
-            <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={updateProjectFilters} />
+            {/* <CreateProjectModal ref={createProjectRef} isOpen={createModalOpen} setIsOpen={setCreateModalOpen} createProject={createProject} filterType={filters.type} />
+            <ProjectFilterModal isOpen={filterModalOpen} setIsOpen={setFilterModalOpen} filters={filters} setFilters={updateProjectFilters} /> */}
             {/* The following element is never displayed. I want to think it over, but I don't want to remove it yet. */}
             {false && (
                 <div className="flex flex-row justify-between px-8 py-6 tracking-wide bg-violet-200 rounded-4xl">
@@ -102,24 +102,28 @@ export function Projects() {
                     </div>
                 </div>
             )}
-            <div className="flex-1 flex flex-col min-h-0">
-                <div className="flex flex-row m-2 mb-5 gap-3">
-                    <h1 className="font-bold text-4xl pl-4">
-                        Your Projects
-                    </h1>
-                    <div className="flex-1 flex flex-row justify-between items-center">
-                        <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
-                            <ListFilter size={20} />
-                        </button>
-                        {projects.length !== 0 && (
-                            <button onClick={() => setCreateModalOpen(true)} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
-                                <Plus /> Create
-                            </button>
-                        )}
+            <CreateProjectModal createProject={createProject} filterType={filters.type}>
+                {(openModal) => (
+                    <div className="flex-1 flex flex-col min-h-0">
+                        <div className="flex flex-row m-2 mb-5 gap-3">
+                            <h1 className="font-bold text-4xl pl-4">
+                                Your Projects
+                            </h1>
+                            <div className="flex-1 flex flex-row justify-between items-center">
+                                <button onClick={() => setFilterModalOpen(true)} className="inline-flex rounded-full bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 w-fit h-fit p-2 outline-none cursor-pointer transition-colors duration-200">
+                                    <ListFilter size={20} />
+                                </button>
+                                {projects.length !== 0 && (
+                                    <button onClick={openModal} className="flex flex-row bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 items-center pl-3 pr-4.5 py-2 gap-1 cursor-pointer outline-none transition-colors duration-200">
+                                        <Plus /> Create
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                        <ProjectList projects={projects} labels={{ singular: "Project", plural: "Projects" }} refresh={refreshProjects} createProject={openModal} isMainPage />
                     </div>
-                </div>
-                <ProjectList projects={projects} labels={{ singular: "Project", plural: "Projects" }} refresh={refreshProjects} createProject={() => setCreateModalOpen(true)} isMainPage />
-            </div>
+                )}
+            </CreateProjectModal>
         </div>
     );
 }

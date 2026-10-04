@@ -7,7 +7,7 @@ import { forwardRef } from "react";
 import { Error } from "../error";
 import { InputBox } from "./inputBox";
 
-export const InputField = forwardRef(({ title, subTitle, error, children, ...props }, ref) => {
+export const TextField = forwardRef(({ title, subTitle, error, children, ...props }, ref) => {
     return (
         <div className="flex flex-col gap-2">
             <div className="flex flex-col">

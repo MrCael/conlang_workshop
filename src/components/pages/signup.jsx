@@ -15,7 +15,7 @@ import { setAllowScroll } from "../../functions/utils";
 /* Internal Components */
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
-import { InputField } from "../ui/input/inputField";
+import { TextField } from "../ui/input/textField";
 import { PasswordField } from "../ui/input/passwordField";
 import { Link as UILink } from "../ui/link";
 
@@ -153,8 +153,8 @@ export function Signup() {
                         Start your conlanging journey today!
                     </p>
                     <div className="flex flex-col gap-4">
-                        <InputField ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} error={usernameError} autoFocus />
-                        <InputField ref={emailRef} title="Email" placeholder="Email Address" type="email" onChange={setEmail} error={emailError} />
+                        <TextField ref={usernameRef} title="Username" placeholder="Username" onChange={setUsername} error={usernameError} autoFocus />
+                        <TextField ref={emailRef} title="Email" placeholder="Email Address" type="email" onChange={setEmail} error={emailError} />
                         <PasswordField ref={passwordRef} title="Password" placeholder="Password" onChange={setPassword} error={passwordError}>
                             <div className="hidden peer-has-focus:block">
                                 {passwordRequirements.map((req, index) => {
