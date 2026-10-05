@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useImmer } from "use-immer";
 
 /* Internal Functions */
@@ -12,8 +12,10 @@ import { Card } from "../../../card";
 import { TextField } from "../../../input/textField";
 import { Checkbox } from "../../../input/checkbox";
 
-export function ClassForm({ closeModal }) {
+export function ClassForm({ closeModal, _class = null }) {
     const { visualState, addClass } = useWordGenerator();
+
+    const [classId, setClassId] = useState(null);
 
     const [className, setClassName] = useState("");
     const [classNameError, setClassNameError] = useState(null);
@@ -31,10 +33,14 @@ export function ClassForm({ closeModal }) {
     const classes = visualState.classes;
 
     const resetForm = () => {
+        setClassId(null);
+
         setClassName("");
         setClassNameError(null);
-        setIdentifier(null);
+
+        setIdentifier("");
         setIdentifierError(null);
+
         setMemberPhonemeIds([]);
         setMemberClassIds([]);
     };
@@ -61,18 +67,18 @@ export function ClassForm({ closeModal }) {
             setClassNameError("Your class name must not contain any whitespace");
             valid = false;
             invalidInputs.push(classNameRef);
-        } else if (classes.some((_class) => _class.name === className)) {
+        } else if (classes.some((_class) => _class.id !== classId && _class.name === className)) {
             setClassNameError("This class name is already defined");
             valid = false;
             invalidInputs.push(classNameRef);
         } else if (!identifier && phonemes.some((phoneme) => phoneme.character === className)) {
-            setClassNameError("This symbol already exists as a phoneme character");
+            setClassNameError("This class name already exists as a phoneme character");
             valid = false;
             invalidInputs.push(classNameRef);
         }
 
         /* Check that the identifier is not already used as an identifier or a phoneme character */
-        if (classes.some((_class) => _class.identifier === identifier)) {
+        if (classes.some((_class) => _class.id !== classId && _class.identifier === identifier)) {
             setIdentifierError("This identifier is already assigned to a class");
             valid = false;
             invalidInputs.push(identifierRef);
@@ -91,14 +97,37 @@ export function ClassForm({ closeModal }) {
         } else invalidInputs[0].current.focus();
     };
 
+    /* Updates form state each time the _class prop is changed */
+    useEffect(() => {
+        if (_class === null) resetForm();
+        else {
+            setClassId(_class.id);
+
+            setClassName(_class.name);
+            setClassNameError(null);
+
+            setIdentifier(_class.identifier);
+            setIdentifierError(null);
+
+            setMemberClassIds(classes.filter((classItem) => _class.members.some((member) => member.type === "CLASS" && member.id === classItem.id)).map((classItem) => classItem.id));
+            setMemberPhonemeIds(phonemes.filter((phoneme) => _class.members.some((member) => member.type === "PHONEME" && member.id === phoneme.id)).map((phoneme) => phoneme.id));
+        }
+    }, [_class]);
+
+    /*
+        TODO!!!
+        Allow the custom checkbox component to be checked if needed for the edit functionality
+        Create a function to update a class and implement it
+    */
+
     return (
         <Card variant="form" className="flex flex-col items-start gap-4">
             <p className="text-2xl font-semibold">
                 New Class
             </p>
-            <TextField ref={classNameRef} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
-            <TextField ref={identifierRef} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
-            {(classes.length > 0 || phonemes.length > 0) && ( /* Add condition to check if the only existing class is the one being edited */
+            <TextField ref={classNameRef} value={className} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
+            <TextField ref={identifierRef} value={identifier} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
+            {(classes.length > 0 || phonemes.length > 0) && (
                 <div className="flex flex-col gap-2">
                     <p>
                         Members
@@ -111,21 +140,15 @@ export function ClassForm({ closeModal }) {
                                 </h4>
                                 {phonemes.map((phoneme) => {
                                     const onChange = () => {
-                                        /* If selected class is in list of assigned classes then filter it out  */
-                                        if (memberPhonemeIds.some((memberPhonemeId) => memberPhonemeId === phoneme.id)) setMemberPhonemeIds((state) => {
-                                            return state.filter((id) => id !== phoneme.id);
-                                        });
-                                        /* If selected class is not in list of assigned classes then add it to the list */
-                                        else setMemberPhonemeIds((state) => {
-                                            state.push(phoneme.id);
+                                        setMemberPhonemeIds((state) => {
+                                            if (memberPhonemeIds.some((memberPhonemeId) => memberPhonemeId === phoneme.id)) return state.filter((id) => id !== phoneme.id);
+                                            else return [...state, phoneme.id];
                                         });
                                     };
 
-                                    const phonemeDisplay = phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`
-
                                     return (
                                         <Checkbox key={phoneme.id} onChange={onChange}>
-                                            {phonemeDisplay}
+                                            {phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`}
                                         </Checkbox>
                                     );
                                 })}
@@ -137,24 +160,20 @@ export function ClassForm({ closeModal }) {
                                     Classes
                                 </h4>
                                 {classes.map((_class) => {
-                                    const onChange = () => {
-                                        /* If selected class is in list of assigned classes then filter it out  */
-                                        if (memberClassIds.some((assignedClassId) => assignedClassId === _class.id)) setMemberClassIds((state) => {
-                                            return state.filter((id) => id !== _class.id);
-                                        });
-                                        /* If selected class is not in list of assigned classes then add it to the list */
-                                        else setMemberClassIds((state) => {
-                                            state.push(_class.id);
-                                        });
-                                    };
+                                    if (_class.id !== classId) {
+                                        const onChange = () => {
+                                            setMemberClassIds((state) => {
+                                                if (memberClassIds.some((assignedClassId) => assignedClassId === _class.id)) return state.filter((id) => id !== _class.id);
+                                                else return [...state, _class.id];
+                                            });
+                                        };
 
-                                    const classDisplay = _class.name === _class.identifier ? _class.identifier : `${_class.name}  :  ${_class.identifier}`
-
-                                    return (
-                                        <Checkbox key={_class.id} onChange={onChange}>
-                                            {classDisplay}
-                                        </Checkbox>
-                                    );
+                                        return (
+                                            <Checkbox key={_class.id} onChange={onChange}>
+                                                {_class.name === _class.identifier ? _class.identifier : `${_class.name}  :  ${_class.identifier}`}
+                                            </Checkbox>
+                                        );
+                                    }
                                 })}
                             </div>
                         )}
