@@ -13,7 +13,7 @@ import { TextField } from "../../../input/textField";
 import { Checkbox } from "../../../input/checkbox";
 
 export function ClassForm({ closeModal, _class = null }) {
-    const { visualState, addClass } = useWordGenerator();
+    const { visualState, addClass, updateClass } = useWordGenerator();
 
     const [classId, setClassId] = useState(null);
 
@@ -89,9 +89,13 @@ export function ClassForm({ closeModal, _class = null }) {
         }
 
         if (valid) {
-            const memberPhonemes = memberPhonemeIds.map((phonemeId) => ({ type: "PHONEME", id: phonemeId, weight: 1 }));
-            const memberClasses = memberClassIds.map((classId) => ({ type: "CLASS", id: classId, weight: 1 }));
-            addClass(className, identifier, [...memberPhonemes, ...memberClasses]);
+            const members = [
+                ...memberPhonemeIds.map((phonemeId) => ({ type: "PHONEME", id: phonemeId, weight: 1 })),
+                ...memberClassIds.map((classId) => ({ type: "CLASS", id: classId, weight: 1 }))
+            ];
+
+            if (classId === null) addClass(className, identifier, members);
+            else updateClass(classId, className, identifier, members);
 
             closeForm();
         } else invalidInputs[0].current.focus();
@@ -114,19 +118,13 @@ export function ClassForm({ closeModal, _class = null }) {
         }
     }, [_class]);
 
-    /*
-        TODO!!!
-        Allow the custom checkbox component to be checked if needed for the edit functionality
-        Create a function to update a class and implement it
-    */
-
     return (
         <Card variant="form" className="flex flex-col items-start gap-4">
             <p className="text-2xl font-semibold">
                 New Class
             </p>
-            <TextField ref={classNameRef} value={className} onChange={setClassName} title="Name" placeholder={"Consonants"} error={classNameError} autoFocus />
-            <TextField ref={identifierRef} value={identifier} onChange={setIdentifier} title="Identifier" placeholder={"C"} error={identifierError} />
+            <TextField ref={classNameRef} title="Name" placeholder={"Consonants"} value={className} onChange={setClassName} error={classNameError} autoFocus />
+            <TextField ref={identifierRef} title="Identifier" placeholder={"C"} value={identifier} onChange={setIdentifier} error={identifierError} />
             {(classes.length > 0 || phonemes.length > 0) && (
                 <div className="flex flex-col gap-2">
                     <p>
@@ -147,7 +145,7 @@ export function ClassForm({ closeModal, _class = null }) {
                                     };
 
                                     return (
-                                        <Checkbox key={phoneme.id} onChange={onChange}>
+                                        <Checkbox key={phoneme.id} onChange={onChange} checked={memberPhonemeIds.includes(phoneme.id)}>
                                             {phoneme.character === phoneme.transcription ? phoneme.character : `${phoneme.character}  /  ${phoneme.transcription}`}
                                         </Checkbox>
                                     );
@@ -169,7 +167,7 @@ export function ClassForm({ closeModal, _class = null }) {
                                         };
 
                                         return (
-                                            <Checkbox key={_class.id} onChange={onChange}>
+                                            <Checkbox key={_class.id} onChange={onChange} checked={memberClassIds.includes(_class.id)}>
                                                 {_class.name === _class.identifier ? _class.identifier : `${_class.name}  :  ${_class.identifier}`}
                                             </Checkbox>
                                         );
@@ -185,7 +183,7 @@ export function ClassForm({ closeModal, _class = null }) {
                     Cancel
                 </button>
                 <button onClick={validateForm} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
-                    Create
+                    {classId === null ? "Create" : "Update"}
                 </button>
             </div>
         </Card>

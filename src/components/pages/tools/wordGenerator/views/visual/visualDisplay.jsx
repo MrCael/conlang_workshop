@@ -28,23 +28,6 @@ export function VisualDisplay() {
         });
 
         return phonemeId;
-    }
-
-    const deletePhoneme = (id) => {
-        setVisualState((state) => {
-            return {
-                ...state,
-                /* Remove phoneme from list of phonemes */
-                phonemes: state.phonemes.filter((phoneme) => phoneme.id !== id),
-                classes: state.classes.map((_class) => {
-                    /* Filter out deleted phoneme from the member list for this class */
-                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
-
-                    /* Automatically hide members if last member was deleted */
-                    return { ..._class, members, membersShown: members.length > 0 && _class.membersShown };
-                })
-            };
-        });
     };
 
     const updatePhoneme = (id, character, transcription, assignedClassIds) => {
@@ -71,6 +54,23 @@ export function VisualDisplay() {
         });
     };
 
+    const deletePhoneme = (id) => {
+        setVisualState((state) => {
+            return {
+                ...state,
+                /* Remove phoneme from list of phonemes */
+                phonemes: state.phonemes.filter((phoneme) => phoneme.id !== id),
+                classes: state.classes.map((_class) => {
+                    /* Filter out deleted phoneme from the member list for this class */
+                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
+
+                    /* Automatically hide members if last member was deleted */
+                    return { ..._class, members, membersShown: members.length > 0 && _class.membersShown };
+                })
+            };
+        });
+    };
+
     const addClass = (name, identifier, members = []) => {
         const classId = crypto.randomUUID();
 
@@ -80,6 +80,20 @@ export function VisualDisplay() {
         });
 
         return classId;
+    };
+
+    const updateClass = (id, name, identifier, members = []) => {
+        setVisualState((state) => {
+            return {
+                ...state,
+                classes: state.classes.map((_class) => {
+                    /* Return class as is if not edited */
+                    if (_class.id !== id) return _class;
+                    /* Return name, identifier, and members if edited */
+                    else return { ..._class, name, identifier: identifier || name, members, membersShown: members.length > 0 && _class.membersShown };
+                })
+            };
+        });
     };
 
     const deleteClass = (id) => {
@@ -127,7 +141,7 @@ export function VisualDisplay() {
     };
 
     return (
-        <WordGeneratorContext.Provider value={{ visualState, addPhoneme, deletePhoneme, updatePhoneme, addClass, addMember, deleteClass, toggleMembers }}>
+        <WordGeneratorContext.Provider value={{ visualState, addPhoneme, updatePhoneme, deletePhoneme, addClass, updateClass, deleteClass, addMember, toggleMembers }}>
             <div className="flex-1 relative rounded-4xl bg-violet-300">
                 <div className="absolute inset-0 overflow-y-scroll rounded-4xl pr-3 pl-2 pt-3 pb-2 overflow-anchor-none">
                     <div className="flex flex-col gap-4">

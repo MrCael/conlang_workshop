@@ -15,7 +15,7 @@ import { Checkbox } from "../../../input/checkbox";
 export function PhonemeForm({ closeModal, phoneme = null }) {
     const { visualState, addPhoneme, addMember, updatePhoneme } = useWordGenerator();
 
-    const [id, setId] = useState(null);
+    const [phonemeId, setPhonemeId] = useState(null);
 
     const [character, setCharacter] = useState("");
     const [characterError, setCharacterError] = useState(null);
@@ -32,7 +32,7 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
     const classes = visualState.classes;
 
     const resetForm = () => {
-        setId(null);
+        setPhonemeId(null);
         
         setCharacter("");
         setCharacterError(null);
@@ -64,21 +64,21 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
             setCharacterError("Your character must not contain any whitespace");
             valid = false;
             invalidInputs.push(characterRef);
-        } else if (phonemes.some((phoneme) => phoneme.character === character && phoneme.id !== id)) {
+        } else if (phonemes.some((phoneme) => phoneme.character === character && phoneme.id !== phonemeId)) {
             setCharacterError("This character is already assigned to a phoneme");
             valid = false;
             invalidInputs.push(characterRef);
         }
 
         /* Check that the transcription is not already used */
-        // if (phonemes.some((phoneme) => phoneme.transcription === transcription && phoneme.id !== id)) {
+        // if (phonemes.some((phoneme) => phoneme.transcription === transcription && phoneme.id !== phonemeId)) {
         //     setTranscriptionError("This transcription is already assigned to a phoneme");
         //     valid = false;
         //     invalidInputs.push(transcriptionRef);
         // }
 
         if (valid) {
-            if (id === null) {
+            if (phonemeId === null) {
                 const phonemeId = addPhoneme(character, transcription);
 
                 /* For each assigned class, find it in the classes list and add the phoneme id to it */
@@ -95,7 +95,7 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
     useEffect(() => {
         if (phoneme === null) resetForm();
         else {
-            setId(phoneme.id);
+            setPhonemeId(phoneme.id);
 
             setCharacter(phoneme.character);
             setCharacterError(null);
@@ -113,8 +113,8 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
                 New Phoneme
             </p>
             {/* Next thing is to refactor these components to allow them to be prefilled with text */}
-            <TextField ref={characterRef} onChange={setCharacter} title="Character" placeholder={"ng"} value={character} error={characterError} autoFocus />
-            <TextField ref={transcriptionRef} onChange={setTranscription} title="Transcription" placeholder={"ŋ"} value={transcription} error={transcriptionError} />
+            <TextField ref={characterRef} title="Character" placeholder={"ng"} value={character} onChange={setCharacter} error={characterError} autoFocus />
+            <TextField ref={transcriptionRef} title="Transcription" placeholder={"ŋ"} value={transcription} onChange={setTranscription} error={transcriptionError} />
             {classes.length > 0 && (
                 <div className="flex flex-col gap-2">
                     <p>
@@ -123,18 +123,14 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
                     <div className="flex flex-col gap-1 border border-slate-300 rounded-2xl items-start w-100 max-h-50 overflow-y-scroll p-2">
                         {classes.map((_class) => {
                             const onChange = () => {
-                                /* If selected class is in list of assigned classes then filter it out */
-                                if (assignedClassIds.some((assignedClassId) => assignedClassId === _class.id)) setAssignedClassIds((draft) => {
-                                    return draft.filter((id) => id !== _class.id);
-                                });
-                                /* If selected class is not in list of assigned classes then add it to the list */
-                                else setAssignedClassIds((draft) => {
-                                    draft.push(_class.id);
+                                setAssignedClassIds((state) => {
+                                    if (assignedClassIds.some((assignedClassId) => assignedClassId === _class.id)) return state.filter((id) => id !== _class.id);
+                                    else return [...state, _class.id];
                                 });
                             };
 
                             return (
-                                <Checkbox key={_class.id} onChange={onChange}>
+                                <Checkbox key={_class.id} onChange={onChange} checked={assignedClassIds.includes(_class.id)}>
                                     {_class.name}, {_class.identifier}
                                 </Checkbox>
                             );
@@ -147,7 +143,7 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
                     Cancel
                 </button>
                 <button onClick={validateForm} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 text-slate-50 text-lg rounded-full px-4 py-2 outline-none transition-colors duration-200">
-                    Create
+                    {phonemeId === null ? "Create" : "Update"}
                 </button>
             </div>
         </Card>
