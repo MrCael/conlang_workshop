@@ -1,4 +1,4 @@
-import { WhiteSpace, Comma, Equals, Id, Classes, LeftBrace, Number, Phonemes, RightBrace, Slash, Colon, Period } from "./fsms.js";
+import { WhiteSpace, Comma, Equals, Id, Classes, LeftBrace, Number, Phonemes, RightBrace, Slash, Colon, Period, LeftBracket, RightBracket, LeftParen, RightParen, Plus, QMark, Star, Semicolon } from "./fsms.js";
 
 /* Lexer base class */
 class Lexer {
@@ -61,6 +61,6 @@ class Lexer {
 
 export class WordGeneratorLexer extends Lexer {
     constructor() {
-        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new Slash(), new Colon(), new Comma(), new WhiteSpace());
+        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new LeftBracket(), new RightBracket(), new LeftParen(), new RightParen(), new Plus(), new QMark(), new Slash(), new Star(), new Colon(), new Semicolon(), new Comma(), new WhiteSpace());
     }
 }

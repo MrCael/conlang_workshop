@@ -5,6 +5,10 @@ class FiniteStateMachine {
         for (const state of [...states, "getTokenType", "accepted", "rejected", "initialState"]) {
             this[state] = this[state].bind(this);
         }
+
+        /* Set variables to return when token is either accepted or rejected */
+        this.acceptToken = { done: true, state: this.accepted };
+        this.rejectToken = { done: true, state: this.rejected };
     }
 
     /* Always return an undefined token as a base case */
@@ -24,7 +28,7 @@ class FiniteStateMachine {
 
     /* This function is a base initial state */
     initialState() {
-        return { done: true, state: this.rejected };
+        return this.rejectToken;
     }
 
     /* This function takes an input string and returns a token */
@@ -67,37 +71,37 @@ export class Classes extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (grapheme === "C") return { done: false, state: this.cState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     cState(grapheme) {
         if (grapheme === "l") return { done: false, state: this.lState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     lState(grapheme) {
         if (grapheme === "a") return { done: false, state: this.aState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     aState(grapheme) {
         if (grapheme === "s") return { done: false, state: this.sState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     sState(grapheme) {
         if (grapheme === "s") return { done: false, state: this.sState };
         else if (grapheme === "e") return { done: false, state: this.eState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     eState(grapheme) {
         if (grapheme === "s") return { done: false, state: this.completedState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     completedState() {
-        return { done: true, state: this.accepted };
+        return this.acceptToken;
     }
 }
 
@@ -112,8 +116,8 @@ export class Colon extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === ":") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === ":") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -128,8 +132,8 @@ export class Comma extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === ",") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === ",") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -144,8 +148,8 @@ export class Equals extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === "=") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === "=") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -162,18 +166,18 @@ export class Id extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     charState(grapheme) {
         if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
         else if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
-        else return { done: true, state: this.accepted };
+        else return this.acceptToken;
     }
 
     modifierState(grapheme) {
         if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
-        else return { done: true, state: this.accepted };
+        else return this.acceptToken;
     }
 }
 
@@ -188,8 +192,40 @@ export class LeftBrace extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === "{") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === "{") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class LeftBracket extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "[") return "LEFT_BRACKET";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "[") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class LeftParen extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "(") return "LEFT_PAREN";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "(") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -205,12 +241,12 @@ export class Number extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     numberState(grapheme) {
         if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
-        else return { done: true, state: this.accepted };
+        else return this.acceptToken;
     }
 }
 
@@ -225,8 +261,8 @@ export class Period extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === ".") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === ".") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -242,42 +278,74 @@ export class Phonemes extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (grapheme === "P") return { done: false, state: this.pState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     pState(grapheme) {
         if (grapheme === "h") return { done: false, state: this.hState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     hState(grapheme) {
         if (grapheme === "o") return { done: false, state: this.oState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     oState(grapheme) {
         if (grapheme === "n") return { done: false, state: this.nState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     nState(grapheme) {
         if (grapheme === "e") return { done: false, state: this.eState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     eState(grapheme) {
         if (grapheme === "m") return { done: false, state: this.mState };
         else if (grapheme === "s") return { done: false, state: this.completedState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     mState(grapheme) {
         if (grapheme === "e") return { done: false, state: this.eState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     completedState() {
-        return { done: true, state: this.accepted };
+        return this.acceptToken;
+    }
+}
+
+export class Plus extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "+") return "PLUS";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "+") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class QMark extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "?") return "QMARK";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "?") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -292,8 +360,56 @@ export class RightBrace extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === "}") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === "}") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class RightBracket extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "]") return "RIGHT_BRACKET";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "]") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class RightParen extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === ")") return "RIGHT_PAREN";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === ")") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class Semicolon extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === ";") return "SEMICOLON";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === ";") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -308,8 +424,72 @@ export class Slash extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === "/") return { done: true, state: this.accepted };
-        else return { done: true, state: this.rejected };
+        if (grapheme === "/") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class Star extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "*") return "STAR";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "*") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class Syllables extends FiniteStateMachine {
+    constructor() {
+        super("sState", "yState", "lState", "aState", "bState", "s2State");
+    }
+
+    getTokenType(value) {
+        if (value === "Syllables") return "SYLLABLES";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "S") return { done: false, state: this.sState };
+        else return this.rejectToken;
+    }
+
+    sState(grapheme) {
+        if (grapheme === "y") return { done: false, state: this.yState};
+        else return this.rejectToken;
+    }
+
+    yState(grapheme) {
+        if (grapheme === "l") return { done: false, state: this.lState };
+        else return this.rejectToken;
+    }
+
+    lState(grapheme) {
+        if (grapheme === "l") return { done: false, state: this.lState };
+        else if (grapheme === "a") return { done: false, state: this.aState };
+        else if (grapheme === "e") return { done: false, state: this.s2State };
+        else return this.rejectToken;
+    }
+
+    aState(grapheme) {
+        if (grapheme === "b") return { done: false, state: this.bState };
+        else return this.rejectToken;
+    }
+
+    bState(grapheme) {
+        if (grapheme === "l") return { done: false, state: this.lState };
+        else return this.rejectToken;
+    }
+
+    s2State(grapheme) {
+        if (grapheme === "s") return this.acceptToken;
+        else return this.rejectToken;
     }
 }
 
@@ -325,11 +505,22 @@ export class WhiteSpace extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (/\s/u.test(grapheme)) return { done: false, state: this.whitespaceState };
-        else return { done: true, state: this.rejected };
+        else return this.rejectToken;
     }
 
     whitespaceState(grapheme) {
         if (/\s/u.test(grapheme)) return { done: false, state: this.whitespaceState };
-        else return { done: true, state: this.accepted };
+        else return this.acceptToken;
+    }
+}
+
+export class Words extends FiniteStateMachine {
+    constructor() {
+        super("wState", "oState", "rState");
+    }
+
+    getTokenType(value) {
+        if (value === "Words") return "WORDS";
+        else return "UNDEFINED";
     }
 }

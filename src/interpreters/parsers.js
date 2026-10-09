@@ -10,8 +10,9 @@
     classes -> CLASSES COLON classList | lambda
     classList -> class classListBody | lambda
     classListBody -> COMMA class classListBody | lambda
+
     class -> ID symbol classBody
-    classBody -> EQUALS LEFT_BRACE memberList RIGHT_BRACE | lambda
+    classBody -> EQUALS LEFT_BRACE memberList RIGHT_BRACE | lambda // Edit this structure to require classes to be defined when they are declared
 
     memberList -> member memberListBody | lambda
     memberListBody -> COMMA member memberListBody | lambda
@@ -25,10 +26,24 @@
     denominator -> SLASH NUMBER decimalPlaces | lambda
 
     syllables -> SYLLABLES COLON syllableList | lambda
-    syllableList -> 
+    syllableList -> syllable syllableListBody | lambda
+    syllableListBody -> COMMA syllable syllableListBody | lambda
+
+    syllable -> ID symbol EQUALS LEFT_BRACE sequence RIGHT_BRACE
+    sequence -> element sequence | lambda
+
+    element -> ID | optional | choice | repetition
+    optional -> LEFT_PAREN element sequence RIGHT_PAREN
+    choice -> LEFT_BRACKET choiceList RIGHT_BRACKET
+    repetition -> element LEFT_BRACKET NUMBER (COMMA (NUMBER)) RIGHT_BRACKET
+
+    choiceList -> element choiceListBody | lambda
+    choiceListBody -> SLASH element choiceListBody | lambda
 
     words -> WORDS COLON wordList | lambda
-    wordList -> 
+    wordList -> word wordListBody | lambda
+    wordListBody -> COMMA word wordListBody | lambda
+    word -> ID symbol EQUALS LEFT_BRACE sequence RIGHT_BRACE // The sequence in this production can include syllable structures while those in syllable structures cannot
 
     rules -> RULES COLON ruleList | lambda
     ruleList -> 

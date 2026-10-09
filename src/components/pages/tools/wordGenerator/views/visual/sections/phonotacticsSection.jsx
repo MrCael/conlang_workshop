@@ -12,7 +12,10 @@ import { AnimatePresence } from "framer-motion";
 import { useWordGenerator } from "../../../../../../../functions/hooks";
 
 export function PhonotacticsSection() {
-    // const {  } = useWordGenerator();
+    const { visualState } = useWordGenerator();
+    const syllableStructures = visualState.syllableStructures;
+    const wordStructures = visualState.wordStructures;
+
     const [isOpen, setIsOpen] = useState(true);
     
     return (
@@ -42,14 +45,18 @@ export function PhonotacticsSection() {
                             <h3 className="font-semibold text-xl ml-5">
                                 Syllable Structures
                             </h3>
-                            <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5 text-base">
-                                <p className="text-center">
-                                    You haven't added any syllable structures yet.<br />Add some now!
-                                </p>
-                                <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
-                                    Add Syllable Structure
-                                </button>
-                            </div>
+                            {syllableStructures.length === 0 ? ( /* */
+                                <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5 text-base">
+                                    <p className="text-center">
+                                        You haven't added any syllable structures yet.<br />Add some now!
+                                    </p>
+                                    <button className="flex flex-row items-center bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                                        Add Syllable Structure
+                                    </button>
+                                </div>
+                            ) : ( /* */
+                                <></>
+                            )}
                         </div>
                         <div className="flex flex-col gap-2">
                             <h3 className="font-semibold text-xl ml-5">
