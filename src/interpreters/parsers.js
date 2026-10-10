@@ -2,48 +2,69 @@
 /*
     wordGeneratorParser -> phonemes classes syllables words rules EOF
 
+    // Phonemes //
+
     phonemes -> PHONEMES COLON phonemeList | lambda
-    phonemeList -> phoneme phonemeListBody | lambda
-    phonemeListBody -> COMMA phoneme phonemeListBody | lambda
+    phonemeList -> phoneme phonemeListTail
+    phonemeListTail -> COMMA phoneme phonemeListTail | lambda
     phoneme -> ID symbol
 
+    // Classes //
+
     classes -> CLASSES COLON classList | lambda
-    classList -> class classListBody | lambda
-    classListBody -> COMMA class classListBody | lambda
+    classList -> class classListTail
+    classListTail -> COMMA class classListTail | lambda
+    class -> ID symbol EQUALS LEFT_BRACE memberList RIGHT_BRACE
 
-    class -> ID symbol classBody
-    classBody -> EQUALS LEFT_BRACE memberList RIGHT_BRACE | lambda // Edit this structure to require classes to be defined when they are declared
+    // Members //
 
-    memberList -> member memberListBody | lambda
-    memberListBody -> COMMA member memberListBody | lambda
+    memberList -> member memberListTail | lambda
+    memberListTail -> COMMA member memberListTail | lambda
     member -> ID weight
 
-    symbol -> SLASH (ID | NUMBER) | lambda
-    weight -> COLON number | lambda
+    // Shared Syntax //
 
-    number -> NUMBER decimalPlaces denominator
-    decimalPlaces -> PERIOD NUMBER | lambda
-    denominator -> SLASH NUMBER decimalPlaces | lambda
+    symbol -> SLASH (ID | NUMBER) | lambda
+    weight -> COLON fraction | lambda
+
+    fraction -> NUMBER denominator
+    denominator -> SLASH NUMBER | lambda
+
+    // Syllable Structures //
 
     syllables -> SYLLABLES COLON syllableList | lambda
-    syllableList -> syllable syllableListBody | lambda
-    syllableListBody -> COMMA syllable syllableListBody | lambda
-
-    syllable -> ID symbol EQUALS LEFT_BRACE sequence RIGHT_BRACE
+    syllableList -> syllable syllableListTail
+    syllableListTail -> COMMA syllable syllableListTail | lambda
+    syllable -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE
     sequence -> element sequence | lambda
 
-    element -> ID | optional | choice | repetition
-    optional -> LEFT_PAREN element sequence RIGHT_PAREN
-    choice -> LEFT_BRACKET choiceList RIGHT_BRACKET
-    repetition -> element LEFT_BRACKET NUMBER (COMMA (NUMBER)) RIGHT_BRACKET
+    // Structural Elements //
 
-    choiceList -> element choiceListBody | lambda
-    choiceListBody -> SLASH element choiceListBody | lambda
+    element -> elementBase repetition
+    elementBase -> ID | optional | choice
+
+    optional -> LEFT_PAREN ID probability RIGHT_PAREN        // Only one element can be optional at a time
+    choice -> LEFT_BRACKET choiceList RIGHT_BRACKET optionalSuffix
+    repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optionalSuffix | lambda
+    repetitionRange -> COMMA upperBound | lambda
+    upperBound -> NUMBER | lambda
+    optionalSuffix -> QMARK probability | lambda
+
+    // Choices //
+
+    alternative -> element weight
+    choiceList -> alternative choiceListTail
+    choiceListTail -> SLASH alternative choiceListTail | lambda
+    probability -> COLON NUMBER | lambda       // Cannot give probability 0 or 1 because the optional would be redundant at that point
+
+    // Word Structures //
 
     words -> WORDS COLON wordList | lambda
-    wordList -> word wordListBody | lambda
-    wordListBody -> COMMA word wordListBody | lambda
-    word -> ID symbol EQUALS LEFT_BRACE sequence RIGHT_BRACE // The sequence in this production can include syllable structures while those in syllable structures cannot
+    wordList -> word wordListTail
+    wordListTail -> COMMA word wordListTail | lambda
+    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE weight // The sequence in this production can include syllable structures while those in syllable structures cannot
+
+    // Rules //
 
     rules -> RULES COLON ruleList | lambda
     ruleList -> 

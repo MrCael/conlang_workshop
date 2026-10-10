@@ -231,7 +231,7 @@ export class LeftParen extends FiniteStateMachine {
 
 export class Number extends FiniteStateMachine {
     constructor() {
-        super("numberState");
+        super("numberState", "decimalState");
     }
 
     getTokenType(value) {
@@ -246,7 +246,13 @@ export class Number extends FiniteStateMachine {
 
     numberState(grapheme) {
         if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
+        else if (grapheme === ".") return { done: false, state: this.decimalState };
         else return this.acceptToken;
+    }
+    
+    decimalState(grapheme) {
+        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
+        else return this.rejectToken;
     }
 }
 
