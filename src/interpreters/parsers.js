@@ -1,6 +1,6 @@
 /* Word Generator Parser Grammar */
 /*
-    wordGeneratorParser -> phonemes classes syllables words rules EOF
+    wordGeneratorParser -> phonemes classes syllables words rules
 
     // Phonemes //
 
@@ -18,7 +18,7 @@
 
     // Members //
 
-    memberList -> member memberListTail | lambda
+    memberList -> member memberListTail
     memberListTail -> COMMA member memberListTail | lambda
     member -> ID weight
 
@@ -26,7 +26,6 @@
 
     symbol -> SLASH (ID | NUMBER) | lambda
     weight -> COLON fraction | lambda
-
     fraction -> NUMBER denominator
     denominator -> SLASH NUMBER | lambda
 
@@ -42,7 +41,6 @@
 
     element -> elementBase repetition
     elementBase -> ID | optional | choice
-
     optional -> LEFT_PAREN ID probability RIGHT_PAREN        // Only one element can be optional at a time
     choice -> LEFT_BRACKET choiceList RIGHT_BRACKET optionalSuffix
     repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optionalSuffix | lambda
@@ -52,9 +50,9 @@
 
     // Choices //
 
-    alternative -> element weight
     choiceList -> alternative choiceListTail
     choiceListTail -> SLASH alternative choiceListTail | lambda
+    alternative -> element weight
     probability -> COLON NUMBER | lambda       // Cannot give probability 0 or 1 because the optional would be redundant at that point
 
     // Word Structures //
@@ -67,64 +65,139 @@
     // Rules //
 
     rules -> RULES COLON ruleList | lambda
-    ruleList -> 
+    ruleList -> lambda
 */
 
 /* FIRST and FOLLOW Sets */
 /*
-    FIRST(wordGeneratorParser) = {PHONEMES, CLASSES, SYLLABLES, WORDS, RULES}
+    FIRST(wordGeneratorParser) = {PHONEMES, CLASSES, SYLLABLES, WORDS, RULES, lambda}
     FOLLOW(wordGeneratorParser) = {EOF}
+
+    // Phonemes //
 
     FIRST(phonemes) = {PHONEMES, lambda}
     FOLLOW(phonemes) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(phonemeList) = {ID, lambda}
+    FIRST(phonemeList) = {ID}
     FOLLOW(phonemeList) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(phonemeListBody) = {COMMA, lambda}
-    FOLLOW(phonemeListBody) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
+    FIRST(phonemeListTail) = {COMMA, lambda}
+    FOLLOW(phonemeListTail) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
     FIRST(phoneme) = {ID}
     FOLLOW(phoneme) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
+    // Classes //
+
     FIRST(classes) = {CLASSES, lambda}
     FOLLOW(classes) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classList) = {ID, lambda}
+    FIRST(classList) = {ID}
     FOLLOW(classList) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classListBody) = {COMMA, lambda}
-    FOLLOW(classListBody) = {SYLLABLES, WORDS, RULES, EOF}
+    FIRST(classListTail) = {COMMA, lambda}
+    FOLLOW(classListTail) = {SYLLABLES, WORDS, RULES, EOF}
 
     FIRST(class) = {ID}
     FOLLOW(class) = {COMMA, SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classBody) = {EQUALS, lambda}
-    FOLLOW(classBody) = {COMMA, COLON, RIGHT_BRACE, SYLLABLES, WORDS, RULES, EOF}
+    // Members //
 
-    FIRST(memberList) = {ID, lambda}
+    FIRST(memberList) = {ID}
     FOLLOW(memberList) = {RIGHT_BRACE}
 
-    FIRST(memberListBody) = {COMMA, lambda}
-    FOLLOW(memberListBody) = {RIGHT_BRACE}
+    FIRST(memberListTail) = {COMMA, lambda}
+    FOLLOW(memberListTail) = {RIGHT_BRACE}
 
     FIRST(member) = {ID}
     FOLLOW(member) = {COMMA, RIGHT_BRACE}
 
+    // Shared Syntax //
+
     FIRST(symbol) = {SLASH, lambda}
-    FOLLOW(symbol) = {CLASSES, COMMA, EQUALS, COLON, RIGHT_BRACE, EOF}
+    FOLLOW(symbol) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF, EQUALS}
 
     FIRST(weight) = {COLON, lambda}
-    FOLLOW(weight) = {COMMA, RIGHT_BRACE}
+    FOLLOW(weight) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
 
-    FIRST(number) = {NUMBER}
-    FOLLOW(number) = {COMMA, RIGHT_BRACE}
-
-    FIRST(decimalPlaces) = {PERIOD, lambda}
-    FOLLOW(decimalPlaces) = {SLASH, COMMA, RIGHT_BRACE}
+    FIRST(fraction) = {NUMBER}
+    FOLLOW(fraction) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
 
     FIRST(denominator) = {SLASH, lambda}
-    FOLLOW(denominator) = {COMMA, RIGHT_BRACE}
+    FOLLOW(denominator) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    // Syllable Structures //
+
+    FIRST(syllables) = {SYLLABLES, lambda}
+    FOLLOW(syllables) = {WORDS, RULES, EOF}
+
+    FIRST(syllableList) = {ID}
+    FOLLOW(syllableList) = {WORDS, RULES, EOF}
+    
+    FIRST(syllableListTail) = {COMMA, lambda}
+    FOLLOW(syllableListTail) = {WORDS, RULES, EOF}
+
+    FIRST(syllable) = {ID}
+    FOLLOW(syllable) = {WORDS, RULES, EOF}
+
+    FIRST(sequence) = {ID, LEFT_PAREN, LEFT_BRACKET, lambda}
+    FOLLOW(sequence) = {RIGHT_BRACE}
+
+    // Structural Elements //
+
+    FIRST(element) = {ID, LEFT_PAREN, LEFT_BRACKET}
+    FOLLOW(element) = {ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    FIRST(elementBase) = {ID, LEFT_PAREN, LEFT_BRACKET}
+    FOLLOW(elementBase) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    FIRST(optional) = {LEFT_PAREN}
+    FOLLOW(optional) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    FIRST(choice) = {LEFT_BRACKET}
+    FOLLOW(choice) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    FIRST(repetition) = {LEFT_BRACE, lambda}
+    FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    FIRST(repetitionRange) = {COMMA, lambda}
+    FOLLOW(repetitionRange) = {RIGHT_BRACE}
+
+    FIRST(upperBound) = {NUMBER, lambda}
+    FOLLOW(upperBound) = {RIGHT_BRACE}
+
+    FIRST(optionalSuffix) = {QMARK, lambda}
+    FOLLOW(optionalSuffix) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    // Choices //
+
+    FIRST(choiceList) = {ID, LEFT_PAREN, LEFT_BRACKET}
+    FOLLOW(choiceList) = {RIGHT_BRACKET}
+
+    FIRST(choiceListTail) = {SLASH, lambda}
+    FOLLOW(choiceListTail) = {RIGHT_BRACKET}
+
+    FIRST(alternative) = {ID, LEFT_PAREN, LEFT_BRACKET}
+    FOLLOW(alternative) = {SLASH, RIGHT_BRACKET}
+
+    FIRST(probability) = {COLON, lambda}
+    FOLLOW(probability) = {RIGHT_PAREN, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+
+    // Word Structures //
+
+    FIRST(words) = {WORDS}
+    FOLLOW(words) = {RULES, EOF}
+
+    FIRST(wordList) = {ID}
+    FOLLOW(wordList) = {RULES, EOF}
+
+    FIRST(wordListTail) = {COMMA, lambda}
+    FOLLOW(wordListTail) = {RULES, EOF}
+
+    FIRST(word) = {ID}
+    FOLLOW(word) = {RULES, EOF}
+
+    // Rules //
 */
 
 export class CustomIterator {
