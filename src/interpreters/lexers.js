@@ -1,4 +1,4 @@
-import { WhiteSpace, Comma, Equals, Id, Classes, LeftBrace, Number, Phonemes, RightBrace, Slash, Colon, Period, LeftBracket, RightBracket, LeftParen, RightParen, Plus, QMark, Star, Semicolon } from "./fsms.js";
+import { WhiteSpace, Comma, Equals, Id, Classes, LeftBrace, Number, Phonemes, RightBrace, Slash, Colon, Period, LeftBracket, RightBracket, LeftParen, RightParen, Plus, QMark, Star, Semicolon, Syllables, Words } from "./fsms.js";
 
 /* Lexer base class */
 class Lexer {
@@ -61,6 +61,16 @@ class Lexer {
 
 export class WordGeneratorLexer extends Lexer {
     constructor() {
-        super(new Phonemes(), new Classes(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new LeftBracket(), new RightBracket(), new LeftParen(), new RightParen(), new Plus(), new QMark(), new Slash(), new Star(), new Colon(), new Semicolon(), new Comma(), new WhiteSpace());
+        super(new Phonemes(), new Classes(), new Syllables(), new Words(), new Id(), new Number(), new Period(), new Equals(), new LeftBrace(), new RightBrace(), new LeftBracket(), new RightBracket(), new LeftParen(), new RightParen(), new LeftBracket(), new RightBracket(), new LeftParen(), new RightParen(), new Plus(), new QMark(), new Slash(), new Star(), new Colon(), new Semicolon(), new Comma(), new WhiteSpace());
     }
 }
+
+// const testLexer = new WordGeneratorLexer();
+
+// const input = `
+// Syllables:
+//     Open / O = { (C) [C / V]?{1,2}?:0.3 }
+// `;
+
+// const tokens = testLexer.run(input);
+// console.log(JSON.stringify(tokens, null, 2));

@@ -4,35 +4,29 @@
 
     // Phonemes //
 
-    phonemes -> PHONEMES COLON phonemeList | lambda
-    phonemeList -> phoneme phonemeListTail
+    phonemes -> PHONEMES COLON phoneme phonemeListTail | lambda
     phonemeListTail -> COMMA phoneme phonemeListTail | lambda
     phoneme -> ID symbol
 
     // Classes //
 
-    classes -> CLASSES COLON classList | lambda
-    classList -> class classListTail
+    classes -> CLASSES COLON class classListTail | lambda
     classListTail -> COMMA class classListTail | lambda
-    class -> ID symbol EQUALS LEFT_BRACE memberList RIGHT_BRACE
+    class -> ID symbol EQUALS LEFT_BRACE member memberListTail RIGHT_BRACE
 
     // Members //
 
-    memberList -> member memberListTail
     memberListTail -> COMMA member memberListTail | lambda
-    member -> ID weight
+    member -> ID distribution
 
     // Shared Syntax //
 
     symbol -> SLASH (ID | NUMBER) | lambda
-    weight -> COLON fraction | lambda
-    fraction -> NUMBER denominator
-    denominator -> SLASH NUMBER | lambda
+    distribution -> COLON NUMBER | lambda
 
     // Syllable Structures //
 
-    syllables -> SYLLABLES COLON syllableList | lambda
-    syllableList -> syllable syllableListTail
+    syllables -> SYLLABLES COLON syllable syllableListTail | lambda
     syllableListTail -> COMMA syllable syllableListTail | lambda
     syllable -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE
     sequence -> element sequence | lambda
@@ -41,26 +35,21 @@
 
     element -> elementBase repetition
     elementBase -> ID | optional | choice
-    optional -> LEFT_PAREN ID probability RIGHT_PAREN        // Only one element can be optional at a time
-    choice -> LEFT_BRACKET choiceList RIGHT_BRACKET optionalSuffix
+    optional -> LEFT_PAREN ID distribution RIGHT_PAREN        // Only one element can be optional at a time
+    choice -> LEFT_BRACKET alternative choiceListTail RIGHT_BRACKET optionalSuffix
     repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optionalSuffix | lambda
-    repetitionRange -> COMMA upperBound | lambda
-    upperBound -> NUMBER | lambda
-    optionalSuffix -> QMARK probability | lambda
+    optionalSuffix -> QMARK distribution | lambda
 
     // Choices //
 
-    choiceList -> alternative choiceListTail
     choiceListTail -> SLASH alternative choiceListTail | lambda
-    alternative -> element weight
-    probability -> COLON NUMBER | lambda       // Cannot give probability 0 or 1 because the optional would be redundant at that point
+    alternative -> element distribution
 
     // Word Structures //
 
-    words -> WORDS COLON wordList | lambda
-    wordList -> word wordListTail
+    words -> WORDS COLON word wordListTail | lambda
     wordListTail -> COMMA word wordListTail | lambda
-    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE weight // The sequence in this production can include syllable structures while those in syllable structures cannot
+    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE distribution // The sequence in this production can include syllable structures while those in syllable structures cannot
 
     // Rules //
 
@@ -78,9 +67,6 @@
     FIRST(phonemes) = {PHONEMES, lambda}
     FOLLOW(phonemes) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(phonemeList) = {ID}
-    FOLLOW(phonemeList) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
-
     FIRST(phonemeListTail) = {COMMA, lambda}
     FOLLOW(phonemeListTail) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
@@ -92,9 +78,6 @@
     FIRST(classes) = {CLASSES, lambda}
     FOLLOW(classes) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classList) = {ID}
-    FOLLOW(classList) = {SYLLABLES, WORDS, RULES, EOF}
-
     FIRST(classListTail) = {COMMA, lambda}
     FOLLOW(classListTail) = {SYLLABLES, WORDS, RULES, EOF}
 
@@ -102,9 +85,6 @@
     FOLLOW(class) = {COMMA, SYLLABLES, WORDS, RULES, EOF}
 
     // Members //
-
-    FIRST(memberList) = {ID}
-    FOLLOW(memberList) = {RIGHT_BRACE}
 
     FIRST(memberListTail) = {COMMA, lambda}
     FOLLOW(memberListTail) = {RIGHT_BRACE}
@@ -117,22 +97,13 @@
     FIRST(symbol) = {SLASH, lambda}
     FOLLOW(symbol) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF, EQUALS}
 
-    FIRST(weight) = {COLON, lambda}
-    FOLLOW(weight) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
-
-    FIRST(fraction) = {NUMBER}
-    FOLLOW(fraction) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
-
-    FIRST(denominator) = {SLASH, lambda}
-    FOLLOW(denominator) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FIRST(distribution) = {COLON, lambda}
+    FOLLOW(distribution) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET, RIGHT_PAREN, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, EOF}
 
     // Syllable Structures //
 
     FIRST(syllables) = {SYLLABLES, lambda}
     FOLLOW(syllables) = {WORDS, RULES, EOF}
-
-    FIRST(syllableList) = {ID}
-    FOLLOW(syllableList) = {WORDS, RULES, EOF}
     
     FIRST(syllableListTail) = {COMMA, lambda}
     FOLLOW(syllableListTail) = {WORDS, RULES, EOF}
@@ -160,19 +131,10 @@
     FIRST(repetition) = {LEFT_BRACE, lambda}
     FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
 
-    FIRST(repetitionRange) = {COMMA, lambda}
-    FOLLOW(repetitionRange) = {RIGHT_BRACE}
-
-    FIRST(upperBound) = {NUMBER, lambda}
-    FOLLOW(upperBound) = {RIGHT_BRACE}
-
     FIRST(optionalSuffix) = {QMARK, lambda}
     FOLLOW(optionalSuffix) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
 
     // Choices //
-
-    FIRST(choiceList) = {ID, LEFT_PAREN, LEFT_BRACKET}
-    FOLLOW(choiceList) = {RIGHT_BRACKET}
 
     FIRST(choiceListTail) = {SLASH, lambda}
     FOLLOW(choiceListTail) = {RIGHT_BRACKET}
@@ -180,16 +142,10 @@
     FIRST(alternative) = {ID, LEFT_PAREN, LEFT_BRACKET}
     FOLLOW(alternative) = {SLASH, RIGHT_BRACKET}
 
-    FIRST(probability) = {COLON, lambda}
-    FOLLOW(probability) = {RIGHT_PAREN, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
-
     // Word Structures //
 
     FIRST(words) = {WORDS}
     FOLLOW(words) = {RULES, EOF}
-
-    FIRST(wordList) = {ID}
-    FOLLOW(wordList) = {RULES, EOF}
 
     FIRST(wordListTail) = {COMMA, lambda}
     FOLLOW(wordListTail) = {RULES, EOF}
@@ -260,33 +216,16 @@ export class WordGeneratorParser extends Parser {
             this.match("COLON");
             this.tokens.next();
 
-            const phonemes = this.phonemeList();
-
-            return phonemes;
+            return [this.phoneme(), ...this.phonemeListTail()];
         } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
 
-    phonemeList() {
-        if (this.test("ID")) {
-            const phonemes = [this.phoneme()];
-
-            phonemes.push(...this.phonemeListBody());
-
-            return phonemes;
-        } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
-        else this.error();
-    }
-
-    phonemeListBody() {
+    phonemeListTail() {
         if (this.test("COMMA")) {
             this.tokens.next();
 
-            const phonemes = [this.phoneme()];
-
-            phonemes.push(...this.phonemeListBody());
-
-            return phonemes;
+            return [this.phoneme(), ...this.phonemeListTail()];
         } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
@@ -310,33 +249,16 @@ export class WordGeneratorParser extends Parser {
             this.match("COLON");
             this.tokens.next();
 
-            const classes = this.classList();
-
-            return classes;
+            return [this.class(), ...this.classListTail()];
         } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
 
-    classList() {
-        if (this.test("ID")) {
-            const classes = [this.class()];
-
-            classes.push(...this.classListBody());
-
-            return classes;
-        } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
-        else this.error();
-    }
-
-    classListBody() {
+    classListTail() {
         if (this.test("COMMA")) {
             this.tokens.next();
 
-            const classes = [this.class()];
-
-            classes.push(...this.classListBody());
-
-            return classes;
+            return [this.class(), ...this.classListTail()];
         } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
@@ -349,47 +271,26 @@ export class WordGeneratorParser extends Parser {
         this.tokens.next();
 
         const identifier = this.symbol() ?? name;
-        const members = this.classBody();
+
+        this.match("EQUALS");
+        this.tokens.next();
+
+        this.match("LEFT_BRACE");
+        this.tokens.next();
+
+        const members = [this.member(), ...this.memberListTail()];
+
+        this.match("RIGHT_BRACE");
+        this.tokens.next();
 
         return { name, identifier, members, lineNum, charNum };
     }
 
-    classBody() {
-        if (this.test("EQUALS")) {
-            this.tokens.next();
-            this.match("LEFT_BRACE");
-            this.tokens.next();
-
-            const members = this.memberList();
-
-            this.match("RIGHT_BRACE");
-            this.tokens.next();
-
-            return members;
-        } else if (this.test("COMMA", "COLON", "RIGHT_BRACE", "SYLLABLES", "WORDS", "RULES", "EOF")) return null;
-        else this.error();
-    }
-
-    memberList() {
-        if (this.test("ID")) {
-            const members = [this.member()];
-
-            members.push(...this.memberListBody());
-
-            return members;
-        } else if (this.test("RIGHT_BRACE")) return [];
-        else this.error();
-    }
-
-    memberListBody() {
+    memberListTail() {
         if (this.test("COMMA")) {
             this.tokens.next();
 
-            const members = [this.member()];
-
-            members.push(...this.memberListBody());
-
-            return members;
+            return [this.member(), ...this.memberListTail()];
         } else if (this.test("RIGHT_BRACE")) return [];
         else this.error();
     }
@@ -401,9 +302,7 @@ export class WordGeneratorParser extends Parser {
         const charNum = this.tokens.current.charNum;
         this.tokens.next();
 
-        const weight = this.weight();
-
-        return { name, weight, lineNum, charNum };
+        return { name, weight: this.distribution(), lineNum, charNum };
     }
 
     symbol() {
@@ -415,68 +314,237 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             return symbol;
-        } else if (this.test("CLASSES", "COMMA", "EQUALS", "COLON", "RIGHT_BRACE", "EOF")) return null;
+        } else if (this.test("COMMA", "EQUALS", "CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return null;
         else this.error();
     }
 
-    weight() {
+    distribution() {
         if (this.test("COLON")) {
             this.tokens.next();
 
-            return this.number();
-        } else if (this.test("COMMA", "RIGHT_BRACE")) return 1;
-        else this.error();
-    }
-
-    number() {
-        this.match("NUMBER");
-        const number = this.tokens.current.value;
-        this.tokens.next();
-
-        const numerator = Number(`${number}${this.decimalPlaces()}`);
-        const denominator = this.denominator() ?? 1;
-
-        return numerator / denominator;
-    }
-
-    decimalPlaces() {
-        if (this.test("PERIOD")) {
-            this.tokens.next();
-
             this.match("NUMBER");
-            const decimalPlaces = this.tokens.current.value;
+            const distribution = Number(this.tokens.current.value);
             this.tokens.next();
 
-            return `.${decimalPlaces}`;
-        } else if (this.test("SLASH", "COMMA", "RIGHT_BRACE")) return "";
-        else this.error();
-    }
-
-    denominator() {
-        if (this.test("SLASH")) {
-            this.tokens.next();
-
-            this.match("NUMBER");
-            const number = this.tokens.current.value;
-            this.tokens.next();
-
-            const denominator = Number(`${number}${this.decimalPlaces()}`);
-            if (denominator === 0) this.error("Denominator cannot be zero");
-
-            return denominator;
-        } else if (this.test("COMMA", "RIGHT_BRACE")) return null;
+            return distribution;
+        } else if (this.test("COMMA", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET", "RIGHT_PAREN", "LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "EOF")) return 1;
         else this.error();
     }
 
     syllables() {
-        return [];
+        if (this.test("SYLLABLES")) {
+            this.tokens.next();
+
+            this.match("COLON");
+            this.tokens.next();
+
+            return [this.syllable(), ...this.syllableListTail()];
+        } else if (this.test("WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    syllableListTail() {
+        if (this.test("COMMA")) {
+            this.tokens.next();
+
+            return [this.syllable(), ...this.syllableListTail()];
+        } else if (this.test("WORDS", "RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    syllable() {
+        if (this.test("ID")) {
+            const name = this.tokens.current.value;
+            this.tokens.next();
+
+            const identifier = this.symbol() ?? name;
+
+            this.match("EQUALS");
+            this.tokens.next();
+
+            this.match("LEFT_BRACE");
+            this.tokens.next();
+
+            const elements = [this.element(), ...this.sequence()];
+
+            this.match("RIGHT_BRACE");
+            this.tokens.next();
+
+            return { name, identifier, elements };
+        } else this.error();
+    }
+
+    sequence() {
+        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return [this.element(), ...this.sequence()];
+        else if (this.test("RIGHT_BRACE")) return [];
+        else this.error();
+    }
+
+    element() {
+        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
+            const element = this.elementBase();
+            const repetition = this.repetition();
+
+            if (repetition === null) return element;
+            else return { type: "REPEAT", element, ...repetition };
+        } else this.error();
+    }
+
+    elementBase() {
+        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
+            if (this.test("ID")) {
+                const targetId = this.tokens.current.value; /* Let another part of the program handle the targetId */
+                this.tokens.next();
+
+                return { type: "ENTRY", targetId, optional: false, probability: null };
+            } else if (this.test("LEFT_PAREN")) return this.optional();
+            else if (this.test("LEFT_BRACKET")) return this.choice();
+        } else this.error();
+    }
+
+    /* Currently only one element can be optional at a time, consider changing this? */
+    optional() {
+        if (this.test("LEFT_PAREN")) {
+            this.tokens.next();
+
+            this.match("ID");
+            const targetId = this.tokens.current.value; /* Let another part of the program handle the targetId */
+            this.tokens.next();
+
+            const probability = this.distribution();
+
+            this.match("RIGHT_PAREN");
+            this.tokens.next();
+
+            return { type: "ENTRY", targetId, optional: true, probability };
+        } else this.error();
+    }
+    
+    choice() {
+        if (this.test("LEFT_BRACKET")) {
+            this.tokens.next();
+
+            const alternatives = [this.alternative(), ...this.choiceListTail()];
+
+            this.match("RIGHT_BRACKET");
+            this.tokens.next();
+
+            return { type: "CHOICE", alternatives, ...this.optionalSuffix() };
+        } else this.error();
+    }
+
+    repetition() {
+        if (this.test("LEFT_BRACE")) {
+            this.tokens.next();
+
+            this.match("NUMBER");
+            const min = Number(this.tokens.current.value);
+            this.tokens.next();
+
+            let max = min;
+
+            if (this.test("COMMA")) {
+                this.tokens.next();
+
+                max = null;
+
+                if (this.test("NUMBER")) {
+                    max = Number(this.tokens.current.value);
+                    this.tokens.next();
+
+                }
+            }
+
+            this.match("RIGHT_BRACE");
+            this.tokens.next();
+
+            return { min, max, ...this.optionalSuffix() };
+        } else if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET")) return null;
+        else this.error();
+    }
+
+    optionalSuffix() {
+        if (this.test("QMARK")) {
+            this.tokens.next();
+
+            return { optional: true, probability: this.distribution() };
+        } else if (this.test("LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET")) return { optional: false, probability: null };
+        else this.error();
+    }
+
+    choiceListTail() {
+        if (this.test("SLASH")) {
+            this.tokens.next();
+
+            return [this.alternative(), ...this.choiceListTail()];
+        } else if (this.test("RIGHT_BRACKET")) return [];
+        else this.error();
+    }
+    
+    alternative() {
+        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return { element: this.element(), weight: this.distribution() };
+        else this.error();
     }
 
     words() {
-        return [];
+        if (this.test("WORDS")) {
+            this.tokens.next();
+
+            this.match("COLON");
+            this.tokens.next();
+
+            return [this.word(), ...this.wordListTail()];
+        } else if (this.test("RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    wordListTail() {
+        if (this.test("COMMA")) {
+            this.tokens.next();
+
+            return [this.word(), ...this.wordListTail()];
+        } else if (this.test("RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    word() {
+        if (this.test("ID")) {
+            this.match("ID");
+            const name = this.tokens.current.value;
+            this.tokens.next();
+
+            const identifier = this.symbol() ?? name;
+
+            this.match("EQUALS");
+            this.tokens.next();
+
+            this.match("LEFT_BRACE");
+            this.tokens.next();
+
+            const elements = [this.element(), ...this.sequence()];
+
+            this.match("RIGHT_BRACE");
+            this.tokens.next();
+
+            return { name, identifier, elements, weight: this.distribution() };
+        } else this.error();
     }
 
     rules() {
         return [];
     }
 }
+
+// import { WordGeneratorLexer } from "./lexers.js";
+
+// const testLexer = new WordGeneratorLexer();
+// const testParser = new WordGeneratorParser();
+
+// const input = `
+// Words:
+//     Disyllabic = { O (O:0.5) }
+// `;
+
+// const tokens = testLexer.run(input);
+// const ast = testParser.run(tokens);
+// console.log(JSON.stringify(ast, null, 2));

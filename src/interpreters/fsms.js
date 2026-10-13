@@ -160,17 +160,17 @@ export class Id extends FiniteStateMachine {
 
     getTokenType(value) {
         if (["Phonemes", "Classes", "Syllables", "Words", "Rules"].includes(value)) return "UNDEFINED";
-        else if (/^(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})+(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)*$/v.test(value)) return "ID";
+        else if (/^(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}\|‖\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})+(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)*$/v.test(value)) return "ID";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}\|‖\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
         else return this.rejectToken;
     }
 
     charState(grapheme) {
-        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}!?\|‖∅\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
+        if (/(?:(?:[\p{Lu}\p{Ll}\p{Lt}\p{Lo}\|‖\u01C0\u01C1\u01C2\u01C3\u0298']\p{Mark}*)|\p{RGI_Emoji})/v.test(grapheme)) return { done: false, state: this.charState };
         else if (/(?:\p{Lm}|˩|˨|˧|˦|˥|˥˩|˩˥|˩˨|˦˥|˧˦˧|˞|↘︎|↗︎|·|→|‿)/v.test(grapheme)) return { done: false, state: this.modifierState };
         else return this.acceptToken;
     }
@@ -235,23 +235,23 @@ export class Number extends FiniteStateMachine {
     }
 
     getTokenType(value) {
-        if (/^[0-9]+$/u.test(value)) return "NUMBER";
+        if (/^\d+(\.\d+)?$/u.test(value)) return "NUMBER";
         else return "UNDEFINED";
     }
 
     initialState(grapheme) {
-        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
+        if (/\d/u.test(grapheme)) return { done: false, state: this.numberState };
         else return this.rejectToken;
     }
 
     numberState(grapheme) {
-        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
+        if (/\d/u.test(grapheme)) return { done: false, state: this.numberState };
         else if (grapheme === ".") return { done: false, state: this.decimalState };
         else return this.acceptToken;
     }
     
     decimalState(grapheme) {
-        if (/[0-9]/u.test(grapheme)) return { done: false, state: this.numberState };
+        if (/\d/u.test(grapheme)) return { done: false, state: this.numberState };
         else return this.rejectToken;
     }
 }
@@ -453,7 +453,7 @@ export class Star extends FiniteStateMachine {
 
 export class Syllables extends FiniteStateMachine {
     constructor() {
-        super("sState", "yState", "lState", "aState", "bState", "s2State");
+        super("s1State", "yState", "lState", "aState", "bState", "s2State", "completedState");
     }
 
     getTokenType(value) {
@@ -462,11 +462,11 @@ export class Syllables extends FiniteStateMachine {
     }
 
     initialState(grapheme) {
-        if (grapheme === "S") return { done: false, state: this.sState };
+        if (grapheme === "S") return { done: false, state: this.s1State };
         else return this.rejectToken;
     }
 
-    sState(grapheme) {
+    s1State(grapheme) {
         if (grapheme === "y") return { done: false, state: this.yState};
         else return this.rejectToken;
     }
@@ -494,8 +494,12 @@ export class Syllables extends FiniteStateMachine {
     }
 
     s2State(grapheme) {
-        if (grapheme === "s") return this.acceptToken;
+        if (grapheme === "s") return { done: false, state: this.completedState};
         else return this.rejectToken;
+    }
+
+    completedState() {
+        return this.acceptToken;
     }
 }
 
@@ -522,11 +526,40 @@ export class WhiteSpace extends FiniteStateMachine {
 
 export class Words extends FiniteStateMachine {
     constructor() {
-        super("wState", "oState", "rState");
+        super("wState", "oState", "rState", "dState", "completedState");
     }
 
     getTokenType(value) {
         if (value === "Words") return "WORDS";
         else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "W") return { done: false, state: this.wState };
+        else return this.rejectToken;
+    }
+
+    wState(grapheme) {
+        if (grapheme === "o") return { done: false, state: this.oState };
+        else return this.rejectToken;
+    }
+
+    oState(grapheme) {
+        if (grapheme === "r") return { done: false, state: this.rState };
+        else return this.rejectToken;
+    }
+
+    rState(grapheme) {
+        if (grapheme === "d") return { done: false, state: this.dState };
+        else return this.rejectToken;
+    }
+
+    dState(grapheme) {
+        if (grapheme === "s") return { done: false, state: this.completedState };
+        else return this.rejectToken;
+    }
+
+    completedState() {
+        return this.acceptToken;
     }
 }
