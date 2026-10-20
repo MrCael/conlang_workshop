@@ -53,6 +53,7 @@ These are some potential UI/UX fixes/features to add:
 - Make text across site unselectable
 - Refactor project ids to be uuids
 - Refactor create project modal to follow phoneme form on the word generator page
+- Refactor analyzer error messages
 
 ### Features
 

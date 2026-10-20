@@ -5,40 +5,43 @@
     // Phonemes //
 
     phonemes -> PHONEMES COLON phoneme phonemeListTail | lambda
-    phonemeListTail -> COMMA phoneme phonemeListTail | lambda
+    phonemeListTail -> comma phoneme phonemeListTail | lambda
     phoneme -> ID symbol
 
     // Classes //
 
     classes -> CLASSES COLON class classListTail | lambda
-    classListTail -> COMMA class classListTail | lambda
+    classListTail -> comma class classListTail | lambda
     class -> ID symbol EQUALS LEFT_BRACE member memberListTail RIGHT_BRACE
 
     // Members //
 
-    memberListTail -> COMMA member memberListTail | lambda
+    memberListTail -> comma member memberListTail | lambda
     member -> ID distribution
 
     // Shared Syntax //
 
     symbol -> SLASH (ID | NUMBER) | lambda
     distribution -> COLON NUMBER | lambda
+    comma -> COMMA | lambda
 
     // Syllable Structures //
 
     syllables -> SYLLABLES COLON syllable syllableListTail | lambda
-    syllableListTail -> COMMA syllable syllableListTail | lambda
+    syllableListTail -> comma syllable syllableListTail | lambda
     syllable -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE
     sequence -> element sequence | lambda
 
     // Structural Elements //
 
-    element -> elementBase repetition
-    elementBase -> ID | optional | choice
-    optional -> LEFT_PAREN ID distribution RIGHT_PAREN        // Only one element can be optional at a time
-    choice -> LEFT_BRACKET alternative choiceListTail RIGHT_BRACKET optionalSuffix
-    repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optionalSuffix | lambda
-    optionalSuffix -> QMARK distribution | lambda
+    element -> elementBase optional repetition
+    elementBase -> ID | group | choice
+    group -> LEFT_PAREN element sequence RIGHT_PAREN
+    choice -> LEFT_BRACKET alternative choiceListTail RIGHT_BRACKET
+    repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | lambda
+    repetitionRange -> NUMBER repetitionMax | lambda
+    repetitionMax -> NUMBER | lambda
+    optional -> QMARK distribution | lambda
 
     // Choices //
 
@@ -48,8 +51,8 @@
     // Word Structures //
 
     words -> WORDS COLON word wordListTail | lambda
-    wordListTail -> COMMA word wordListTail | lambda
-    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE distribution // The sequence in this production can include syllable structures while those in syllable structures cannot
+    wordListTail -> comma word wordListTail | lambda
+    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE distribution
 
     // Rules //
 
@@ -67,72 +70,75 @@
     FIRST(phonemes) = {PHONEMES, lambda}
     FOLLOW(phonemes) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(phonemeListTail) = {COMMA, lambda}
+    FIRST(phonemeListTail) = {COMMA, ID, lambda}
     FOLLOW(phonemeListTail) = {CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
     FIRST(phoneme) = {ID}
-    FOLLOW(phoneme) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF}
+    FOLLOW(phoneme) = {COMMA, ID, CLASSES, SYLLABLES, WORDS, RULES, EOF}
 
     // Classes //
 
     FIRST(classes) = {CLASSES, lambda}
     FOLLOW(classes) = {SYLLABLES, WORDS, RULES, EOF}
 
-    FIRST(classListTail) = {COMMA, lambda}
+    FIRST(classListTail) = {COMMA, ID, lambda}
     FOLLOW(classListTail) = {SYLLABLES, WORDS, RULES, EOF}
 
     FIRST(class) = {ID}
-    FOLLOW(class) = {COMMA, SYLLABLES, WORDS, RULES, EOF}
+    FOLLOW(class) = {COMMA, ID, SYLLABLES, WORDS, RULES, EOF}
 
     // Members //
 
-    FIRST(memberListTail) = {COMMA, lambda}
+    FIRST(memberListTail) = {COMMA, ID, lambda}
     FOLLOW(memberListTail) = {RIGHT_BRACE}
 
     FIRST(member) = {ID}
-    FOLLOW(member) = {COMMA, RIGHT_BRACE}
+    FOLLOW(member) = {COMMA, ID, RIGHT_BRACE}
 
     // Shared Syntax //
 
     FIRST(symbol) = {SLASH, lambda}
-    FOLLOW(symbol) = {COMMA, CLASSES, SYLLABLES, WORDS, RULES, EOF, EQUALS}
+    FOLLOW(symbol) = {COMMA, ID, CLASSES, SYLLABLES, WORDS, RULES, EOF, EQUALS}
 
     FIRST(distribution) = {COLON, lambda}
-    FOLLOW(distribution) = {COMMA, RIGHT_BRACE, SLASH, RIGHT_BRACKET, RIGHT_PAREN, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, EOF}
+    FOLLOW(distribution) = {COMMA, ID, RIGHT_BRACE, FOLLOW(optional), FOLLOW(alternative), FOLLOW(word)}
+
+    FIRST(comma) = {COMMA, lambda}
+    FOLLOW(comma) = {ID}
 
     // Syllable Structures //
 
     FIRST(syllables) = {SYLLABLES, lambda}
     FOLLOW(syllables) = {WORDS, RULES, EOF}
     
-    FIRST(syllableListTail) = {COMMA, lambda}
+    FIRST(syllableListTail) = {COMMA, ID, lambda}
     FOLLOW(syllableListTail) = {WORDS, RULES, EOF}
 
     FIRST(syllable) = {ID}
-    FOLLOW(syllable) = {WORDS, RULES, EOF}
+    FOLLOW(syllable) = {COMMA, ID, WORDS, RULES, EOF}
 
     FIRST(sequence) = {ID, LEFT_PAREN, LEFT_BRACKET, lambda}
-    FOLLOW(sequence) = {RIGHT_BRACE}
+    FOLLOW(sequence) = {RIGHT_BRACE, RIGHT_PAREN}
 
     // Structural Elements //
 
     FIRST(element) = {ID, LEFT_PAREN, LEFT_BRACKET}
-    FOLLOW(element) = {ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FOLLOW(element) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
     FIRST(elementBase) = {ID, LEFT_PAREN, LEFT_BRACKET}
-    FOLLOW(elementBase) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FOLLOW(elementBase) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
-    FIRST(optional) = {LEFT_PAREN}
-    FOLLOW(optional) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FIRST(group) = {LEFT_PAREN}
+    FOLLOW(group) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
     FIRST(choice) = {LEFT_BRACKET}
-    FOLLOW(choice) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FOLLOW(choice) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
     FIRST(repetition) = {LEFT_BRACE, lambda}
-    FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
-    FIRST(optionalSuffix) = {QMARK, lambda}
-    FOLLOW(optionalSuffix) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, COLON, RIGHT_BRACE, SLASH, RIGHT_BRACKET}
+    FIRST(optional) = {QMARK, lambda}
+    FOLLOW(optional) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
 
     // Choices //
 
@@ -147,11 +153,11 @@
     FIRST(words) = {WORDS}
     FOLLOW(words) = {RULES, EOF}
 
-    FIRST(wordListTail) = {COMMA, lambda}
+    FIRST(wordListTail) = {COMMA, ID, lambda}
     FOLLOW(wordListTail) = {RULES, EOF}
 
     FIRST(word) = {ID}
-    FOLLOW(word) = {RULES, EOF}
+    FOLLOW(word) = {COMMA, ID, RULES, EOF}
 
     // Rules //
 */
@@ -393,10 +399,10 @@ export class WordGeneratorParser extends Parser {
     elementBase() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
             if (this.test("ID")) {
-                const targetId = this.tokens.current.value; /* Let another part of the program handle the targetId */
+                const value = this.tokens.current.value; /* Let another part of the program handle the targetId */
                 this.tokens.next();
 
-                return { type: "ENTRY", targetId, optional: false, probability: null };
+                return { type: "ENTRY", value, optional: false, probability: null };
             } else if (this.test("LEFT_PAREN")) return this.optional();
             else if (this.test("LEFT_BRACKET")) return this.choice();
         } else this.error();
@@ -408,7 +414,7 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             this.match("ID");
-            const targetId = this.tokens.current.value; /* Let another part of the program handle the targetId */
+            const value = this.tokens.current.value; /* Let another part of the program handle the targetId */
             this.tokens.next();
 
             const probability = this.distribution();
@@ -416,7 +422,7 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_PAREN");
             this.tokens.next();
 
-            return { type: "ENTRY", targetId, optional: true, probability };
+            return { type: "ENTRY", value, optional: true, probability };
         } else this.error();
     }
     
@@ -429,7 +435,7 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACKET");
             this.tokens.next();
 
-            return { type: "CHOICE", alternatives, ...this.optionalSuffix() };
+            return { type: "CHOICE", alternatives, ...this.optional() };
         } else this.error();
     }
 
@@ -458,12 +464,12 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACE");
             this.tokens.next();
 
-            return { min, max, ...this.optionalSuffix() };
+            return { min, max, ...this.optional() };
         } else if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET")) return null;
         else this.error();
     }
 
-    optionalSuffix() {
+    optional() {
         if (this.test("QMARK")) {
             this.tokens.next();
 
@@ -535,16 +541,25 @@ export class WordGeneratorParser extends Parser {
     }
 }
 
-// import { WordGeneratorLexer } from "./lexers.js";
+/* TODO: Refactor the grammar to make ? be the exclusive optionality syntax, and () be grouping syntax. */
 
-// const testLexer = new WordGeneratorLexer();
-// const testParser = new WordGeneratorParser();
+import { WordGeneratorLexer } from "./lexers.js";
 
-// const input = `
-// Words:
-//     Disyllabic = { O (O:0.5) }
-// `;
+const testLexer = new WordGeneratorLexer();
+const testParser = new WordGeneratorParser();
 
-// const tokens = testLexer.run(input);
-// const ast = testParser.run(tokens);
-// console.log(JSON.stringify(ast, null, 2));
+const input = `
+Phonemes:
+    p, t, k, q, a, e, i, o, u
+
+Classes:
+    Consonants / C = { p, t, k, q },
+    Vowels / V = { a, e, i, o, u }
+
+Syllables:
+    Open / O = { C CV [C / V] (V) CVC{1, 2} [[CV / C] / C{1,}] }
+`;
+
+const tokens = testLexer.run(input);
+const ast = testParser.run(tokens);
+console.log(JSON.stringify(ast, null, 2));
