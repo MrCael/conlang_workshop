@@ -1,4 +1,4 @@
-class Trie {
+export class Trie {
     constructor() {
         this.root = this.createNode();
     }
@@ -7,10 +7,11 @@ class Trie {
         return { children: new Map(), identifier: null };
     }
 
-    insert(identifier) {
+    insert(graphemes) {
+        const identifier = graphemes.join("");
         let node = this.root;
 
-        for (const grapheme of splitGraphemes(identifier)) {
+        for (const grapheme of graphemes) {
             if (!node.children.has(grapheme)) node.children.set(grapheme, this.createNode());
 
             node = node.children.get(grapheme);

@@ -17,12 +17,12 @@
     // Members //
 
     memberListTail -> comma member memberListTail | lambda
-    member -> ID distribution
+    member -> ID weight
 
     // Shared Syntax //
 
     symbol -> SLASH (ID | NUMBER) | lambda
-    distribution -> COLON NUMBER | lambda
+    weight -> COLON NUMBER | lambda
     comma -> COMMA | lambda
 
     // Syllable Structures //
@@ -41,18 +41,18 @@
     repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | lambda
     repetitionRange -> NUMBER repetitionMax | lambda
     repetitionMax -> NUMBER | lambda
-    optional -> QMARK distribution | lambda
+    optional -> QMARK (NUMBER) | lambda
 
     // Choices //
 
     choiceListTail -> SLASH alternative choiceListTail | lambda
-    alternative -> element distribution
+    alternative -> element sequence weight
 
     // Word Structures //
 
     words -> WORDS COLON word wordListTail | lambda
     wordListTail -> comma word wordListTail | lambda
-    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE distribution
+    word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE weight
 
     // Rules //
 
@@ -100,8 +100,8 @@
     FIRST(symbol) = {SLASH, lambda}
     FOLLOW(symbol) = {COMMA, ID, CLASSES, SYLLABLES, WORDS, RULES, EOF, EQUALS}
 
-    FIRST(distribution) = {COLON, lambda}
-    FOLLOW(distribution) = {COMMA, ID, RIGHT_BRACE, FOLLOW(optional), FOLLOW(alternative), FOLLOW(word)}
+    FIRST(weight) = {COLON, lambda}
+    FOLLOW(weight) = {COMMA, ID, RIGHT_BRACE, LEFT_BRACE, LEFT_PAREN, LEFT_BRACKET, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET, RULES, EOF}
 
     FIRST(comma) = {COMMA, lambda}
     FOLLOW(comma) = {ID}
@@ -118,27 +118,27 @@
     FOLLOW(syllable) = {COMMA, ID, WORDS, RULES, EOF}
 
     FIRST(sequence) = {ID, LEFT_PAREN, LEFT_BRACKET, lambda}
-    FOLLOW(sequence) = {RIGHT_BRACE, RIGHT_PAREN}
+    FOLLOW(sequence) = {RIGHT_BRACE, RIGHT_PAREN, SLASH, COLON}
 
     // Structural Elements //
 
     FIRST(element) = {ID, LEFT_PAREN, LEFT_BRACKET}
-    FOLLOW(element) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(element) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     FIRST(elementBase) = {ID, LEFT_PAREN, LEFT_BRACKET}
-    FOLLOW(elementBase) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(elementBase) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     FIRST(group) = {LEFT_PAREN}
-    FOLLOW(group) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(group) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     FIRST(choice) = {LEFT_BRACKET}
-    FOLLOW(choice) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(choice) = {QMARK, LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     FIRST(repetition) = {LEFT_BRACE, lambda}
-    FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(repetition) = {ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     FIRST(optional) = {QMARK, lambda}
-    FOLLOW(optional) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, FOLLOW(alternative)}
+    FOLLOW(optional) = {LEFT_BRACE, ID, LEFT_PAREN, LEFT_BRACKET, RIGHT_BRACE, RIGHT_PAREN, COLON, SLASH, RIGHT_BRACKET}
 
     // Choices //
 
@@ -191,10 +191,16 @@ export class Parser {
         return [...tokenTypes].some((tokenType) => tokenType === this.tokens.current.type);
     }
 
+    /* Return the lineNum and charNum of the current token */
+    getTokenPosition() {
+        const token = this.tokens.current;
+        return { lineNum: token.lineNum, charNum: token.charNum };
+    }
+
     /* Display an error with the current line and character numbers. Defaults to an invalid token message */
     error(error = null) {
-        const token = this.tokens.current;
-        throw new Error(`Error at line ${token.lineNum} character ${token.charNum}: ${error ?? `Invalid token ${token.type}`}`);
+        const { lineNum, charNum } = this.getTokenPosition();
+        throw new Error(`Error at line ${lineNum} character ${charNum}: ${error ?? `Invalid token ${this.tokens.current.type}`}`);
     }
 
     run(tokenList) {
@@ -228,19 +234,17 @@ export class WordGeneratorParser extends Parser {
     }
 
     phonemeListTail() {
-        if (this.test("COMMA")) {
-            this.tokens.next();
+        if (this.test("COMMA")) this.tokens.next();
 
-            return [this.phoneme(), ...this.phonemeListTail()];
-        } else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        if (this.test("ID")) return [this.phoneme(), ...this.phonemeListTail()];
+        else if (this.test("CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
 
     phoneme() {
         this.match("ID");
         const character = this.tokens.current.value;
-        const lineNum = this.tokens.current.lineNum;
-        const charNum = this.tokens.current.charNum;
+        const { lineNum, charNum } = this.getTokenPosition();
         this.tokens.next();
 
         const transcription = this.symbol() ?? character;
@@ -261,19 +265,17 @@ export class WordGeneratorParser extends Parser {
     }
 
     classListTail() {
-        if (this.test("COMMA")) {
-            this.tokens.next();
+        if (this.test("COMMA")) this.tokens.next();
 
-            return [this.class(), ...this.classListTail()];
-        } else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
+        if (this.test("ID")) return [this.class(), ...this.classListTail()];
+        else if (this.test("SYLLABLES", "WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
 
     class() {
         this.match("ID");
         const name = this.tokens.current.value;
-        const lineNum = this.tokens.current.lineNum;
-        const charNum = this.tokens.current.charNum;
+        const { lineNum, charNum } = this.getTokenPosition();
         this.tokens.next();
 
         const identifier = this.symbol() ?? name;
@@ -293,22 +295,20 @@ export class WordGeneratorParser extends Parser {
     }
 
     memberListTail() {
-        if (this.test("COMMA")) {
-            this.tokens.next();
+        if (this.test("COMMA")) this.tokens.next();
 
-            return [this.member(), ...this.memberListTail()];
-        } else if (this.test("RIGHT_BRACE")) return [];
+        if (this.test("ID")) return [this.member(), ...this.memberListTail()];
+        else if (this.test("RIGHT_BRACE")) return [];
         else this.error();
     }
 
     member() {
         this.match("ID");
         const name = this.tokens.current.value;
-        const lineNum = this.tokens.current.lineNum;
-        const charNum = this.tokens.current.charNum;
+        const { lineNum, charNum } = this.getTokenPosition();
         this.tokens.next();
 
-        return { name, weight: this.distribution(), lineNum, charNum };
+        return { name, weight: this.weight(), lineNum, charNum };
     }
 
     symbol() {
@@ -320,21 +320,22 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             return symbol;
-        } else if (this.test("COMMA", "EQUALS", "CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF")) return null;
+        } else if (this.test("COMMA", "ID", "CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF", "EQUALS")) return null;
         else this.error();
     }
 
-    distribution() {
+    weight() {
         if (this.test("COLON")) {
             this.tokens.next();
 
             this.match("NUMBER");
-            const distribution = Number(this.tokens.current.value);
+            const weight = Number(this.tokens.current.value);
             this.tokens.next();
 
-            return distribution;
-        } else if (this.test("COMMA", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET", "RIGHT_PAREN", "LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "EOF")) return 1;
-        else this.error();
+            return weight;
+        } else if (this.test("COMMA", "ID", "RIGHT_BRACE", "LEFT_BRACE", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET", "RULES", "EOF")) {
+            return 1;
+        } else this.error();
     }
 
     syllables() {
@@ -350,17 +351,17 @@ export class WordGeneratorParser extends Parser {
     }
 
     syllableListTail() {
-        if (this.test("COMMA")) {
-            this.tokens.next();
+        if (this.test("COMMA")) this.tokens.next();
 
-            return [this.syllable(), ...this.syllableListTail()];
-        } else if (this.test("WORDS", "RULES", "EOF")) return [];
+        if (this.test("ID")) return [this.syllable(), ...this.syllableListTail()];
+        else if (this.test("WORDS", "RULES", "EOF")) return [];
         else this.error();
     }
 
     syllable() {
         if (this.test("ID")) {
             const name = this.tokens.current.value;
+            const { lineNum, charNum } = this.getTokenPosition();
             this.tokens.next();
 
             const identifier = this.symbol() ?? name;
@@ -376,19 +377,20 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACE");
             this.tokens.next();
 
-            return { name, identifier, elements };
+            return { name, identifier, elements, lineNum, charNum };
         } else this.error();
     }
 
+    /* TODO: Figure out a way to allow sequences in choice alternatives */
     sequence() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return [this.element(), ...this.sequence()];
-        else if (this.test("RIGHT_BRACE")) return [];
+        else if (this.test("RIGHT_BRACE", "RIGHT_PAREN", "SLASH", "COLON")) return [];
         else this.error();
     }
 
     element() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
-            const element = this.elementBase();
+            const element = { ...this.elementBase(), ...this.optional() };
             const repetition = this.repetition();
 
             if (repetition === null) return element;
@@ -397,37 +399,34 @@ export class WordGeneratorParser extends Parser {
     }
 
     elementBase() {
-        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
-            if (this.test("ID")) {
-                const value = this.tokens.current.value; /* Let another part of the program handle the targetId */
-                this.tokens.next();
+        if (this.test("ID")) {
+            const value = this.tokens.current.value;
+            const { lineNum, charNum } = this.getTokenPosition();
+            this.tokens.next();
 
-                return { type: "ENTRY", value, optional: false, probability: null };
-            } else if (this.test("LEFT_PAREN")) return this.optional();
-            else if (this.test("LEFT_BRACKET")) return this.choice();
-        } else this.error();
+            return { type: "ENTRY", value, lineNum, charNum };
+        } else if (this.test("LEFT_PAREN")) return this.group();
+        else if (this.test("LEFT_BRACKET")) return this.choice();
+        else this.error();
     }
 
-    /* Currently only one element can be optional at a time, consider changing this? */
-    optional() {
+    group() {
         if (this.test("LEFT_PAREN")) {
+            const { lineNum, charNum } = this.getTokenPosition();
             this.tokens.next();
 
-            this.match("ID");
-            const value = this.tokens.current.value; /* Let another part of the program handle the targetId */
-            this.tokens.next();
-
-            const probability = this.distribution();
+            const elements = [this.element(), ...this.sequence()];
 
             this.match("RIGHT_PAREN");
             this.tokens.next();
 
-            return { type: "ENTRY", value, optional: true, probability };
+            return { type: "GROUP", elements, lineNum, charNum };
         } else this.error();
     }
     
     choice() {
         if (this.test("LEFT_BRACKET")) {
+            const { lineNum, charNum } = this.getTokenPosition();
             this.tokens.next();
 
             const alternatives = [this.alternative(), ...this.choiceListTail()];
@@ -435,18 +434,20 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACKET");
             this.tokens.next();
 
-            return { type: "CHOICE", alternatives, ...this.optional() };
+            return { type: "CHOICE", alternatives, lineNum, charNum };
         } else this.error();
     }
 
     repetition() {
         if (this.test("LEFT_BRACE")) {
+            const { lineNum, charNum } = this.getTokenPosition();
             this.tokens.next();
 
             this.match("NUMBER");
             const min = Number(this.tokens.current.value);
             this.tokens.next();
 
+            /* Consider separating the following into separate productions */
             let max = min;
 
             if (this.test("COMMA")) {
@@ -464,8 +465,8 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACE");
             this.tokens.next();
 
-            return { min, max, ...this.optional() };
-        } else if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET")) return null;
+            return { min, max, ...this.optional(), lineNum, charNum };
+        } else if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET")) return null;
         else this.error();
     }
 
@@ -473,9 +474,17 @@ export class WordGeneratorParser extends Parser {
         if (this.test("QMARK")) {
             this.tokens.next();
 
-            return { optional: true, probability: this.distribution() };
-        } else if (this.test("LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "COLON", "RIGHT_BRACE", "SLASH", "RIGHT_BRACKET")) return { optional: false, probability: null };
-        else this.error();
+            /* Consider separating this into a dedicated production */
+            let probability = null;
+            if (this.test("NUMBER")) {
+                probability = Number(this.tokens.current.value);
+                this.tokens.next();
+            }
+
+            return { optional: true, probability };
+        } else if (this.test("LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET")) {
+            return { optional: false, probability: null };
+        } else this.error();
     }
 
     choiceListTail() {
@@ -488,7 +497,7 @@ export class WordGeneratorParser extends Parser {
     }
     
     alternative() {
-        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return { element: this.element(), weight: this.distribution() };
+        if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return { type: "ALTERNATIVE", elements: [this.element(), ...this.sequence()], weight: this.weight() };
         else this.error();
     }
 
@@ -505,11 +514,10 @@ export class WordGeneratorParser extends Parser {
     }
 
     wordListTail() {
-        if (this.test("COMMA")) {
-            this.tokens.next();
+        if (this.test("COMMA")) this.tokens.next();
 
-            return [this.word(), ...this.wordListTail()];
-        } else if (this.test("RULES", "EOF")) return [];
+        if (this.test("ID")) return [this.word(), ...this.wordListTail()];
+        else if (this.test("RULES", "EOF")) return [];
         else this.error();
     }
 
@@ -517,6 +525,7 @@ export class WordGeneratorParser extends Parser {
         if (this.test("ID")) {
             this.match("ID");
             const name = this.tokens.current.value;
+            const { lineNum, charNum } = this.getTokenPosition();
             this.tokens.next();
 
             const identifier = this.symbol() ?? name;
@@ -532,7 +541,7 @@ export class WordGeneratorParser extends Parser {
             this.match("RIGHT_BRACE");
             this.tokens.next();
 
-            return { name, identifier, elements, weight: this.distribution() };
+            return { name, identifier, elements, weight: this.weight(), lineNum, charNum };
         } else this.error();
     }
 
@@ -541,25 +550,23 @@ export class WordGeneratorParser extends Parser {
     }
 }
 
-/* TODO: Refactor the grammar to make ? be the exclusive optionality syntax, and () be grouping syntax. */
+// import { WordGeneratorLexer } from "./lexers.js";
 
-import { WordGeneratorLexer } from "./lexers.js";
+// const testLexer = new WordGeneratorLexer();
+// const testParser = new WordGeneratorParser();
 
-const testLexer = new WordGeneratorLexer();
-const testParser = new WordGeneratorParser();
+// const input = `
+// Phonemes:
+//     p, t, k, q, a, e, i, o, u
 
-const input = `
-Phonemes:
-    p, t, k, q, a, e, i, o, u
+// Classes:
+//     Consonants / C = { p, t, k, q },
+//     Vowels / V = { a, e, i, o, u }
 
-Classes:
-    Consonants / C = { p, t, k, q },
-    Vowels / V = { a, e, i, o, u }
+// Syllables:
+//     Open / O = { C }
+// `;
 
-Syllables:
-    Open / O = { C CV [C / V] (V) CVC{1, 2} [[CV / C] / C{1,}] }
-`;
-
-const tokens = testLexer.run(input);
-const ast = testParser.run(tokens);
-console.log(JSON.stringify(ast, null, 2));
+// const tokens = testLexer.run(input);
+// const ast = testParser.run(tokens);
+// console.log(JSON.stringify(ast, null, 2));

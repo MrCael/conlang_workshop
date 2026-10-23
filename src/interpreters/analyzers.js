@@ -1,6 +1,13 @@
+import { Trie } from "./trie.js"
+
 class Analyzer {
     constructor(_analyze) {
         this.analyze = this[_analyze];
+        this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    }
+
+    graphemes(inputString) {
+        return [...this.segmenter.segment(inputString)].map((segment) => segment.segment);
     }
 
     error(lineNum, charNum, error) {
@@ -16,24 +23,21 @@ export class WordGeneratorAnalyzer extends Analyzer {
     constructor() {
         super("analyzeWordGenerator");
 
+        this.idTrie = new Trie();
     }
 
     analyzeWordGenerator(ast) {
-        const phonemes = ast.phonemes;
-        const classes = ast.classes;
-        const syllables = ast.syllables;
-        const words = ast.words;
-        const rules = ast.rules;
-
         /* Phoneme Analysis */
-        this.analyzePhonemes(phonemes);
+        this.analyzePhonemeSemantics(ast.phonemes);
 
         /* Class Analysis */
-        this.analyzeClasses(classes, phonemes);
-        this.analyzeClassDependencies(classes);
+        this.analyzeClassSemantics(ast.classes, ast.phonemes);
+        this.analyzeClassDependencies(ast.classes);
 
         /* Syllable Analysis */
-        this.analyzeSyllables(syllables, classes, phonemes);
+        this.analyzeSyllableSemantics(ast.syllables, ast.classes, ast.phonemes);
+        this.buildTrie(ast);
+        this.segmentSyllableStructures(ast.syllables);
 
         /* Word Analysis */
 
@@ -44,17 +48,12 @@ export class WordGeneratorAnalyzer extends Analyzer {
         Requirements:
         - Phonemes may not share characters
     */
-    analyzePhonemes(phonemes) {
+    analyzePhonemeSemantics(phonemes) {
         for (const currentPhoneme of phonemes) {
             /* Check for duplicate characters */
             if (phonemes.some((phoneme) => phoneme !== currentPhoneme && phoneme.character === currentPhoneme.character)) {
                 this.error(currentPhoneme.lineNum, currentPhoneme.charNum, `'${currentPhoneme.character}' is already defined as a phoneme character`);
             }
-
-            /* Check for duplicate transcription */
-            // if (phonemes.some((phoneme) => phoneme !== currentPhoneme && phoneme.transcription === currentPhoneme.symbol)) {
-            //     this.error(currentPhoneme.lineNum, currentPhoneme.charNum, `${currentPhoneme.symbol} is already defined as a transcription`);
-            // }
         }
     }
 
@@ -63,7 +62,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
         - Classes may not share names or identifiers
         - Classes may not share identifiers with a phoneme character
     */
-    analyzeClasses(classes, phonemes) {
+    analyzeClassSemantics(classes, phonemes) {
         for (const currentClass of classes) {
             /* Check for duplicate names and identifiers */
             for (const _class of classes) {
@@ -101,14 +100,11 @@ export class WordGeneratorAnalyzer extends Analyzer {
         const rejectCycle = (_class) => {
             classState.set(_class.identifier, "VISITING");
             path.push(_class.identifier);
-            console.log("classState: ", classState);
 
             for (const member of _class.members) {
                 if (member.type !== "CLASS") continue;
 
                 const memberState = classState.get(member.name);
-                console.log("member: ", member);
-                console.log("memberState: ", memberState, "\n");
 
                 if (memberState === "VISITING") {
                     const cycle = [...path.slice(path.indexOf(member.name)), member.name];
@@ -138,50 +134,12 @@ export class WordGeneratorAnalyzer extends Analyzer {
         }
     }
 
-    /* NOT YET TESTED */
-    segmentIdentifiers(idSequence, trie) {
-        const graphemes = splitGraphemes(idSequence); /* TODO: Bring this functionality over from the lexer */
-        const length = graphemes.length;
-
-        // ways[i] stores up to two segmentations of the suffix beginning at position i
-        const ways = new Array(length + 1);
-
-        // The empty suffix has one valid segmentation: [].
-        ways[length] = [[]];
-
-        // Calculate results from right to left.
-        for (let i = length - 1; i >= 0; i--) {
-            const matches = trie.findMatches(graphemes, i);
-            const currentWays = [];
-
-            for (const match of matches) {
-                const suffixWays = ways[match.endIndex];
-
-                for (const suffix of suffixWays) {
-                    currentWays.push([match.identifier, ...suffix]);
-
-                    if (currentWays.length === 2) break;
-                }
-
-                if (currentWays.length === 2) break;
-            }
-
-            ways[i] = currentWays;
-        }
-
-        const results = ways[0];
-
-        if (results.length === 0) return { status: "FAILURE", message: `No valid segmentation for "${idSequence}".` };
-        else if (results.length > 1) return { status: "AMBIGUOUS", possibilities: results };
-        else return { status: "SUCCESS", references: results[0] };
-    }
-
     /*
         Requirements:
         - Syllable structures may not share names or identifiers
         - Syllable structures may not share identifiers with classes or phoneme characters
     */
-    analyzeSyllables(syllables, classes, phonemes) {
+    analyzeSyllableSemantics(syllables, classes, phonemes) {
         for (const currentSyllable of syllables) {
             /* Check for duplicate names and identifiers */
             for (const syllable of syllables) {
@@ -203,33 +161,120 @@ export class WordGeneratorAnalyzer extends Analyzer {
             if (phonemes.some((phoneme) => phoneme.character === currentSyllable.identifier)) {
                 this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a phoneme character`);
             }
-
-            const idTrie = new Trie();
-
-            const traverseElement = (element) => {
-                if (element.type === "CHOICE") {
-                    const newAlternatives = [];
-
-                    for (const alternative of element.alternatives) {
-                        if (alternative.element.type === "ENTRY") {
-                            const result = this.segmentIdentifiers(alternative.element.value, idTrie);
-
-                            if (result.status === "SUCCESS") newAlternatives.push(...result.references);
-                            else this.error();
-                        }
-                        else traverseElement(alternative.element);
-                    }
-                } else if (element.type === "REPEAT") {
-                    if (element.element.type === "ENTRY") {
-                        // code
-                    } else traverseElement(element.element);
-                }
-            };
-
-            for (const element of currentSyllable.elements) {
-                traverseElement(element);
-            }
         }
+    }
+
+    buildTrie(ast) {
+        for (const phoneme of ast.phonemes) {
+            this.idTrie.insert(this.graphemes(phoneme.character));
+        }
+
+        for (const _class of ast.classes) {
+            this.idTrie.insert(this.graphemes(_class.identifier));
+        }
+
+        for (const syllable of ast.syllables) {
+            this.idTrie.insert(this.graphemes(syllable.identifier));
+        }
+
+        for (const word of ast.words) {
+            this.idTrie.insert(this.graphemes(word.identifier));
+        }
+
+        /* Rule identifiers? */
+    }
+
+    segmentSyllableStructures(syllables) {
+        const traverse = (current) => {
+            switch (current.type) {
+                case "ENTRY": {
+                    const segmentationResult = this.segmentIdentifiers(current.value);
+                    let ids;
+
+                    if (segmentationResult.status === "SUCCESS") ids = segmentationResult.references;
+                    else this.error(current.lineNum, current.charNum, segmentationResult.message);
+
+                    return ids.map((id, index) => {
+                        const isLast = index === ids.length - 1;
+
+                        return {
+                            type: "ENTRY",
+                            value: id,
+                            optional: isLast ? current.optional : false,
+                            probability: isLast ? current.probability : null
+                        };
+                    });
+                }
+
+                case "GROUP":
+                    current.elements = traverseList(current.elements);
+                    return [current];
+
+                case "CHOICE":
+                    current.alternatives.forEach(traverse);
+                    return [current];
+
+                case "ALTERNATIVE":
+                    current.elements = traverseList(current.elements);
+                    return [current];
+
+                case "REPEAT": {
+                    const elements = traverse(current.element);
+                    const last = elements.pop();
+                    const repeated = { ...current, element: last };
+
+                    return [...elements, repeated];
+                }
+
+                default:
+                    throw new Error(`Unknown element type: ${current.type}`);
+            }
+        };
+
+        const traverseList = (elements) => {
+            return elements.flatMap(traverse);
+        };
+
+        for (const syllable of syllables) {
+            syllable.elements = traverseList(syllable.elements);
+        }
+    }
+
+    segmentIdentifiers(idSequence) {
+        const graphemes = this.graphemes(idSequence);
+        const length = graphemes.length;
+
+        // ways[i] stores up to two segmentations of the suffix beginning at position i
+        const ways = new Array(length + 1);
+
+        // The empty suffix has one valid segmentation: [].
+        ways[length] = [[]];
+
+        // Calculate results from right to left.
+        for (let i = length - 1; i >= 0; i--) {
+            const matches = this.idTrie.findMatches(graphemes, i);
+            const currentWays = [];
+
+            for (const match of matches) {
+                const suffixWays = ways[match.endIndex];
+
+                for (const suffix of suffixWays) {
+                    currentWays.push([match.identifier, ...suffix]);
+
+                    if (currentWays.length === 2) break;
+                }
+
+                if (currentWays.length === 2) break;
+            }
+
+            ways[i] = currentWays;
+        }
+
+        const references = ways[0];
+
+        if (references.length === 0) return { status: "FAILURE", message: `No valid segmentation for "${idSequence}"` };
+        else if (references.length > 1) return { status: "FAILURE", message: `Ambiguous identifier sequence: ${idSequence}` };
+        else return { status: "SUCCESS", references: references[0] };
     }
 
     analyzeWords(astWords) {
@@ -250,15 +295,17 @@ const analyzer = new WordGeneratorAnalyzer();
 
 const input = `
 Phonemes:
-p, t, k, q, f, s, x / h
-
+    a b c
 Classes:
-Stops / S = { p, t, k, q }
-
+    A = { a }
+    AB = { a b }
+    BC = { b c }
+    C = { c }
 Syllables:
-Open / O = { CV }
+    Open / O = { AB C }
 `;
 
 const tokens = lexer.run(input);
 const ast = parser.run(tokens);
 analyzer.run(ast);
+console.log(JSON.stringify(ast.syllables, null, 2));
