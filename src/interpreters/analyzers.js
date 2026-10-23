@@ -27,37 +27,44 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 
     analyzeWordGenerator(ast) {
-        /* Analysis Setup */
-        this.buildTrie(ast);
-
-        /* Phoneme Analysis */
-        this.analyzePhonemeSemantics(ast.phonemes);
+        /* Check for duplicate identifiers */
+        this.buildIdTrie(ast);
 
         /* Class Analysis */
         this.analyzeClassSemantics(ast.classes, ast.phonemes);
         this.analyzeClassDependencies(ast.classes);
 
         /* Syllable Analysis */
-        this.analyzeSyllableSemantics(ast.syllables, ast.classes, ast.phonemes);
-        this.segmentSection(ast.syllables);
+        this.analyzeSyllableSemantics(ast.syllables);
+        this.segmentStructure(ast.syllables);
 
         /* Word Analysis */
-        this.analyzeWordSemantics(ast.words, ast.syllables, ast.classes, ast.phonemes);
-        this.segmentSection(ast.words)
+        this.analyzeWordSemantics(ast.words);
+        this.segmentStructure(ast.words);
 
         /* Rule Analysis */
+        this.segmentRules(ast.rules);
     }
 
     /*
-        Requirements:
-        - Phonemes may not share characters
+        This function builds a trie of all valid identifiers in the AST for the ID segmentation functions
+        As a byproduct, it also checks for duplicate identifiers
     */
-    analyzePhonemeSemantics(phonemes) {
-        for (const currentPhoneme of phonemes) {
-            /* Check for duplicate characters */
-            if (phonemes.some((phoneme) => phoneme !== currentPhoneme && phoneme.character === currentPhoneme.character)) {
-                this.error(currentPhoneme.lineNum, currentPhoneme.charNum, `'${currentPhoneme.character}' is already defined as a phoneme character`);
-            }
+    buildIdTrie(ast) {
+        for (const phoneme of ast.phonemes) {
+            this.idTrie.insert(this.graphemes(phoneme.character));
+        }
+
+        for (const _class of ast.classes) {
+            this.idTrie.insert(this.graphemes(_class.identifier));
+        }
+
+        for (const syllable of ast.syllables) {
+            this.idTrie.insert(this.graphemes(syllable.identifier));
+        }
+
+        for (const word of ast.words) {
+            this.idTrie.insert(this.graphemes(word.identifier));
         }
     }
 
@@ -68,20 +75,9 @@ export class WordGeneratorAnalyzer extends Analyzer {
     */
     analyzeClassSemantics(classes, phonemes) {
         for (const currentClass of classes) {
-            /* Check for duplicate names and identifiers */
-            for (const _class of classes) {
-                if (_class !== currentClass) {
-                    if (_class.name === currentClass.name) {
-                        this.error(currentClass.lineNum, currentClass.charNum, `'${currentClass.name}' is already defined as a class name`);
-                    } else if (_class.identifier === currentClass.identifier) {
-                        this.error(currentClass.lineNum, currentClass.charNum, `'${currentClass.identifier}' is already defined as a class identifier`);
-                    }
-                }
-            }
-
-            /* Check for conflicts with phoneme characters */
-            if (phonemes.some((phoneme) => phoneme.character === currentClass.identifier)) {
-                this.error(currentClass.lineNum, currentClass.charNum, `'${currentClass.identifier}' is already defined as a phoneme character`);
+            /* Check for duplicate names */
+            if (classes.some((_class) => _class !== currentClass && _class.name === currentClass.name)) {
+                this.error(currentClass.lineNum, currentClass.charNum, `'${currentClass.name}' is already defined as a class name`);
             }
 
             /* Analyze all class members */
@@ -100,6 +96,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
         }
     }
 
+    /* This function traverses the class dependency graph and throws an error if a cycle is detected */
     analyzeClassDependencies(classes) {
         const rejectCycle = (_class) => {
             classState.set(_class.identifier, "VISITING");
@@ -143,52 +140,17 @@ export class WordGeneratorAnalyzer extends Analyzer {
         - Syllable structures may not share names or identifiers
         - Syllable structures may not share identifiers with classes or phoneme characters
     */
-    analyzeSyllableSemantics(syllables, classes, phonemes) {
+    analyzeSyllableSemantics(syllables) {
         for (const currentSyllable of syllables) {
-            /* Check for duplicate names and identifiers */
-            for (const syllable of syllables) {
-                if (syllable !== currentSyllable) {
-                    if (syllable.name === currentSyllable.name) {
-                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.name}' is already defined as a syllable structure name`);
-                    } else if (syllable.identifier === currentSyllable.identifier) {
-                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a syllable structure identifier`);
-                    }
-                }
-            }
-
-            /* Check for conflicts with class identifiers */
-            if (classes.some((_class) => _class.identifier === currentSyllable.identifier)) {
-                this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a class identifier`);
-            }
-
-            /* Check for conflicts with phoneme characters */
-            if (phonemes.some((phoneme) => phoneme.character === currentSyllable.identifier)) {
-                this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a phoneme character`);
+            /* Check for duplicate names */
+            if (syllables.some((syllable) => syllable !== currentSyllable && syllable.name === currentSyllable.name)) {
+                this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.name}' is already defined as a syllable structure name`);
             }
         }
     }
 
-    buildTrie(ast) {
-        for (const phoneme of ast.phonemes) {
-            this.idTrie.insert(this.graphemes(phoneme.character));
-        }
-
-        for (const _class of ast.classes) {
-            this.idTrie.insert(this.graphemes(_class.identifier));
-        }
-
-        for (const syllable of ast.syllables) {
-            this.idTrie.insert(this.graphemes(syllable.identifier));
-        }
-
-        for (const word of ast.words) {
-            this.idTrie.insert(this.graphemes(word.identifier));
-        }
-
-        /* Rule identifiers? */
-    }
-
-    segmentSection(items) {
+    /* This function traverses a section and segments all identifiers */
+    segmentStructure(items) {
         const traverse = (current) => {
             switch (current.type) {
                 case "ENTRY": {
@@ -208,30 +170,24 @@ export class WordGeneratorAnalyzer extends Analyzer {
                             probability: isLast ? current.probability : null
                         };
                     });
-                }
-
-                case "GROUP":
+                } case "GROUP": {
                     current.elements = traverseList(current.elements);
                     return [current];
-
-                case "CHOICE":
+                } case "CHOICE": {
                     current.alternatives.forEach(traverse);
                     return [current];
-
-                case "ALTERNATIVE":
+                } case "ALTERNATIVE": {
                     current.elements = traverseList(current.elements);
                     return [current];
-
-                case "REPEAT": {
+                } case "REPEAT": {
                     const elements = traverse(current.element);
                     const last = elements.pop();
                     const repeated = { ...current, element: last };
 
                     return [...elements, repeated];
-                }
-
-                default:
+                } default: {
                     throw new Error(`Unknown element type: ${current.type}`);
+                }
             }
         };
 
@@ -244,6 +200,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
         }
     }
 
+    /* This function uses dynamic programming to segment an identifier string or throw an error if no or multiple valid segmentations are found */
     segmentIdentifiers(idSequence) {
         const graphemes = this.graphemes(idSequence);
         const length = graphemes.length;
@@ -286,38 +243,31 @@ export class WordGeneratorAnalyzer extends Analyzer {
         - Words may not share names or identifiers
         - Words may not share identifiers with syllable structures, classes, or phoneme characters
     */
-    analyzeWordSemantics(words, syllables, classes, phonemes) {
+    analyzeWordSemantics(words) {
         for (const currentWord of words) {
-            /* Check for duplicate names and identifiers */
-            for (const word of words) {
-                if (word !== currentWord) {
-                    if (word.name === currentWord.name) {
-                        this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.name}' is already defined as a word structure name`);
-                    } else if (word.identifier === currentWord.identifier) {
-                        this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a word structure identifier`);
-                    }
-                }
-            }
-
-            /* Check for conflicts with syllable structure identifiers */
-            if (syllables.some((syllable) => syllable.identifier === currentWord.identifier)) {
-                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a syllable structure identifier`);
-            }
-
-            /* Check for conflicts with class identifiers */
-            if (classes.some((_class) => _class.identifier === currentWord.identifier)) {
-                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a class identifier`);
-            }
-
-            /* Check for conflicts with phoneme characters */
-            if (phonemes.some((phoneme) => phoneme.character === currentWord.identifier)) {
-                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a phoneme character`);
+            /* Check for duplicate names */
+            if (words.some((word) => word !== currentWord && word.name === currentWord.name)) {
+                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.name}' is already defined as a word structure name`);
             }
         }
     }
 
-    analyzeRuleSemantics(astRules) {
-        // code
+    segmentRules(rules) {
+        for (const rule of rules) {
+            if (rule.type === "REPLACE") {
+                const inputResult = this.segmentIdentifiers(rule.input);
+                if (inputResult.status === "SUCCESS") rule.input = inputResult.references;
+                else this.error(rule.lineNum, rule.charNum, inputResult.message);
+
+                const outputResult = this.segmentIdentifiers(rule.output);
+                if (outputResult.status === "SUCCESS") rule.output = outputResult.references;
+                else this.error(rule.lineNum, rule.charNum, outputResult.message);
+            } else if (rule.type === "REJECT") {
+                const segmentationResult = this.segmentIdentifiers(rule.sequence);
+                if (segmentationResult.status === "SUCCESS") rule.sequence = segmentationResult.references;
+                else this.error(rule.lineNum, rule.charNum, segmentationResult.message);
+            } else throw new Error(`Invalid rule type: ${rule.type}`);
+        }
     }
 }
 
@@ -343,9 +293,13 @@ Syllables:
 Words:
     Disyllabic / D = { OX }
     Trisyllabic / T = { OXL }
+Rules:
+    SF > SS
+    qi!
+    tx!
 `;
 
 const tokens = lexer.run(input);
 const ast = parser.run(tokens);
 analyzer.run(ast);
-console.log(JSON.stringify(ast.words, null, 2));
+console.log(JSON.stringify(ast.rules, null, 2));

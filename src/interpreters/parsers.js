@@ -56,8 +56,10 @@
 
     // Rules //
 
-    rules -> RULES COLON ruleList | lambda
-    ruleList -> lambda
+    rules -> RULES COLON rule ruleListTail | lambda
+    ruleListTail -> comma rule ruleListTail | lambda
+    rule -> ID ruleBody
+    ruleBody -> GREATER ID | BANG
 */
 
 /* FIRST and FOLLOW Sets */
@@ -160,6 +162,18 @@
     FOLLOW(word) = {COMMA, ID, RULES, EOF}
 
     // Rules //
+
+    FIRST(rules) = {RULES, lambda}
+    FOLLOW(rules) = {EOF}
+
+    FIRST(ruleListTail) = {COMMA, ID, lambda}
+    FOLLOW(ruleListTail) = {EOF}
+
+    FIRST(rule) = {ID}
+    FOLLOW(rule) = {COMMA, ID, EOF}
+
+    FIRST(ruleBody) = {GREATER, BANG}
+    FOLLOW(ruleBody) = {COMMA, ID, EOF}
 */
 
 export class CustomIterator {
@@ -221,6 +235,8 @@ export class WordGeneratorParser extends Parser {
         else this.error();
     }
 
+    /* Phonemes */
+
     phonemes() {
         if (this.test("PHONEMES")) {
             this.tokens.next();
@@ -251,6 +267,8 @@ export class WordGeneratorParser extends Parser {
 
         return { character, transcription, lineNum, charNum };
     }
+
+    /* Classes */
 
     classes() {
         if (this.test("CLASSES")) {
@@ -294,6 +312,8 @@ export class WordGeneratorParser extends Parser {
         return { name, identifier, members, lineNum, charNum };
     }
 
+    /* Members */
+
     memberListTail() {
         if (this.test("COMMA")) this.tokens.next();
 
@@ -310,6 +330,8 @@ export class WordGeneratorParser extends Parser {
 
         return { name, weight: this.weight(), lineNum, charNum };
     }
+
+    /* Shared Syntax */
 
     symbol() {
         if (this.test("SLASH")) {
@@ -337,6 +359,8 @@ export class WordGeneratorParser extends Parser {
             return 1;
         } else this.error();
     }
+
+    /* Syllables */
 
     syllables() {
         if (this.test("SYLLABLES")) {
@@ -381,12 +405,13 @@ export class WordGeneratorParser extends Parser {
         } else this.error();
     }
 
-    /* TODO: Figure out a way to allow sequences in choice alternatives */
     sequence() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return [this.element(), ...this.sequence()];
         else if (this.test("RIGHT_BRACE", "RIGHT_PAREN", "RIGHT_BRACKET", "SLASH", "COLON")) return [];
         else this.error();
     }
+
+    /* Structural Elements */
 
     element() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) {
@@ -487,6 +512,8 @@ export class WordGeneratorParser extends Parser {
         } else this.error();
     }
 
+    /* Choices */
+
     choiceListTail() {
         if (this.test("SLASH")) {
             this.tokens.next();
@@ -500,6 +527,8 @@ export class WordGeneratorParser extends Parser {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return { type: "ALTERNATIVE", elements: [this.element(), ...this.sequence()], weight: this.weight() };
         else this.error();
     }
+
+    /* Words */
 
     words() {
         if (this.test("WORDS")) {
@@ -545,8 +574,54 @@ export class WordGeneratorParser extends Parser {
         } else this.error();
     }
 
+    /* Rules */
+
     rules() {
-        return [];
+        if (this.test("RULES")) {
+            this.tokens.next();
+
+            this.match("COLON");
+            this.tokens.next();
+
+            return [this.rule(), ...this.ruleListTail()];
+        } else this.error();
+    }
+
+    ruleListTail() {
+        if (this.test("COMMA")) this.tokens.next();
+
+        if (this.test("ID")) return [this.rule(), ...this.ruleListTail()];
+        else if (this.test("RULES", "EOF")) return [];
+        else this.error();
+    }
+
+    rule() {
+        if (this.test("ID")) {
+            const value = this.tokens.current.value;
+            const { lineNum, charNum } = this.getTokenPosition();
+            this.tokens.next();
+
+            const body = this.ruleBody();
+            
+            if (body.type === "REPLACE") return { ...body, input: value, lineNum, charNum };
+            else return { ...body, sequence: value, lineNum, charNum };
+        } else this.error();
+    }
+
+    ruleBody() {
+        if (this.test("GREATER")) {
+            this.tokens.next();
+
+            this.test("ID");
+            const output = this.tokens.current.value;
+            this.tokens.next();
+
+            return { type: "REPLACE", output};
+        } else if (this.test("BANG")) {
+            this.tokens.next();
+
+            return { type: "REJECT" };
+        } else this.error();
     }
 }
 
@@ -565,6 +640,8 @@ export class WordGeneratorParser extends Parser {
 
 // Syllables:
 //     Open / O = { C }
+// Rules:
+//     mn > mm, qi! td !
 // `;
 
 // const tokens = testLexer.run(input);

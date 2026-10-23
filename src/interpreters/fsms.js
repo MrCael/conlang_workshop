@@ -59,6 +59,22 @@ class FiniteStateMachine {
     }
 }
 
+export class Bang extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === "!") return "BANG";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "!") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
 export class Classes extends FiniteStateMachine {
     constructor() {
         super("cState", "lState", "aState", "sState", "eState", "completedState");
@@ -149,6 +165,22 @@ export class Equals extends FiniteStateMachine {
 
     initialState(grapheme) {
         if (grapheme === "=") return this.acceptToken;
+        else return this.rejectToken;
+    }
+}
+
+export class Greater extends FiniteStateMachine {
+    constructor() {
+        super();
+    }
+
+    getTokenType(value) {
+        if (value === ">") return "GREATER";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === ">") return this.acceptToken;
         else return this.rejectToken;
     }
 }
@@ -400,6 +432,46 @@ export class RightParen extends FiniteStateMachine {
     initialState(grapheme) {
         if (grapheme === ")") return this.acceptToken;
         else return this.rejectToken;
+    }
+}
+
+export class Rules extends FiniteStateMachine {
+    constructor() {
+        super("rState", "uState", "lState", "eState", "completedState");
+    }
+
+    getTokenType(value) {
+        if (value === "Rules") return "RULES";
+        else return "UNDEFINED";
+    }
+
+    initialState(grapheme) {
+        if (grapheme === "R") return { done: false, state: this.rState };
+        else return this.rejectToken;
+    }
+
+    rState(grapheme) {
+        if (grapheme === "u") return { done: false, state: this.uState };
+        else return this.rejectToken;
+    }
+
+    uState(grapheme) {
+        if (grapheme === "l") return { done: false, state: this.lState };
+        else return this.rejectToken;
+    }
+
+    lState(grapheme) {
+        if (grapheme === "e") return { done: false, state: this.eState };
+        else return this.rejectToken;
+    }
+
+    eState(grapheme) {
+        if (grapheme === "s") return { done: false, state: this.completedState };
+        else return this.rejectToken;
+    }
+
+    completedState() {
+        return this.acceptToken;
     }
 }
 
