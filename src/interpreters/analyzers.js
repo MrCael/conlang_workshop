@@ -27,6 +27,9 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 
     analyzeWordGenerator(ast) {
+        /* Analysis Setup */
+        this.buildTrie(ast);
+
         /* Phoneme Analysis */
         this.analyzePhonemeSemantics(ast.phonemes);
 
@@ -36,10 +39,11 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
         /* Syllable Analysis */
         this.analyzeSyllableSemantics(ast.syllables, ast.classes, ast.phonemes);
-        this.buildTrie(ast);
-        this.segmentSyllableStructures(ast.syllables);
+        this.segmentSection(ast.syllables);
 
         /* Word Analysis */
+        this.analyzeWordSemantics(ast.words, ast.syllables, ast.classes, ast.phonemes);
+        this.segmentSection(ast.words)
 
         /* Rule Analysis */
     }
@@ -145,9 +149,9 @@ export class WordGeneratorAnalyzer extends Analyzer {
             for (const syllable of syllables) {
                 if (syllable !== currentSyllable) {
                     if (syllable.name === currentSyllable.name) {
-                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.name}' is already defined as a syllable name`);
+                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.name}' is already defined as a syllable structure name`);
                     } else if (syllable.identifier === currentSyllable.identifier) {
-                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a syllable identifier`);
+                        this.error(currentSyllable.lineNum, currentSyllable.charNum, `'${currentSyllable.identifier}' is already defined as a syllable structure identifier`);
                     }
                 }
             }
@@ -184,7 +188,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
         /* Rule identifiers? */
     }
 
-    segmentSyllableStructures(syllables) {
+    segmentSection(items) {
         const traverse = (current) => {
             switch (current.type) {
                 case "ENTRY": {
@@ -235,8 +239,8 @@ export class WordGeneratorAnalyzer extends Analyzer {
             return elements.flatMap(traverse);
         };
 
-        for (const syllable of syllables) {
-            syllable.elements = traverseList(syllable.elements);
+        for (const item of items) {
+            item.elements = traverseList(item.elements);
         }
     }
 
@@ -277,11 +281,42 @@ export class WordGeneratorAnalyzer extends Analyzer {
         else return { status: "SUCCESS", references: references[0] };
     }
 
-    analyzeWords(astWords) {
-        // code
+    /*
+        Requirements:
+        - Words may not share names or identifiers
+        - Words may not share identifiers with syllable structures, classes, or phoneme characters
+    */
+    analyzeWordSemantics(words, syllables, classes, phonemes) {
+        for (const currentWord of words) {
+            /* Check for duplicate names and identifiers */
+            for (const word of words) {
+                if (word !== currentWord) {
+                    if (word.name === currentWord.name) {
+                        this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.name}' is already defined as a word structure name`);
+                    } else if (word.identifier === currentWord.identifier) {
+                        this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a word structure identifier`);
+                    }
+                }
+            }
+
+            /* Check for conflicts with syllable structure identifiers */
+            if (syllables.some((syllable) => syllable.identifier === currentWord.identifier)) {
+                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a syllable structure identifier`);
+            }
+
+            /* Check for conflicts with class identifiers */
+            if (classes.some((_class) => _class.identifier === currentWord.identifier)) {
+                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a class identifier`);
+            }
+
+            /* Check for conflicts with phoneme characters */
+            if (phonemes.some((phoneme) => phoneme.character === currentWord.identifier)) {
+                this.error(currentWord.lineNum, currentWord.charNum, `'${currentWord.identifier}' is already defined as a phoneme character`);
+            }
+        }
     }
 
-    analyzeRules(astRules) {
+    analyzeRuleSemantics(astRules) {
         // code
     }
 }
@@ -295,17 +330,22 @@ const analyzer = new WordGeneratorAnalyzer();
 
 const input = `
 Phonemes:
-    a b c
+    p t k q f s x h a e i o u
 Classes:
-    A = { a }
-    AB = { a b }
-    BC = { b c }
-    C = { c }
+    Consonants / C = { S F }
+    Stops / S = { p t k q }
+    Fricatives / F = { f s x h }
+    Vowels / V = { a e i o u }
 Syllables:
-    Open / O = { AB C }
+    Open / O = { [CV / VC] }
+    Closed / X = { CVC }
+    Long / L = { [CVV / VVC / CVVC] }
+Words:
+    Disyllabic / D = { OX }
+    Trisyllabic / T = { OXL }
 `;
 
 const tokens = lexer.run(input);
 const ast = parser.run(tokens);
 analyzer.run(ast);
-console.log(JSON.stringify(ast.syllables, null, 2));
+console.log(JSON.stringify(ast.words, null, 2));

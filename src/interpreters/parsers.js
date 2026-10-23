@@ -118,7 +118,7 @@
     FOLLOW(syllable) = {COMMA, ID, WORDS, RULES, EOF}
 
     FIRST(sequence) = {ID, LEFT_PAREN, LEFT_BRACKET, lambda}
-    FOLLOW(sequence) = {RIGHT_BRACE, RIGHT_PAREN, SLASH, COLON}
+    FOLLOW(sequence) = {RIGHT_BRACE, RIGHT_PAREN, RIGHT_BRACKET, SLASH, COLON}
 
     // Structural Elements //
 
@@ -384,7 +384,7 @@ export class WordGeneratorParser extends Parser {
     /* TODO: Figure out a way to allow sequences in choice alternatives */
     sequence() {
         if (this.test("ID", "LEFT_PAREN", "LEFT_BRACKET")) return [this.element(), ...this.sequence()];
-        else if (this.test("RIGHT_BRACE", "RIGHT_PAREN", "SLASH", "COLON")) return [];
+        else if (this.test("RIGHT_BRACE", "RIGHT_PAREN", "RIGHT_BRACKET", "SLASH", "COLON")) return [];
         else this.error();
     }
 
