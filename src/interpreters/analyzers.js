@@ -15,7 +15,7 @@ class Analyzer {
     }
 
     run(ast) {
-        this.analyze(ast);
+        return this.analyze(ast);
     }
 }
 
@@ -24,6 +24,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
         super("analyzeWordGenerator");
 
         this.idTrie = new Trie();
+        this.finalAst = {}
     }
 
     analyzeWordGenerator(ast) {
@@ -36,14 +37,19 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
         /* Syllable Analysis */
         this.analyzeSyllableSemantics(ast.syllables);
-        this.segmentStructure(ast.syllables);
+        this.segmentStructure(ast.syllables, "SYLLABLE", ast);
 
         /* Word Analysis */
         this.analyzeWordSemantics(ast.words);
-        this.segmentStructure(ast.words);
+        this.segmentStructure(ast.words, "WORD", ast);
 
         /* Rule Analysis */
-        this.segmentRules(ast.rules);
+        this.segmentRules(ast);
+
+        /* ID Assignment */
+        this.assignIds(ast);
+
+        return this.finalAst;
     }
 
     /*
@@ -150,11 +156,11 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 
     /* This function traverses a section and segments all identifiers */
-    segmentStructure(items) {
+    segmentStructure(items, type, ast) {
         const traverse = (current) => {
             switch (current.type) {
                 case "ENTRY": {
-                    const segmentationResult = this.segmentIdentifiers(current.value);
+                    const segmentationResult = this.segmentIdentifiers(current.value, type, ast);
                     let ids;
 
                     if (segmentationResult.status === "SUCCESS") ids = segmentationResult.references;
@@ -201,7 +207,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 
     /* This function uses dynamic programming to segment an identifier string or throw an error if no or multiple valid segmentations are found */
-    segmentIdentifiers(idSequence) {
+    segmentIdentifiers(idSequence, parentType, ast) {
         const graphemes = this.graphemes(idSequence);
         const length = graphemes.length;
 
@@ -235,7 +241,32 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
         if (references.length === 0) return { status: "FAILURE", message: `No valid segmentation for "${idSequence}"` };
         else if (references.length > 1) return { status: "FAILURE", message: `Ambiguous identifier sequence: ${idSequence}` };
-        else return { status: "SUCCESS", references: references[0] };
+        /* Check the results based on a passed in section to decide if they are valid identifiers for the section */
+        else {
+            const invalidId = references[0].find((id) => !this.analyzeIdSemantics(id, parentType, ast));
+
+            if (invalidId) return { status: "FAILURE", message: `Identifier ${invalidId} is invalid in this position` };
+            else return { status: "SUCCESS", references: references[0] };
+        }
+    }
+
+    analyzeIdSemantics(identifier, parentType, ast) {
+        switch(parentType) {
+            case "SYLLABLE": {
+                if (ast.syllables.some((s) => s.name === identifier)) return false;
+                if (ast.words.some((w) => w.name === identifier)) return false;
+                return true;
+            } case "WORD": {
+                if (ast.words.some((w) => w.name === identifier)) return false;
+                return true;
+            } case "RULE": {
+                if (ast.syllables.some((s) => s.name === identifier)) return false;
+                if (ast.words.some((w) => w.name === identifier)) return false;
+                return true;
+            } default: {
+                throw new Error(`Invalid parent type: ${parentType}`);
+            }
+        }
     }
 
     /*
@@ -252,21 +283,121 @@ export class WordGeneratorAnalyzer extends Analyzer {
         }
     }
 
-    segmentRules(rules) {
-        for (const rule of rules) {
+    segmentRules(ast) {
+        for (const rule of ast.rules) {
             if (rule.type === "REPLACE") {
-                const inputResult = this.segmentIdentifiers(rule.input);
+                const inputResult = this.segmentIdentifiers(rule.input, "RULE", ast);
                 if (inputResult.status === "SUCCESS") rule.input = inputResult.references;
                 else this.error(rule.lineNum, rule.charNum, inputResult.message);
 
-                const outputResult = this.segmentIdentifiers(rule.output);
+                const outputResult = this.segmentIdentifiers(rule.output, "RULE", ast);
                 if (outputResult.status === "SUCCESS") rule.output = outputResult.references;
                 else this.error(rule.lineNum, rule.charNum, outputResult.message);
             } else if (rule.type === "REJECT") {
-                const segmentationResult = this.segmentIdentifiers(rule.sequence);
+                const segmentationResult = this.segmentIdentifiers(rule.sequence, "RULE", ast);
                 if (segmentationResult.status === "SUCCESS") rule.sequence = segmentationResult.references;
                 else this.error(rule.lineNum, rule.charNum, segmentationResult.message);
             } else throw new Error(`Invalid rule type: ${rule.type}`);
+        }
+    }
+
+    assignIds(ast) {
+        /* Assign Phoneme IDs */
+        this.finalAst.phonemes = ast.phonemes.map((phoneme) => {
+            const { lineNum, charNum, ...barePhoneme } = phoneme;
+
+            return { id: crypto.randomUUID(), ...barePhoneme };
+        });
+
+        /* Assign Class IDs */
+        this.finalAst.classes = ast.classes.map((_class) => {
+            const { lineNum, charNum, ...bareClass } = _class;
+
+            return { id: crypto.randomUUID(), ...bareClass };
+        });
+
+        /* Assign Class Member IDs */
+        for (const _class of this.finalAst.classes) {
+            _class.members = _class.members.map((member) => {
+                const { lineNum, charNum, name, ...bareMember } = member;
+
+                if (bareMember.type === "CLASS") bareMember.reference = this.finalAst.classes.find((c) => c.identifier === name)?.id;
+                else if (bareMember.type === "PHONEME") bareMember.reference = this.finalAst.phonemes.find((p) => p.character === name)?.id;
+                return bareMember;
+            });
+        }
+
+        /* Assign Syllable Structure and Element IDs */
+        this.finalAst.syllables = ast.syllables.map((syllable) => {
+            const { lineNum, charNum, ...bareSyllable } = syllable;
+
+            return { id: crypto.randomUUID(), ...bareSyllable, elements: bareSyllable.elements.map((element) => this.assignElementIds(element)) };
+        });
+
+        /* Assign Word Structure and Element IDs */
+        this.finalAst.words = ast.words.map((word) => {
+            const { lineNum, charNum, ...bareWord } = word;
+
+            return { id: crypto.randomUUID(), ...bareWord, elements: bareWord.elements.map((element) => this.assignElementIds(element)) };
+        });
+
+        /* Assign Rule IDs */
+        this.finalAst.rules = ast.rules.map((rule) => {
+            const { lineNum, charNum, ...bareRule } = rule;
+
+            return { id: crypto.randomUUID(), ...this.assignElementIds(bareRule) };
+        });
+    }
+
+    /* Traverse an element and assign IDs to entries */
+    assignElementIds(element) {
+        const { lineNum, charNum, ...bareElement } = element;
+
+        switch (bareElement.type) {
+            case "ENTRY": {
+                const { value, ...minimalElement } = bareElement;
+
+                let reference = this.finalAst.phonemes.find((p) => p.character === value)?.id;
+                if (!reference) reference = this.finalAst.classes.find((c) => c.identifier === value)?.id;
+                if (!reference) reference = this.finalAst.syllables.find((s) => s.identifier === value)?.id;
+
+                return { ...minimalElement, reference };
+            } case "GROUP": {
+                return { ...bareElement, elements: element.elements.map((e) => this.assignElementIds(e)) };
+            } case "CHOICE": {
+                return { ...bareElement, alternatives: element.alternatives.map((a) => this.assignElementIds(a)) };
+            } case "ALTERNATIVE": {
+                return { ...bareElement, elements: element.elements.map((e) => this.assignElementIds(e))};
+            } case "REPEAT": {
+                return { ...bareElement, element: this.assignElementIds(element.element) };
+            } case "REPLACE": {
+                const input = bareElement.input.map((r) => {
+                    let reference = this.finalAst.phonemes.find((p) => p.character === r)?.id;
+                    if (!reference) reference = this.finalAst.classes.find((c) => c.identifier === r)?.id;
+
+                    return reference;
+                });
+
+                const output = bareElement.output.map((r) => {
+                    let reference = this.finalAst.phonemes.find((p) => p.character === r)?.id;
+                    if (!reference) reference = this.finalAst.classes.find((c) => c.identifier === r)?.id;
+
+                    return reference;
+                });
+
+                return { ...bareElement, input, output };
+            } case "REJECT": {
+                const sequence = bareElement.sequence.map((r) => {
+                    let reference = this.finalAst.phonemes.find((p) => p.character === r)?.id;
+                    if (!reference) reference = this.finalAst.classes.find((c) => c.identifier === r)?.id;
+
+                    return reference;
+                });
+
+                return { ...bareElement, sequence };
+            } default: {
+                throw new Error(`Unknown element type: ${current.type}`);
+            }
         }
     }
 }
@@ -301,5 +432,5 @@ Rules:
 
 const tokens = lexer.run(input);
 const ast = parser.run(tokens);
-analyzer.run(ast);
-console.log(JSON.stringify(ast.rules, null, 2));
+const state = analyzer.run(ast);
+console.log(JSON.stringify(state, null, 2));
