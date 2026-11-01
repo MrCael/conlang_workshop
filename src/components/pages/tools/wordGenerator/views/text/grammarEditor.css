@@ -1,0 +1,72 @@
+/* If using @apply, uncomment and adjust this reference */
+@reference "../../../../../../app.css";
+
+/* Editor container */
+.cm-editor {
+    @apply h-full w-full bg-slate-50 text-slate-800 text-sm;
+}
+
+/* Scrolling area */
+.cm-editor .cm-scroller {
+    @apply overflow-auto font-mono leading-[1.6];
+}
+
+/* Editable content */
+.cm-editor .cm-content {
+    @apply py-3 caret-violet-400;
+}
+
+/* Individual lines */
+.cm-editor .cm-line {
+    @apply px-3;
+}
+
+/* Gutter */
+.cm-editor .cm-gutters {
+    @apply bg-violet-400 text-slate-800 border-r-0;
+}
+
+/* Line numbers */
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+    @apply pr-2 pl-3 min-w-10;
+}
+
+/* Active line */
+.cm-editor .cm-activeLine {
+    @apply bg-violet-200/50;
+}
+
+/* Active line number */
+.cm-editor .cm-activeLineGutter {
+    @apply bg-violet-200;
+}
+
+/* Cursor */
+.cm-editor .cm-cursor {
+    @apply border-l-2 border-violet-400;
+}
+
+/* Selection */
+.cm-editor .cm-selectionLayer .cm-selectionBackground {
+    @apply bg-violet-300!;
+}
+
+/* Focus */
+.cm-editor.cm-focused {
+    @apply outline-none;
+}
+
+/* Matching brackets */
+.cm-editor .cm-matchingBracket {
+    @apply bg-transparent! font-bold;
+}
+
+/* Non-matching brackets */
+.cm-editor .cm-nonmatchingBracket {
+    @apply bg-transparent! underline decoration-wavy decoration-1 underline-offset-4;
+}
+
+/* Fold indicators */
+.cm-editor .cm-foldGutter .cm-gutterElement {
+    @apply text-slate-800 cursor-pointer;
+}

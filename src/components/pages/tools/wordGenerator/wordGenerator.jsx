@@ -5,22 +5,24 @@ import { useState, createContext, useRef } from "react";
 
 /* Internal Components */
 import { VisualDisplay } from "./views/visual/visualDisplay";
+import { GrammarEditor } from "./views/text/grammarEditor";
 
 // export const WordGeneratorContext = createContext();
 
 export function WordGenerator() {
     /* Revised State Variables */
     const [activeState, setActiveState] = useState({ phonemes: [], classes: [], syllableStructures: [], wordStructures: [], rules: [] });
+    const [openDisplay, setOpenDisplay] = useState("VISUAL");
 
     return (
-        <div className="flex-1 grid grid-cols-3 gap-2">
-            <div className="flex flex-col col-span-2 gap-2 min-h-0">
+        <div className="flex-1 grid grid-cols-3 gap-2 min-h-0 min-w-0">
+            <div className="flex flex-col col-span-2 gap-2 min-h-0 min-w-0">
                 <div className="flex flex-row justify-between items-center">
                     <h1 className="font-bold text-4xl pl-4">
                         Word Generator
                     </h1>
                     <div className="flex flex-row gap-2">
-                        <button className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                        <button onClick={() => setOpenDisplay(openDisplay === "VISUAL" ? "TEXT" : "VISUAL")} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
                             Toggle Display
                         </button>
                         {/* <button onClick={resetDisplay} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
@@ -28,9 +30,9 @@ export function WordGenerator() {
                         </button> */}
                     </div>
                 </div>
-                <VisualDisplay />
+                {openDisplay === "VISUAL" ? <VisualDisplay /> : <GrammarEditor />}
             </div>
-            <div className="flex flex-col col-span-1 gap-2">
+            <div className="flex flex-col col-span-1 gap-2 min-h-0 min-w-0">
                 <div className="flex flex-row justify-between items-center">
                     <h1 className="font-bold text-4xl pl-4">
                         Results
