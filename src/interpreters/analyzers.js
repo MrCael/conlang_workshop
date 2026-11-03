@@ -402,35 +402,35 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 }
 
-import { WordGeneratorLexer } from "./lexers.js"
-import { WordGeneratorParser } from "./parsers.js"
+// import { WordGeneratorLexer } from "./lexers.js"
+// import { WordGeneratorParser } from "./parsers.js"
 
-const lexer = new WordGeneratorLexer();
-const parser = new WordGeneratorParser();
-const analyzer = new WordGeneratorAnalyzer();
+// const lexer = new WordGeneratorLexer();
+// const parser = new WordGeneratorParser();
+// const analyzer = new WordGeneratorAnalyzer();
 
-const input = `
-Phonemes:
-    p t k q f s x h a e i o u
-Classes:
-    Consonants / C = { S F }
-    Stops / S = { p t k q }
-    Fricatives / F = { f s x h }
-    Vowels / V = { a e i o u }
-Syllables:
-    Open / O = { [CV / VC] }
-    Closed / X = { CVC }
-    Long / L = { [CVV / VVC / CVVC] }
-Words:
-    Disyllabic / D = { OX }
-    Trisyllabic / T = { OXL }
-Rules:
-    SF > SS
-    qi!
-    tx!
-`;
+// const input = `
+// Phonemes:
+//     p t k q f s x h a e i o u
+// Classes:
+//     Consonants / C = { S F }
+//     Stops / S = { p t k q }
+//     Fricatives / F = { f s x h }
+//     Vowels / V = { a e i o u }
+// Syllables:
+//     Open / O = { [CV / VC] }
+//     Closed / X = { CVC }
+//     Long / L = { [CVV / VVC / CVVC] }
+// Words:
+//     Disyllabic / D = { OX }
+//     Trisyllabic / T = { OXL }
+// Rules:
+//     SF > SS
+//     qi!
+//     tx!
+// `;
 
-const tokens = lexer.run(input);
-const ast = parser.run(tokens);
-const state = analyzer.run(ast);
-console.log(JSON.stringify(state, null, 2));
+// const tokens = lexer.run(input);
+// const ast = parser.run(tokens);
+// const state = analyzer.run(ast);
+// console.log(JSON.stringify(state, null, 2));

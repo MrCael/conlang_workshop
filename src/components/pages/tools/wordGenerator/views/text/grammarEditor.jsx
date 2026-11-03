@@ -7,9 +7,10 @@ import { EditorView, keymap } from "@codemirror/view";
 
 /* Internal Imports */
 import { grammarEditorExtensions } from "./grammarEditorExtensions";
+import { wordGeneratorInterpreter } from "../../../../../../interpreters/wordGeneratorInterpreter";
 import "./grammarEditor.css";
 
-export function GrammarEditor() {
+export function GrammarEditor({ setActiveState }) {
     const [draft, setDraft] = useState(() => localStorage.getItem("wordGeneratorDraft") ?? "Phonemes:\n\nClasses:\n\nSyllables:\n\nWords:\n\nRules:\n");
 
     const editorRef = useRef(null);
@@ -27,8 +28,8 @@ export function GrammarEditor() {
     }, [timeoutRef.current]);
 
     const onSave = useMemo(() => {
-        return () => { console.log("Saving..."); };
-    }, []);
+        return (text) => setActiveState(wordGeneratorInterpreter(text));
+    }, [setActiveState]);
 
     useEffect(() => {
         const state = EditorState.create({

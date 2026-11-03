@@ -1,7 +1,7 @@
 import React from "react";
 
 /* External Functions */
-import { useState, createContext, useRef } from "react";
+import { useState } from "react";
 
 /* Internal Components */
 import { VisualDisplay } from "./views/visual/visualDisplay";
@@ -30,7 +30,7 @@ export function WordGenerator() {
                         </button> */}
                     </div>
                 </div>
-                {openDisplay === "VISUAL" ? <VisualDisplay /> : <GrammarEditor />}
+                {openDisplay === "VISUAL" ? <VisualDisplay /> : <GrammarEditor setActiveState={setActiveState} />}
             </div>
             <div className="flex flex-col col-span-1 gap-2 min-h-0 min-w-0">
                 <div className="flex flex-row justify-between items-center">

@@ -67,11 +67,19 @@
 
 /* Matching brackets */
 .cm-editor .cm-matchingBracket {
+    @apply bg-transparent!;
+}
+
+.cm-editor.cm-focused .cm-matchingBracket {
     @apply bg-transparent! font-bold;
 }
 
 /* Non-matching brackets */
 .cm-editor .cm-nonmatchingBracket {
+    @apply bg-transparent!;
+}
+
+.cm-editor.cm-focused .cm-nonmatchingBracket {
     @apply bg-transparent! underline decoration-wavy decoration-1 underline-offset-4;
 }
 

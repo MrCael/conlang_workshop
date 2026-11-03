@@ -584,7 +584,8 @@ export class WordGeneratorParser extends Parser {
             this.tokens.next();
 
             return [this.rule(), ...this.ruleListTail()];
-        } else this.error();
+        } else if (this.test("EOF")) return [];
+        else this.error();
     }
 
     ruleListTail() {
