@@ -23,7 +23,7 @@
 
 /* Gutter */
 .cm-editor .cm-gutters {
-    @apply bg-violet-400 text-slate-800 border-r-0;
+    @apply bg-violet-300 text-slate-800 border-r-0;
 }
 
 /* Line numbers */
@@ -33,11 +33,20 @@
 
 /* Active line */
 .cm-editor .cm-activeLine {
+    @apply bg-transparent;
+}
+
+.cm-editor.cm-focused .cm-activeLine {
     @apply bg-violet-200/50;
 }
 
 /* Active line number */
 .cm-editor .cm-activeLineGutter {
+    @apply bg-transparent;
+}
+
+
+.cm-editor.cm-focused .cm-activeLineGutter {
     @apply bg-violet-200;
 }
 

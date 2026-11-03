@@ -1,20 +1,53 @@
 import React from "react"
 
-import { useEffect, useRef } from "react";
+/* External Imports */
+import { useEffect, useRef, useState, useMemo } from "react";
 import { EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 
+/* Internal Imports */
 import { grammarEditorExtensions } from "./grammarEditorExtensions";
-
 import "./grammarEditor.css";
 
 export function GrammarEditor() {
+    const [draft, setDraft] = useState(() => localStorage.getItem("wordGeneratorDraft") ?? "Phonemes:\n\nClasses:\n\nSyllables:\n\nWords:\n\nRules:\n");
+
     const editorRef = useRef(null);
+    const timeoutRef = useRef(null);
+
+    const onDraftChange = useMemo(() => {
+        return (text) => {
+            setDraft(text);
+            clearTimeout(timeoutRef.current);
+
+            timeoutRef.current = setTimeout(() => {
+                localStorage.setItem("wordGeneratorDraft", text);
+            }, 500);
+        };
+    }, [timeoutRef.current]);
+
+    const onSave = useMemo(() => {
+        return () => { console.log("Saving..."); };
+    }, []);
 
     useEffect(() => {
         const state = EditorState.create({
-            doc: "Hello, CodeMirror!",
-            extensions: grammarEditorExtensions,
+            doc: draft,
+            extensions: [
+                keymap.of([
+                    {
+                        key: "Mod-s",
+                        run: (view) => {
+                            onSave(view.state.doc.toString());
+                            return true;
+                        }
+                    }
+                ]),
+                EditorView.updateListener.of((update) => {
+                    if (update.docChanged) onDraftChange(update.state.doc.toString());
+                }),
+                ...grammarEditorExtensions
+            ]
         });
 
         const view = new EditorView({
