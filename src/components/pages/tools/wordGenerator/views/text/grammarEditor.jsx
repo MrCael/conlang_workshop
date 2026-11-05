@@ -10,7 +10,8 @@ import { grammarEditorExtensions } from "./grammarEditorExtensions";
 import { wordGeneratorInterpreter } from "../../../../../../interpreters/wordGeneratorInterpreter";
 import "./grammarEditor.css";
 
-export function GrammarEditor({ setActiveState }) {
+export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChanges }) {
+    /* I think I want a better way to store drafts */
     const [draft, setDraft] = useState(() => localStorage.getItem("wordGeneratorDraft") ?? "Phonemes:\n\nClasses:\n\nSyllables:\n\nWords:\n\nRules:\n");
 
     const editorRef = useRef(null);
@@ -20,6 +21,7 @@ export function GrammarEditor({ setActiveState }) {
         return (text) => {
             setDraft(text);
             clearTimeout(timeoutRef.current);
+            setHasUnsavedChanges(true);
 
             timeoutRef.current = setTimeout(() => {
                 localStorage.setItem("wordGeneratorDraft", text);
@@ -28,8 +30,13 @@ export function GrammarEditor({ setActiveState }) {
     }, [timeoutRef.current]);
 
     const onSave = useMemo(() => {
-        return (text) => setActiveState(wordGeneratorInterpreter(text));
-    }, [setActiveState]);
+        return (text) => {
+            setDraft(text);
+            setActiveState(wordGeneratorInterpreter(text));
+            setActiveText(text);
+            setHasUnsavedChanges(false);
+        };
+    }, [setActiveState, setActiveText, setHasUnsavedChanges]);
 
     useEffect(() => {
         const state = EditorState.create({

@@ -23,12 +23,12 @@ export class WordGeneratorAnalyzer extends Analyzer {
     constructor() {
         super("analyzeWordGenerator");
 
-        this.idTrie = new Trie();
         this.finalAst = {}
     }
 
     analyzeWordGenerator(ast) {
         /* Check for duplicate identifiers */
+        this.idTrie = new Trie();
         this.buildIdTrie(ast);
 
         /* Class Analysis */

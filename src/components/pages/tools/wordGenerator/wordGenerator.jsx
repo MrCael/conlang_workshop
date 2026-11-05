@@ -1,17 +1,21 @@
 import React from "react";
 
-/* External Functions */
-import { useState } from "react";
+/* External Imports */
+import { useState, useEffect } from "react";
+import { Dot } from "lucide-react";
 
-/* Internal Components */
+/* Internal Imports */
 import { VisualDisplay } from "./views/visual/visualDisplay";
 import { GrammarEditor } from "./views/text/grammarEditor";
+import { cn } from "../../../../functions/utils";
 
 // export const WordGeneratorContext = createContext();
 
 export function WordGenerator() {
     /* Revised State Variables */
     const [activeState, setActiveState] = useState({ phonemes: [], classes: [], syllableStructures: [], wordStructures: [], rules: [] });
+    const [activeText, setActiveText] = useState("");
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [openDisplay, setOpenDisplay] = useState("VISUAL");
 
     return (
@@ -22,7 +26,8 @@ export function WordGenerator() {
                         Word Generator
                     </h1>
                     <div className="flex flex-row gap-2">
-                        <button onClick={() => setOpenDisplay(openDisplay === "VISUAL" ? "TEXT" : "VISUAL")} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
+                        <button onClick={() => setOpenDisplay(openDisplay === "VISUAL" ? "TEXT" : "VISUAL")} className={cn(openDisplay === "VISUAL" && hasUnsavedChanges ? "pr-3 pl-2" : "px-3", "flex flex-row items-center gap-0.5 bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 py-2 cursor-pointer outline-none transition-colors duration-200")}>
+                            {openDisplay === "VISUAL" && hasUnsavedChanges && <Dot size={50} className="-m-4" />}
                             Toggle Display
                         </button>
                         {/* <button onClick={resetDisplay} className="bg-violet-400 hover:bg-violet-500 focus:bg-violet-500 rounded-full text-slate-50 px-3 py-2 cursor-pointer outline-none transition-colors duration-200">
@@ -30,7 +35,7 @@ export function WordGenerator() {
                         </button> */}
                     </div>
                 </div>
-                {openDisplay === "VISUAL" ? <VisualDisplay /> : <GrammarEditor setActiveState={setActiveState} />}
+                {openDisplay === "VISUAL" ? <VisualDisplay /> : <GrammarEditor setActiveState={setActiveState} setActiveText={setActiveText} setHasUnsavedChanges={setHasUnsavedChanges} />}
             </div>
             <div className="flex flex-col col-span-1 gap-2 min-h-0 min-w-0">
                 <div className="flex flex-row justify-between items-center">
