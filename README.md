@@ -34,6 +34,7 @@ These are some potential UI/UX fixes/features to add:
 - Create a new homepage (Don't do this until the entire website takes shape. That way I'll know what to include.)
 - Organize `db_architecture.md`
 - Make sure authentication works somehow
+- Add a diagnostic panel bellow text editors
 
 ### Small
 

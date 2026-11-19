@@ -6,6 +6,7 @@ class Lexer {
     constructor(..._fsms) {
         this.fsms = [..._fsms];
         this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+        this.diagnostics = [];
     }
 
     /* This function takes an input string and separates it into individual graphemes for processing */
@@ -13,19 +14,22 @@ class Lexer {
         return [...this.segmenter.segment(inputString)].map((segment) => segment.segment);
     }
 
+    /* This function adds a diagnostic */
+    addDiagnostic(from, to, tokenValue) {
+        this.diagnostics.push({ from, to, severity: "ERROR", code: "UNDEFINED_TOKEN", message: `Undefined token: ${tokenValue}`, source: "LEXER" });
+    }
+
     /* This function takes an input string and returns a list of tokens */
     run(inputString) {
         const graphemes = this.graphemes(inputString);
         const tokens = [];
-        let lineNum = 1;
-        let charNum = 1;
-        let token;
+        let tokenStart = 0;
 
         /*
             Loop until reaching an undefined token or the end of the input
             On first check token?.type is undefined and undefined !== "UNDEFINED" is true
         */
-        while (token?.type !== "UNDEFINED" && graphemes.length > 0) {
+        while (graphemes.length > 0) {
             /* Initialize longestResult as an undefined token with an emtpy string as the value */
             let longestResult = { type: "UNDEFINED", value: "", length: 0 };
 
@@ -37,14 +41,15 @@ class Lexer {
                 if (result.length > longestResult.length || (longestResult.type === "UNDEFINED" && result.type !== "UNDEFINED")) longestResult = result;
             }
 
-            /* Set the current token to the longest result with the current line and character numbers */
-            token = { ...longestResult, lineNum, charNum };
+            /* Calculate the start and end positions of the token for the CodeMirror editor to display errors */
+            const from = tokenStart;
+            const to = tokenStart + longestResult.value.length;
+            let token = { ...longestResult, from, to };
 
-            /* If the token contains newline characters, update lineNum and reset charNum. Otherwise increment charNum for next token */
-            if (token.type === "WHITESPACE" && token.value.includes("\n")) {
-                lineNum += token.value.split("\n").length - 1;
-                charNum = 1;
-            } else charNum += token.length;
+            tokenStart = to;
+
+            /* Add diagnostic if token is undefined */
+            if (token.type === "UNDEFINED") this.addDiagnostic(from, to, token.value);
 
             /* Remove token from front of inputString */
             for (let i = 0; i < token.length; i++) graphemes.shift();
@@ -53,9 +58,9 @@ class Lexer {
             if (token.type !== "WHITESPACE") tokens.push(token);
         }
 
-        if (tokens.at(-1).type !== "UNDEFINED") tokens.push({ type: "EOF", value: "", lineNum, charNum });
+        tokens.push({ type: "EOF", value: "", from: inputString.length, to: inputString.length });
         
-        return tokens;
+        return { tokens, diagnostics: this.diagnostics };
     }
 }
 
@@ -67,10 +72,7 @@ export class WordGeneratorLexer extends Lexer {
 
 // const testLexer = new WordGeneratorLexer();
 
-// const input = `
-// Rules:
-//     mn > mn, qi! td !
-// `;
+// const input = "C   V\n$T\u0303";
 
 // const tokens = testLexer.run(input);
 // console.log(JSON.stringify(tokens, null, 2));

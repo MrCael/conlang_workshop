@@ -13,9 +13,11 @@ import "./grammarEditor.css";
 export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChanges }) {
     /* I think I want a better way to store drafts */
     const [draft, setDraft] = useState(() => localStorage.getItem("wordGeneratorDraft") ?? "Phonemes:\n\nClasses:\n\nSyllables:\n\nWords:\n\nRules:\n");
+    const [diagnostics, setDiagnostics] = useState([]);
 
     const editorRef = useRef(null);
     const timeoutRef = useRef(null);
+    const viewRef = useRef(null);
 
     const onDraftChange = useMemo(() => {
         return (text) => {
@@ -63,10 +65,21 @@ export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChan
             parent: editorRef.current,
         });
 
+        viewRef.current = view;
+
         return () => {
             view.destroy();
+            viewRef.current = null;
         };
     }, []);
+
+    useEffect(() => {
+        if (!viewRef.current) return;
+
+        viewRef.current.dispatch({
+            effects: setDiagnostics(viewRef.current.state, diagnostics)
+        });
+    }, [diagnostics]);
 
     return (
         <div className="flex-1 min-h-0 min-w-0 relative rounded-4xl bg-slate-50 overflow-hidden">

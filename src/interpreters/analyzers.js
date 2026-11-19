@@ -4,18 +4,19 @@ class Analyzer {
     constructor(_analyze) {
         this.analyze = this[_analyze];
         this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+        this.diagnostics = [];
     }
 
     graphemes(inputString) {
         return [...this.segmenter.segment(inputString)].map((segment) => segment.segment);
     }
 
-    error(lineNum, charNum, error) {
-        throw new Error(`Error at line ${lineNum} character ${charNum}: ${error}`);
+    addDiagnostic(from, to, severity, code, message) {
+        this.diagnostics.push({ from, to, severity, code, message, source: "ANALYZER" });
     }
 
     run(ast) {
-        return this.analyze(ast);
+        return { state: this.analyze(ast), diagnostics: this.diagnostics };
     }
 }
 
