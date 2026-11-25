@@ -15,6 +15,12 @@ Decisions made: lint **live while typing and on save** (save is blocked if there
 
 Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also UTF-16, so keep it that way and don't switch to grapheme counts.
 
+**Warnings and info (steps 9–12).** Steps 1–8 only cover errors. Steps 9–12 add **warnings**, for likely mistakes that don't block saving, and **info** alerts, for redundancy and style notes. The generator doesn't exist yet, so these semantics were decided up front:
+- Generation always starts from **Words**. A syllable structure that no word uses is never generated.
+- `?N` is a probability with **0 ≤ N ≤ 1** (`C?0.3` = 30%). The lexer already accepts decimals and can't produce negative numbers.
+- A weight may be 0 (that's a warning). If every option in one pick has weight 0, that's an error.
+- `*` and `+` are shorthand for `{0,}` and `{1,}`.
+
 ---
 
 ## Steps
@@ -68,6 +74,75 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 - On Mod-S: run the interpreter, call `forceLinting(view)` to refresh the underlines, and only call `setActiveState` if there are no errors (that's what blocks the save).
 - Remove the broken `useEffect` that dispatches `setDiagnostics`. It's never imported, and the name clashes with the `useState` setter. Remove the `diagnostics` state too.
 
+### 9. Parser: `*` / `+` shorthands and the spans the new checks need ([parsers.js](src/interpreters/parsers.js))
+- Grammar: `repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | STAR optional | PLUS optional | lambda`.
+  - `*` produces `{ min: 0, max: null }` and `+` produces `{ min: 1, max: null }`. These are the same node shapes as `{0,}` and `{1,}`, plus a `shorthand: true` flag so `SHORTHAND_AVAILABLE` skips them.
+  - The lexer already has `Star` and `Plus` FSMs.
+- Update `sets`:
+  - Add `STAR` and `PLUS` to `repetition.first`.
+  - Add them to every follow set that lists `LEFT_BRACE` as the start of a repetition (`elementBase`, `group`, `choice`, `optional`).
+  - Update the grammar comment block too.
+- `optional()` returns `probability` as a token `{ value: Number, from, to }`. It also adds `optionalSpan`, which runs from `?` through the number.
+- `repetition()` keeps `min`/`max` as tokens and adds `repetitionSpan`, which runs from `{` to `}` (or covers the `*`/`+` token).
+- `wordGeneratorParser()` records two new fields:
+  - `ast.sections = [{ heading: token, key, count }]`. Capture the heading token *before* calling `this[key]()`.
+  - `ast.end`: the EOF token's `from`.
+- In the analyzer, `stripSpan`/`assignElementIds` unwrap these tokens back to plain numbers, and `sections`/`end` stay out of the active state.
+
+### 10. Analyzer: error phase, then lint phase ([analyzers.js](src/interpreters/analyzers.js))
+- The **error phase** (the existing checks) also gets the number checks below (`INVALID_VALUE`, `INVALID_WEIGHT`, `INVALID_RANGE`).
+- After `segmentRules`, call `lintWordGenerator(ast)` **only if the analyzer has reported no errors**. Otherwise partial data (dropped entries, cycles) causes false "unused" or "single element" notes. The lint phase runs before `assignIds`, while tokens still have spans. Pass `"warning"`/`"info"` to the existing `addDiagnostic`.
+- Shared helpers, each built once per run:
+  - `elementKey(element)`: a canonical string with no spans, used to compare structures and alternatives.
+  - `referenceIndex(ast)`: maps each identifier to the tokens that reference it. Used by the `UNUSED_*` checks.
+  - `expandClass(id)`: the class's phoneme set, memoized. It's safe because the lint phase only runs once there are no cycles.
+  - `producibleSet(ast)`: the phonemes reachable from Words through syllables and classes, plus replace-rule outputs. Used by `UNREACHABLE_RULE`.
+
+**New errors** (number validation)
+| Code | Trigger | Span |
+|---|---|---|
+| `INVALID_VALUE` | `?N` with N > 1 | probability token |
+| `INVALID_WEIGHT` | Every member of a class, every alternative of a choice, or every word structure has weight 0. This error replaces that group's `ZERO_WEIGHT` warnings | class name / choice / `Words` heading |
+| `INVALID_RANGE` | A repetition with min > max, or a count that isn't an integer | repetition marker |
+
+**Warnings**
+| Code | Trigger | Span |
+|---|---|---|
+| `EMPTY_SECTION` | A section heading with no items | heading token |
+| `NO_WORDS` | No `Words` section at all, so nothing gets generated. Skipped for a blank document (no sections) | zero-width at `ast.end` |
+| `ZERO_WEIGHT` | Weight `0` on a member, alternative or word structure | weight token |
+| `NEVER_GENERATED` | `?0`, `{0}` or `{0,0}` | the `?…` / `{…}` marker |
+| `OVERLAPPING_MEMBER` | A class reaches the same phoneme in two ways, e.g. `{ S p }` where `S` contains `p`, or two subclasses that overlap | the later member that causes the overlap |
+| `SHARED_TRANSCRIPTION` | Two phonemes have the same transcription, counting the default (a phoneme without a symbol is transcribed as its own character). Only an **explicit** transcription token is ever flagged, never a phoneme without a symbol. `ʃ/s` + `s` flags the `s` in `ʃ/s`. `ʃ/sh` + `s/sh` flags the later `sh` | an explicit transcription token |
+| `DUPLICATE_ALTERNATIVE` | Two alternatives in one choice have the same elements (weights are ignored) | the later alternative |
+| `NO_OP_RULE` | `a > a`: the input and output segment to the same IDs | rule |
+| `DUPLICATE_RULE` | The same rule (same type and segmented IDs) appears twice | the later rule |
+
+**Info**
+| Code | Trigger | Span |
+|---|---|---|
+| `UNUSED_PHONEME` | No class, structure or rule references the phoneme's character | character token |
+| `UNUSED_CLASS` | No class, structure or rule references the class's identifier | class name |
+| `UNUSED_SYLLABLE` | No word structure references the syllable structure | syllable name |
+| `IDENTICAL_CLASS` | The same member list as an earlier class, comparing **members as written plus their weights**, ignoring order and without expanding nested classes | the later class name |
+| `IDENTICAL_STRUCTURE` | A syllable or word structure has the same elements as an earlier structure of the same kind | the later structure name |
+| `SINGLE_ALTERNATIVE_CHOICE` | `[CV]` (only one alternative) | choice |
+| `SINGLE_ELEMENT_GROUP` | `(C)` or `(C)?`. Checked **after** segmentation, so `(CV)` isn't flagged | group |
+| `REDUNDANT_REPETITION` | `{1}` or `{1,1}` | repetition marker |
+| `REDUNDANT_OPTIONAL` | `?` together with a repetition whose min is 0 (`C?{0,2}`, `C?*`), or `?1` | `?` marker |
+| `UNREACHABLE_RULE` | A rule segment that no word can produce. A segment is a phoneme, or a class none of whose phonemes can be produced. Replace-rule outputs count as producible. Skipped when `NO_WORDS` applies | the offending segment token |
+| `SHADOWED_REJECT` | `ab !` when a reject rule for a contiguous sub-sequence, e.g. `a !`, already exists | the longer rule |
+| `REDUNDANT_SYMBOL` | `p/p` (an explicit transcription equal to the character, which is already the default) or `Vowels / Vowels` | symbol token |
+| `SHORTHAND_AVAILABLE` | `{0,}` (suggest `*`) or `{1,}` (suggest `+`) | repetition marker |
+
+### 11. Dedupe by severity ([wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js))
+- `filterAndSortDiagnostics` keeps one diagnostic per span. Make the highest severity win (error > warning > info), and use stage order only as a tiebreak. Example: in `p/p`, where another phoneme also transcribes to `p`, `REDUNDANT_SYMBOL` (info) and `SHARED_TRANSCRIPTION` (warning) land on the same token, so the warning should win.
+- Add the new codes to the diagnostic code list comment.
+
+### 12. Editor
+- No changes. `toCodeMirrorDiagnostics` already passes `warning`/`info` through, and Mod-S only blocks on `error`.
+- Warnings and info only appear in documents with no errors, because the analyzer is skipped when the lexer or parser reports an error (step 6).
+
 ---
 
 ## Verification
@@ -80,3 +155,11 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 - Text with multi-codepoint graphemes (e.g. `t̃`) before an error: the underline is still aligned.
 - Edit repeatedly: the diagnostic count doesn't grow (confirms step 1's reset).
 - Mod-S with errors present: the active state doesn't change.
+- Warnings and info (steps 9–12): one minimal snippet per code. Each shows exactly that diagnostic, on the expected span. Also check:
+  - `(CV)` gives no `SINGLE_ELEMENT_GROUP`.
+  - `C*` and `V+` parse with no diagnostics, and `C{0,}` and `V{1,}` give `SHORTHAND_AVAILABLE`.
+  - `ʃ/s` together with a plain `s` flags only the `s` in `ʃ/s`.
+  - A blank document gives no `NO_WORDS`.
+  - A class whose members all have weight 0 gives one `INVALID_WEIGHT` and no `ZERO_WEIGHT`.
+  - Mod-S succeeds when only warnings and info are present.
+  - Warnings disappear while there's a syntax error and come back once it's fixed.
