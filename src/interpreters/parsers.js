@@ -41,8 +41,8 @@
     elementBase -> ID | group | choice
     group -> LEFT_PAREN element sequence RIGHT_PAREN
     choice -> LEFT_BRACKET alternative choiceListTail RIGHT_BRACKET
-    repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | lambda
-    repetitionRange -> NUMBER repetitionMax | lambda
+    repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | STAR optional | PLUS optional | lambda
+    repetitionRange -> COMMA repetitionMax | lambda
     repetitionMax -> NUMBER | lambda
     optional -> QMARK (NUMBER) | lambda
 
@@ -150,18 +150,18 @@ const sets = {
     },
     elementBase: {
         first: ["ID", "LEFT_PAREN", "LEFT_BRACKET"],
-        follow: ["QMARK", "LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
+        follow: ["QMARK", "LEFT_BRACE", "STAR", "PLUS", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
     group: {
         first: ["LEFT_PAREN"],
-        follow: ["QMARK", "LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
+        follow: ["QMARK", "LEFT_BRACE", "STAR", "PLUS", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
     choice: {
         first: ["LEFT_BRACKET"],
-        follow: ["QMARK", "LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
+        follow: ["QMARK", "LEFT_BRACE", "STAR", "PLUS", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
     repetition: {
-        first: ["LEFT_BRACE"], /* lambda */
+        first: ["LEFT_BRACE", "STAR", "PLUS"], /* lambda */
         follow: ["ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
     repetitionRange: {
@@ -174,7 +174,7 @@ const sets = {
     },
     optional: {
         first: ["QMARK"], /* lambda */
-        follow: ["LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
+        follow: ["LEFT_BRACE", "STAR", "PLUS", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
     choiceListTail: {
         first: ["SLASH"], /* lambda */
@@ -465,6 +465,11 @@ export class Parser {
         return this.tokens.current.type;
     }
 
+    /* Convert a NUMBER token's string value to a number, keeping its span */
+    numberToken(token) {
+        return { ...token, value: Number(token.value) };
+    }
+
     /*
         Add a diagnostic for the current token
         If the input ended unexpectedly or a token is missing (`missing` is true), the diagnostic is a zero-width marker placed directly after the last consumed token instead of on the current token (or the end of the document)
@@ -524,7 +529,7 @@ export class WordGeneratorParser extends Parser {
         Sections must appear once each, in order. An out-of-order or duplicate heading is reported, but its section is still parsed so errors inside it are found, and its items are appended to the matching AST list
     */
     wordGeneratorParser() {
-        const ast = Object.fromEntries(SECTIONS.map((section) => [section.key, []]));
+        const ast = { ...Object.fromEntries(SECTIONS.map((section) => [section.key, []])), sections: [], end: 0 };
         let lastSectionIndex = -1;
         const seenSections = new Set();
 
@@ -553,8 +558,16 @@ export class WordGeneratorParser extends Parser {
             seenSections.add(heading);
             lastSectionIndex = Math.max(lastSectionIndex, sectionIndex);
 
-            ast[key].push(...this[key]());
+            /* Record each heading with its item count, so the analyzer can point at the heading of an empty section */
+            const headingToken = this.getToken();
+            const items = this[key](); /* Run the production for the current section */
+
+            ast.sections.push({ heading: headingToken, key, count: items.length });
+            ast[key].push(...items);
         }
+
+        /* The position of the end of the document, for diagnostics about something missing from the whole document */
+        ast.end = this.tokens.current.from;
 
         return ast;
     }
@@ -762,16 +775,33 @@ export class WordGeneratorParser extends Parser {
         return { type: "CHOICE", alternatives, ...this.span(from) };
     }
 
+    /*
+        `min` and `max` are number tokens ({ value: Number, from, to }), and `max` is null when the repetition is unbounded
+        `repetitionSpan` covers the whole repetition marker: `{` through `}`, or the `*` / `+` token
+        `*` and `+` are shorthand for `{0,}` and `{1,}`. Their `min` token spans the shorthand token, and `shorthand` marks them so they aren't suggested as shorthands
+    */
     repetition() {
         if (this.test("LEFT_BRACE")) {
+            const { from } = this.getTokenPosition();
             this.advance();
 
-            const min = Number(this.match("NUMBER").value);
+            const min = this.numberToken(this.match("NUMBER"));
             const max = this.repetitionRange(min);
 
             this.match("RIGHT_BRACE");
 
-            return { min, max, ...this.optional() };
+            const repetitionSpan = this.span(from);
+
+            return { min, max, repetitionSpan, ...this.optional() };
+        } else if (this.test("STAR", "PLUS")) {
+            const isStar = this.test("STAR");
+            const shorthandToken = this.getToken();
+            this.advance();
+
+            const min = { value: isStar ? 0 : 1, from: shorthandToken.from, to: shorthandToken.to };
+            const repetitionSpan = { from: shorthandToken.from, to: shorthandToken.to };
+
+            return { min, max: null, shorthand: true, repetitionSpan, ...this.optional() };
         }
 
         /* Optional: an unexpected token is left for the parent production to report with a more specific message */
@@ -789,7 +819,7 @@ export class WordGeneratorParser extends Parser {
 
     repetitionMax() {
         if (this.test(...sets.repetitionMax.first)) {
-            const max = Number(this.getTokenValue());
+            const max = this.numberToken(this.getToken());
             this.advance();
 
             return max;
@@ -797,22 +827,27 @@ export class WordGeneratorParser extends Parser {
         else return this.recover("repetitionMax", sets.repetitionMax.first, null);
     }
 
+    /*
+        `probability` is a number token ({ value: Number, from, to }), or null if no number follows the `?`
+        `optionalSpan` covers the `?` through the number, or is null if there is no `?`
+    */
     optional() {
         if (this.test("QMARK")) {
+            const { from } = this.getTokenPosition();
             this.advance();
 
             /* Consider separating this into a dedicated production */
             let probability = null;
             if (this.test("NUMBER")) {
-                probability = Number(this.getTokenValue());
+                probability = this.numberToken(this.getToken());
                 this.advance();
             }
 
-            return { optional: true, probability };
+            return { optional: true, probability, optionalSpan: this.span(from) };
         }
 
         /* Optional: an unexpected token is left for the parent production to report with a more specific message */
-        return { optional: false, probability: null };
+        return { optional: false, probability: null, optionalSpan: null };
     }
 
     /* Choices */

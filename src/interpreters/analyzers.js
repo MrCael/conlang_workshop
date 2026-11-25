@@ -39,8 +39,19 @@ const TYPE_LABELS = {
 };
 
 /* Remove the source position fields from a node so they don't end up in the active state */
-function stripSpan({ from, to, error, ...rest }) {
+function stripSpan({ from, to, error, optionalSpan, repetitionSpan, ...rest }) {
     return rest;
+}
+
+/* Unwrap an element's number tokens (`?` probability, repetition min / max) back to plain numbers, or null if absent */
+function unwrapNumbers(element) {
+    const unwrapped = { ...element };
+
+    if ("probability" in unwrapped) unwrapped.probability = unwrapped.probability?.value ?? null;
+    if ("min" in unwrapped) unwrapped.min = unwrapped.min?.value ?? null;
+    if ("max" in unwrapped) unwrapped.max = unwrapped.max?.value ?? null;
+
+    return unwrapped;
 }
 
 export class WordGeneratorAnalyzer extends Analyzer {
@@ -231,6 +242,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
                             value: id,
                             optional: isLast ? current.optional : false,
                             probability: isLast ? current.probability : null,
+                            optionalSpan: isLast ? current.optionalSpan : null,
                             from: id.from,
                             to: id.to
                         };
@@ -458,7 +470,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
     /* Traverse an element and assign IDs to entries */
     assignElementIds(element) {
-        const bareElement = stripSpan(element);
+        const bareElement = unwrapNumbers(stripSpan(element));
 
         switch (bareElement.type) {
             case "ENTRY": {
