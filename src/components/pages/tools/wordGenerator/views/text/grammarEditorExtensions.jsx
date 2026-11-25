@@ -6,6 +6,8 @@ import { lintGutter, linter } from "@codemirror/lint";
 
 /* Internal Imports */
 import { grammarEditorTheme } from "./grammarEditorTheme";
+import { toCodeMirrorDiagnostics } from "./toCodeMirrorDiagnostics";
+import { wordGeneratorInterpreter } from "../../../../../../interpreters/wordGeneratorInterpreter";
 
 export const grammarEditorExtensions = [
     lineNumbers(),
@@ -17,6 +19,7 @@ export const grammarEditorExtensions = [
     bracketMatching(),
     foldGutter(),
 
+    linter((view) => toCodeMirrorDiagnostics(wordGeneratorInterpreter(view.state.doc.toString()).diagnostics, view.state.doc.length), { delay: 300 }),
     lintGutter(),
 
     history(),

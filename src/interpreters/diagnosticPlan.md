@@ -31,7 +31,7 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 - Change `match()` so that on success it **returns the token and advances**, which removes the `match` → `getToken` → `next` triplets. On failure it reports the error and recovers (step 4).
 - Build a readable `message` in `addDiagnostic` from code, expected and actual, e.g. ``Expected `=` but found `{` ``.
 - **EOF placement:** for `UNEXPECTED_EOF`, use a zero-width range at `previousToken.to` (right after the last good token). Otherwise every EOF error lands at the very end of the document.
-- **Missing-token placement:** a failed `match()` mid-document is reported as `UNEXPECTED_TOKEN` and underlines the token found where the expected one should be (e.g. the `{` in `C { p }`). It is not a zero-width `MISSING_TOKEN` marker. (A zero-width marker was tried and reverted.)
+- **Missing-token placement:** a failed `match()` mid-document is reported as `MISSING_TOKEN` with a zero-width range at `previousToken.to` (right after the last good token), and the message names what was found next, e.g. ``Missing `=` before `{` ``. Only `match()` does this. Failed production choices (`recover`/`recoverList`) are still `UNEXPECTED_TOKEN` and underline the offending token. At EOF, `UNEXPECTED_EOF` takes priority.
 - Fix `concatArrays`: it's called as `concatArrays(a, b)` but takes one array of arrays, so the expected lists currently come out as individual characters. Change it to `concatArrays(...arrays)`.
 
 ### 3. Store identifiers as tokens and fix the productions
@@ -74,7 +74,7 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 - Type valid grammar (the sample in the old analyzer harness): no diagnostics, and Mod-S updates the active state.
 - One error per stage. Check that the underline covers exactly the offending text:
   - lexer: stray `@`
-  - parser: `Consonants / C { p }` with the `=` missing (`UNEXPECTED_TOKEN` underlining the `{`)
+  - parser: `Consonants / C { p }` with the `=` missing (zero-width `MISSING_TOKEN` marker right after `C`)
   - analyzer: duplicate class identifier (underline on the identifier, not the start of the line)
 - Several syntax errors in one document: each one is reported once, with no crash and no cascade.
 - Text with multi-codepoint graphemes (e.g. `t̃`) before an error: the underline is still aligned.

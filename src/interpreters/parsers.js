@@ -4,13 +4,15 @@
 
     // Phonemes //
 
-    phonemes -> PHONEMES COLON phoneme phonemeListTail | lambda
+    phonemes -> PHONEMES COLON phonemeList | lambda
+    phonemeList -> phoneme phonemeListTail | lambda
     phonemeListTail -> comma phoneme phonemeListTail | lambda
     phoneme -> ID symbol
 
     // Classes //
 
-    classes -> CLASSES COLON class classListTail | lambda
+    classes -> CLASSES COLON classList | lambda
+    classList -> class classListTail | lambda
     classListTail -> class classListTail | lambda
     class -> ID symbol EQUALS LEFT_BRACE member memberListTail RIGHT_BRACE
 
@@ -27,7 +29,8 @@
 
     // Syllable Structures //
 
-    syllables -> SYLLABLES COLON syllable syllableListTail | lambda
+    syllables -> SYLLABLES COLON syllableList | lambda
+    syllableList -> syllable syllableListTail | lambda
     syllableListTail -> syllable syllableListTail | lambda
     syllable -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE
     sequence -> element sequence | lambda
@@ -50,13 +53,15 @@
 
     // Word Structures //
 
-    words -> WORDS COLON word wordListTail | lambda
+    words -> WORDS COLON wordList | lambda
+    wordList -> word wordListTail | lambda
     wordListTail -> word wordListTail | lambda
     word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE weight
 
     // Rules //
 
-    rules -> RULES COLON rule ruleListTail | lambda
+    rules -> RULES COLON ruleList | lambda
+    ruleList -> rule ruleListTail | lambda
     ruleListTail -> comma rule ruleListTail | lambda
     rule -> ID ruleBody
     ruleBody -> GREATER ID | BANG
@@ -71,6 +76,10 @@ const sets = {
         first: ["PHONEMES"], /* lambda */
         follow: ["CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF"]
     },
+    phonemeList: {
+        first: ["ID"], /* lambda */
+        follow: ["CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF"]
+    },
     phonemeListTail: {
         first: ["COMMA", "ID"], /* lambda */
         follow: ["CLASSES", "SYLLABLES", "WORDS", "RULES", "EOF"]
@@ -81,6 +90,10 @@ const sets = {
     },
     classes: {
         first: ["CLASSES"], /* lambda */
+        follow: ["SYLLABLES", "WORDS", "RULES", "EOF"]
+    },
+    classList: {
+        first: ["ID"], /* lambda */
         follow: ["SYLLABLES", "WORDS", "RULES", "EOF"]
     },
     classListTail: {
@@ -113,6 +126,10 @@ const sets = {
     },
     syllables: {
         first: ["SYLLABLES"], /* lambda */
+        follow: ["WORDS", "RULES", "EOF"]
+    },
+    syllableList: {
+        first: ["ID"], /* lambda */
         follow: ["WORDS", "RULES", "EOF"]
     },
     syllableListTail: {
@@ -171,6 +188,10 @@ const sets = {
         first: ["WORDS"],
         follow: ["RULES", "EOF"]
     },
+    wordList: {
+        first: ["ID"], /* lambda */
+        follow: ["RULES", "EOF"]
+    },
     wordListTail: {
         first: ["ID"], /* lambda */
         follow: ["RULES", "EOF"]
@@ -181,6 +202,10 @@ const sets = {
     },
     rules: {
         first: ["RULES"], /* lambda */
+        follow: ["EOF"]
+    },
+    ruleList: {
+        first: ["ID"], /* lambda */
         follow: ["EOF"]
     },
     ruleListTail: {
@@ -351,6 +376,19 @@ export class Parser {
         return this.recoverList(first, follow, tail);
     }
 
+    /*
+        Shared implementation for the optional item list of a section: list -> item listTail | lambda
+        A section may be empty, so its heading can be followed directly by another heading or EOF
+        A list can't start with a separator, so `Phonemes: , p` is still an error
+    */
+    sectionList(productionName, parseItem, parseTail) {
+        const { first, follow } = sets[productionName];
+
+        if (this.test(...first)) return [parseItem(), ...parseTail()];
+        if (this.test(...follow) || this.atSectionHeading()) return []; /* Out-of-order headings are reported by wordGeneratorParser */
+        return this.recoverList(first, follow, () => this.sectionList(productionName, parseItem, parseTail));
+    }
+
     /* Mark a node as malformed if any syntax error was found since `errorsBefore` (including suppressed ones) */
     flagErrors(node, errorsBefore) {
         if (this.errorCount > errorsBefore) node.error = true;
@@ -379,11 +417,11 @@ export class Parser {
     /*
         This function is used when a terminal is expected
         On success, consumes and returns the token
-        On failure, reports a diagnostic and treats the token as missing: nothing is consumed and a zero-width placeholder token is returned
+        On failure, reports a zero-width MISSING_TOKEN diagnostic directly after the last consumed token and treats the token as missing: nothing is consumed and a zero-width placeholder token is returned
     */
     match(...tokenTypes) {
         if (!this.test(...tokenTypes)) {
-            this.addDiagnostic("UNEXPECTED_TOKEN", tokenTypes);
+            this.addDiagnostic("MISSING_TOKEN", tokenTypes, null, true);
             return { value: "", ...this.emptySpan(), error: true };
         }
 
@@ -429,9 +467,9 @@ export class Parser {
 
     /*
         Add a diagnostic for the current token
-        If the input ended unexpectedly or a token is missing, the diagnostic is a zero-width marker placed directly after the last consumed token instead of on the current token (or the end of the document)
+        If the input ended unexpectedly or a token is missing (`missing` is true), the diagnostic is a zero-width marker placed directly after the last consumed token instead of on the current token (or the end of the document)
     */
-    addDiagnostic(code, expected, message = null) {
+    addDiagnostic(code, expected, message = null, missing = false) {
         /* Count every error, even suppressed ones, so malformed nodes can be flagged (see flagErrors) */
         this.errorCount++;
 
@@ -440,14 +478,14 @@ export class Parser {
         this.recoveryMatchesLeft = RECOVERY_MATCHES;
 
         const isEOF = this.getTokenType() === "EOF";
-        const position = isEOF ? this.emptySpan() : this.getTokenPosition();
+        const position = isEOF || missing ? this.emptySpan() : this.getTokenPosition();
         const actual = this.getTokenValue();
 
         this.diagnostics.push({
             ...position,
             severity: "error",
             code: isEOF ? "UNEXPECTED_EOF" : code,
-            message: message ?? this.formatMessage(isEOF, actual, expected),
+            message: message ?? this.formatMessage(isEOF, actual, expected, missing),
             actual,
             expected,
             source: "PARSER"
@@ -455,11 +493,12 @@ export class Parser {
     }
 
     /* Build a readable diagnostic message from the expected token types and the actual token value */
-    formatMessage(isEOF, actual, expected = []) {
+    formatMessage(isEOF, actual, expected = [], missing = false) {
         const expectedText = expected.map(describeTokenType).join(", ");
         const actualText = isEOF ? "end of input" : `\`${actual}\``;
 
         if (expected.length === 0) return `Unexpected ${actualText}`;
+        if (missing && !isEOF) return `Missing ${expected.length > 1 ? "one of " : ""}${expectedText} before ${actualText}`;
         return `Expected ${expected.length > 1 ? "one of " : ""}${expectedText} but found ${actualText}`;
     }
 
@@ -528,9 +567,13 @@ export class WordGeneratorParser extends Parser {
 
             this.match("COLON");
 
-            return [this.phoneme(), ...this.phonemeListTail()];
+            return this.phonemeList();
         } else if (this.test(...sets.phonemes.follow)) return [];
         else return this.recover("phonemes", concatArrays(sets.phonemes.first, sets.phonemes.follow), []);
+    }
+
+    phonemeList() {
+        return this.sectionList("phonemeList", () => this.phoneme(), () => this.phonemeListTail());
     }
 
     phonemeListTail() {
@@ -554,9 +597,13 @@ export class WordGeneratorParser extends Parser {
 
             this.match("COLON");
 
-            return [this.class(), ...this.classListTail()];
+            return this.classList();
         } else if (this.test(...sets.classes.follow)) return [];
         else return this.recover("classes", concatArrays(sets.classes.first, sets.classes.follow), []);
+    }
+
+    classList() {
+        return this.sectionList("classList", () => this.class(), () => this.classListTail());
     }
 
     classListTail() {
@@ -630,9 +677,13 @@ export class WordGeneratorParser extends Parser {
 
             this.match("COLON");
 
-            return [this.syllable(), ...this.syllableListTail()];
+            return this.syllableList();
         } else if (this.test(...sets.syllables.follow)) return [];
         else return this.recover("syllables", concatArrays(sets.syllables.first, sets.syllables.follow), []);
+    }
+
+    syllableList() {
+        return this.sectionList("syllableList", () => this.syllable(), () => this.syllableListTail());
     }
 
     syllableListTail() {
@@ -789,9 +840,13 @@ export class WordGeneratorParser extends Parser {
 
             this.match("COLON");
 
-            return [this.word(), ...this.wordListTail()];
+            return this.wordList();
         } else if (this.test(...sets.words.follow)) return [];
         else return this.recover("words", concatArrays(sets.words.first, sets.words.follow), []);
+    }
+
+    wordList() {
+        return this.sectionList("wordList", () => this.word(), () => this.wordListTail());
     }
 
     wordListTail() {
@@ -823,9 +878,13 @@ export class WordGeneratorParser extends Parser {
 
             this.match("COLON");
 
-            return [this.rule(), ...this.ruleListTail()];
+            return this.ruleList();
         } else if (this.test(...sets.rules.follow)) return [];
         else return this.recover("rules", concatArrays(sets.rules.first, sets.rules.follow), []);
+    }
+
+    ruleList() {
+        return this.sectionList("ruleList", () => this.rule(), () => this.ruleListTail());
     }
 
     ruleListTail() {
