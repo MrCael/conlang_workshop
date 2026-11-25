@@ -13,8 +13,8 @@ import { useWordGenerator } from "../../../../../../../functions/hooks";
 
 export function PhonotacticsSection() {
     const { visualState } = useWordGenerator();
-    const syllableStructures = visualState.syllableStructures;
-    const wordStructures = visualState.wordStructures;
+    const syllables = visualState.syllables;
+    const words = visualState.words;
 
     const [isOpen, setIsOpen] = useState(true);
     
@@ -45,7 +45,7 @@ export function PhonotacticsSection() {
                             <h3 className="font-semibold text-xl ml-5">
                                 Syllable Structures
                             </h3>
-                            {syllableStructures.length === 0 ? ( /* */
+                            {syllables.length === 0 ? ( /* */
                                 <div className="flex-1 flex flex-col gap-3 items-center justify-center bg-slate-200 rounded-3xl p-3 pl-4.5 text-base">
                                     <p className="text-center">
                                         You haven't added any syllable structures yet.<br />Add some now!

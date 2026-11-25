@@ -11,7 +11,7 @@ import { RulesSection } from "./sections/rulesSection";
 export const WordGeneratorContext = createContext();
 
 export function VisualDisplay() {
-    const emptyState = { phonemes: [], classes: [], syllableStructures: [], wordStructures: [], rules: [] };
+    const emptyState = { phonemes: [], classes: [], syllables: [], words: [], rules: [] };
 
     const [visualState, setVisualState] = useState(emptyState);
 
@@ -42,7 +42,7 @@ export function VisualDisplay() {
                 }),
                 classes: state.classes.map((_class) => {
                     /* Filter out deleted phoneme from the member list for this class */
-                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
+                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.reference !== id);
 
                     /* Push edited phoneme id to the list of members if assigned to this class */
                     if (assignedClassIds.includes(_class.id)) members.push({ type: "PHONEME", id, weight: 1 });
@@ -62,7 +62,7 @@ export function VisualDisplay() {
                 phonemes: state.phonemes.filter((phoneme) => phoneme.id !== id),
                 classes: state.classes.map((_class) => {
                     /* Filter out deleted phoneme from the member list for this class */
-                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.id !== id);
+                    const members = _class.members.filter((member) => member.type !== "PHONEME" || member.reference !== id);
 
                     /* Automatically hide members if last member was deleted */
                     return { ..._class, members, membersShown: members.length > 0 && _class.membersShown };
@@ -103,7 +103,7 @@ export function VisualDisplay() {
                 /* Filter out deleted class, and update all member lists for all other classes as necessary */
                 classes: state.classes.filter((_class) => _class.id !== id).map((_class) => {
                     /* Filter out deleted class from the member list for this class */
-                    const members = _class.members.filter((member) => member.type !== "CLASS" || member.id !== id);
+                    const members = _class.members.filter((member) => member.type !== "CLASS" || member.reference !== id);
 
                     /* Automatically hide members if last member was deleted */
                     return { ..._class, members, membersShown: members.length > 0 && _class.membersShown };

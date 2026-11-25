@@ -11,7 +11,7 @@
     // Classes //
 
     classes -> CLASSES COLON class classListTail | lambda
-    classListTail -> comma class classListTail | lambda
+    classListTail -> class classListTail | lambda
     class -> ID symbol EQUALS LEFT_BRACE member memberListTail RIGHT_BRACE
 
     // Members //
@@ -28,7 +28,7 @@
     // Syllable Structures //
 
     syllables -> SYLLABLES COLON syllable syllableListTail | lambda
-    syllableListTail -> comma syllable syllableListTail | lambda
+    syllableListTail -> syllable syllableListTail | lambda
     syllable -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE
     sequence -> element sequence | lambda
 
@@ -51,7 +51,7 @@
     // Word Structures //
 
     words -> WORDS COLON word wordListTail | lambda
-    wordListTail -> comma word wordListTail | lambda
+    wordListTail -> word wordListTail | lambda
     word -> ID symbol EQUALS LEFT_BRACE element sequence RIGHT_BRACE weight
 
     // Rules //
@@ -84,12 +84,12 @@ const sets = {
         follow: ["SYLLABLES", "WORDS", "RULES", "EOF"]
     },
     classListTail: {
-        first: ["COMMA", "ID"], /* lambda */
+        first: ["ID"], /* lambda */
         follow: ["SYLLABLES", "WORDS", "RULES", "EOF"]
     },
     class: {
         first: ["ID"],
-        follow: ["COMMA", "ID", "SYLLABLES", "WORDS", "RULES", "EOF"]
+        follow: ["ID", "SYLLABLES", "WORDS", "RULES", "EOF"]
     },
     memberListTail: {
         first: ["COMMA", "ID"], /* lambda */
@@ -116,12 +116,12 @@ const sets = {
         follow: ["WORDS", "RULES", "EOF"]
     },
     syllableListTail: {
-        first: ["COMMA", "ID"], /* lambda */
+        first: ["ID"], /* lambda */
         follow: ["WORDS", "RULES", "EOF"]
     },
     syllable: {
         first: ["ID"],
-        follow: ["COMMA", "ID", "WORDS", "RULES", "EOF"]
+        follow: ["ID", "WORDS", "RULES", "EOF"]
     },
     sequence: {
         first: ["ID", "LEFT_PAREN", "LEFT_BRACKET"], /* lambda */
@@ -147,6 +147,14 @@ const sets = {
         first: ["LEFT_BRACE"], /* lambda */
         follow: ["ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
     },
+    repetitionRange: {
+        first: ["COMMA"],
+        follow: ["RIGHT_BRACE"]
+    },
+    repetitionMax: {
+        first: ["NUMBER"],
+        follow: ["RIGHT_BRACE"]
+    },
     optional: {
         first: ["QMARK"], /* lambda */
         follow: ["LEFT_BRACE", "ID", "LEFT_PAREN", "LEFT_BRACKET", "RIGHT_BRACE", "RIGHT_PAREN", "COLON", "SLASH", "RIGHT_BRACKET"]
@@ -164,12 +172,12 @@ const sets = {
         follow: ["RULES", "EOF"]
     },
     wordListTail: {
-        first: ["COMMA", "ID"], /* lambda */
+        first: ["ID"], /* lambda */
         follow: ["RULES", "EOF"]
     },
     word: {
         first: ["ID"],
-        follow: ["COMMA", "ID", "RULES", "EOF"]
+        follow: ["ID", "RULES", "EOF"]
     },
     rules: {
         first: ["RULES"], /* lambda */
@@ -185,12 +193,47 @@ const sets = {
     },
     ruleBody: {
         first: ["GREATER", "BANG"],
-        follow: ["COMMA", "ID", "EOF"]
+        follow: ["ID", "EOF"]
     }
 };
 
-function concatArrays(arrays) {
-    return arrays.reduce((acc, curr) => [...new Set([...acc, ...curr])], []);
+/* Source text for each fixed token type, used to make diagnostic messages readable */
+const tokenSymbols = {
+    PHONEMES: "Phonemes",
+    CLASSES: "Classes",
+    SYLLABLES: "Syllables",
+    WORDS: "Words",
+    RULES: "Rules",
+    COLON: ":",
+    SEMICOLON: ";",
+    COMMA: ",",
+    PERIOD: ".",
+    EQUALS: "=",
+    SLASH: "/",
+    BANG: "!",
+    GREATER: ">",
+    PLUS: "+",
+    STAR: "*",
+    QMARK: "?",
+    LEFT_BRACE: "{",
+    RIGHT_BRACE: "}",
+    LEFT_BRACKET: "[",
+    RIGHT_BRACKET: "]",
+    LEFT_PAREN: "(",
+    RIGHT_PAREN: ")"
+};
+
+/* Descriptions for token types that don't have a single fixed spelling */
+const tokenDescriptions = { ID: "an identifier", NUMBER: "a number", EOF: "end of input" };
+
+/* Return a readable name for a token type, e.g. "EQUALS" -> "`=`" */
+function describeTokenType(tokenType) {
+    if (tokenType in tokenSymbols) return `\`${tokenSymbols[tokenType]}\``;
+    return tokenDescriptions[tokenType] ?? tokenType;
+}
+
+function concatArrays(...arrays) {
+    return [...new Set(arrays.flat())];
 }
 
 export class CustomIterator {
@@ -204,19 +247,156 @@ export class CustomIterator {
     }
 }
 
+/*
+    Number of terminals that must be matched successfully after an error before new errors are reported
+    A single match isn't enough: recovery can resume on a token that looks like the start of an item but is really leftover from the broken one
+*/
+const RECOVERY_MATCHES = 2;
+
+/*
+    Section headings in the order they must appear, with the AST key and production that parses each one
+    Headings are strong recovery points: error recovery never skips past one
+*/
+const SECTIONS = [
+    { heading: "PHONEMES", key: "phonemes" },
+    { heading: "CLASSES", key: "classes" },
+    { heading: "SYLLABLES", key: "syllables" },
+    { heading: "WORDS", key: "words" },
+    { heading: "RULES", key: "rules" }
+];
+
+const SECTION_HEADINGS = SECTIONS.map((section) => section.heading);
+
+/* List tails whose items make up a whole section. Any section heading ends these lists */
+const SECTION_LIST_TAILS = new Set(["phonemeListTail", "classListTail", "syllableListTail", "wordListTail", "ruleListTail"]);
+
 export class Parser {
     constructor(_initialProduction) {
         this.initialProduction = this[_initialProduction];
         this.tokens = new CustomIterator();
+        this.previousToken = null;
+        this.recoveryMatchesLeft = 0;
+        this.errorCount = 0;
         this.diagnostics = [];
     }
 
-    /* This function is used to test the token when a terminal is expected */
-    match(...tokenTypes) {
-        /* Add diagnostic if the current token type is not in the list of expected token types */
-        if ([...tokenTypes].every((tokenType) => tokenType !== this.getTokenType())) {
-            this.addDiagnostic("UNEXPECTED_TOKEN", this.getTokenValue(), tokenTypes);
+    /* Consume the current token, remembering it as the last consumed token for span calculations */
+    advance() {
+        this.previousToken = this.tokens.current;
+        this.tokens.next();
+    }
+
+    /* Return true if the current token is a section heading */
+    atSectionHeading() {
+        return this.test(...SECTION_HEADINGS);
+    }
+
+    /* Skip tokens until one of the given types, a section heading, or EOF */
+    skipUntil(tokenTypes) {
+        while (!this.test(...tokenTypes, ...SECTION_HEADINGS, "EOF")) {
+            this.previousToken = this.tokens.current;
+            this.tokens.next();
         }
+    }
+
+    
+    // synchronize(productionName) {
+    //     this.skipUntil(sets[productionName].follow);
+    // }
+
+
+    /* Report an unexpected token, skip to a token that can follow the production, and return a safe default so the parent can continue */
+    recover(productionName, expected, fallback) {
+        this.addDiagnostic("UNEXPECTED_TOKEN", expected);
+
+        /* Panic-mode recovery: skip tokens until one that can follow the given production (or a section heading, or EOF) */
+        this.skipUntil(sets[productionName].follow);
+
+        return fallback;
+    }
+
+    /*
+        Recovery for list productions: report the unexpected token, then skip only until the next list item (a token in the first set) or the end of the list (a token in the follow set)
+        If another item follows, keep parsing the list so errors in later items are still reported. Otherwise end the list
+        This always makes progress: the unexpected token is in neither set, so at least one token is skipped before retrying
+    */
+    recoverList(first, follow, retry) {
+        this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(first, follow));
+        this.skipUntil([...first, ...follow]);
+
+        return this.test(...first) ? retry() : [];
+    }
+
+    /*
+        Shared implementation for list tails of the form: listTail -> [separator] item listTail | lambda
+        - productionName: key in `sets` for the list tail
+        - parseItem: parses one item
+        - separator: token type between items, or null for whitespace-separated lists
+        - separatorRequired: whether items must be separated (true) or the separator is optional (false)
+        A separator must always be followed by another item, so `a,,` and trailing separators are errors
+    */
+    listTail(productionName, parseItem, separator = null, separatorRequired = false) {
+        const { first, follow } = sets[productionName];
+        const itemFirst = first.filter((tokenType) => tokenType !== separator);
+        const tail = () => this.listTail(productionName, parseItem, separator, separatorRequired);
+
+        if (separator !== null && this.test(separator)) {
+            this.advance();
+            return [parseItem(), ...tail()];
+        }
+
+        if (!separatorRequired && this.test(...itemFirst)) return [parseItem(), ...tail()];
+        if (this.test(...follow)) return [];
+        if (SECTION_LIST_TAILS.has(productionName) && this.atSectionHeading()) return []; /* Out-of-order headings are reported by wordGeneratorParser */
+        return this.recoverList(first, follow, tail);
+    }
+
+    /* Mark a node as malformed if any syntax error was found since `errorsBefore` (including suppressed ones) */
+    flagErrors(node, errorsBefore) {
+        if (this.errorCount > errorsBefore) node.error = true;
+        return node;
+    }
+
+    /* A placeholder for a required node that could not be parsed */
+    errorNode() {
+        return { type: "ERROR", ...this.emptySpan() };
+    }
+
+    /*
+        Return the position bounds of a node that started at `from` and ends at the last consumed token
+        Call this after the node's final advance(). If the node consumed nothing, the range is zero-width
+    */
+    span(from) {
+        return { from, to: this.previousToken?.to ?? from };
+    }
+
+    /* Return a zero-width position directly after the last consumed token (used for empty / lambda nodes) */
+    emptySpan() {
+        const position = this.previousToken?.to ?? this.tokens.current.from;
+        return { from: position, to: position };
+    }
+
+    /*
+        This function is used when a terminal is expected
+        On success, consumes and returns the token
+        On failure, reports a diagnostic and treats the token as missing: nothing is consumed and a zero-width placeholder token is returned
+    */
+    match(...tokenTypes) {
+        if (!this.test(...tokenTypes)) {
+            this.addDiagnostic("UNEXPECTED_TOKEN", tokenTypes);
+            return { value: "", ...this.emptySpan(), error: true };
+        }
+
+        const token = this.getToken();
+        this.advance();
+
+        /*
+            Each successfully matched terminal counts toward ending error recovery (see RECOVERY_MATCHES)
+            Tokens consumed through test() + advance() (optional pieces like `:` or `?`) don't count, since a stray token can be mistaken for one
+        */
+        if (this.recoveryMatchesLeft > 0) this.recoveryMatchesLeft--;
+
+        return token;
     }
 
     /* This function is used to decide what grammar production to choose */
@@ -236,19 +416,61 @@ export class Parser {
         return this.tokens.current.value;
     }
 
+    /* Return the value and position of the current token */
+    getToken() {
+        const token = this.tokens.current;
+        return { value: token.value, from: token.from, to: token.to };
+    }
+
     /* Return the type of the current token */
     getTokenType() {
         return this.tokens.current.type;
     }
 
-    /* Display an error with the current token position bounds. Defaults to an invalid token message */
-    addDiagnostic(code, expected) {
-        this.diagnostics.push({ ...this.getTokenPosition(), severity: "ERROR", code, actual: this.getTokenValue(), expected, source: "PARSER" });
+    /*
+        Add a diagnostic for the current token
+        If the input ended unexpectedly or a token is missing, the diagnostic is a zero-width marker placed directly after the last consumed token instead of on the current token (or the end of the document)
+    */
+    addDiagnostic(code, expected, message = null) {
+        /* Count every error, even suppressed ones, so malformed nodes can be flagged (see flagErrors) */
+        this.errorCount++;
+
+        /* Suppress cascading errors until the parser has successfully matched a few tokens again */
+        if (this.recoveryMatchesLeft > 0) return;
+        this.recoveryMatchesLeft = RECOVERY_MATCHES;
+
+        const isEOF = this.getTokenType() === "EOF";
+        const position = isEOF ? this.emptySpan() : this.getTokenPosition();
+        const actual = this.getTokenValue();
+
+        this.diagnostics.push({
+            ...position,
+            severity: "error",
+            code: isEOF ? "UNEXPECTED_EOF" : code,
+            message: message ?? this.formatMessage(isEOF, actual, expected),
+            actual,
+            expected,
+            source: "PARSER"
+        });
+    }
+
+    /* Build a readable diagnostic message from the expected token types and the actual token value */
+    formatMessage(isEOF, actual, expected = []) {
+        const expectedText = expected.map(describeTokenType).join(", ");
+        const actualText = isEOF ? "end of input" : `\`${actual}\``;
+
+        if (expected.length === 0) return `Unexpected ${actualText}`;
+        return `Expected ${expected.length > 1 ? "one of " : ""}${expectedText} but found ${actualText}`;
     }
 
     /* Runs parser */
     run(tokenList) {
-        this.tokens = new CustomIterator(tokenList);
+        /* Undefined tokens were already reported by the lexer, so skip them instead of reporting them again */
+        this.tokens = new CustomIterator(tokenList.filter((token) => token.type !== "UNDEFINED"));
+        this.diagnostics = [];
+        this.previousToken = null;
+        this.recoveryMatchesLeft = 0;
+        this.errorCount = 0;
         return { ast: this.initialProduction(), diagnostics: this.diagnostics };
     }
 }
@@ -258,193 +480,188 @@ export class WordGeneratorParser extends Parser {
         super("wordGeneratorParser");
     }
 
+    /*
+        Parses sections in a loop so that a section heading is always a recovery point
+        Sections must appear once each, in order. An out-of-order or duplicate heading is reported, but its section is still parsed so errors inside it are found, and its items are appended to the matching AST list
+    */
     wordGeneratorParser() {
-        if (this.test(...sets.wordGeneratorParser.first)) {
-            return { phonemes: this.phonemes(), classes: this.classes(), syllables: this.syllables(), words: this.words(), rules: this.rules() };
-        } else if (this.test(...sets.wordGeneratorParser.follow)) return;
-        else this.addDiagnostic("UNEXPECTED_TOKEN", sets.wordGeneratorParser.first);
+        const ast = Object.fromEntries(SECTIONS.map((section) => [section.key, []]));
+        let lastSectionIndex = -1;
+        const seenSections = new Set();
+
+        while (!this.test("EOF")) {
+            /* Junk outside any section: report it and skip to the next heading */
+            if (!this.atSectionHeading()) {
+                this.addDiagnostic("UNEXPECTED_TOKEN", SECTION_HEADINGS);
+                this.skipUntil([]);
+                continue;
+            }
+
+            /* We are at a section heading, so find the heading that matches the current token type */
+            const sectionIndex = SECTIONS.findIndex((section) => section.heading === this.getTokenType());
+            const { heading, key } = SECTIONS[sectionIndex];
+
+            /* A heading is a fresh start: always report problems with it, and errors inside its section */
+            this.recoveryMatchesLeft = 0;
+
+            if (seenSections.has(heading)) {
+                this.addDiagnostic("UNEXPECTED_SECTION", null, `Duplicate ${describeTokenType(heading)} section`);
+            } else if (sectionIndex < lastSectionIndex) {
+                this.addDiagnostic("UNEXPECTED_SECTION", null, `The ${describeTokenType(heading)} section must come before the ${describeTokenType(SECTIONS[lastSectionIndex].heading)} section`);
+            }
+
+            this.recoveryMatchesLeft = 0;
+            seenSections.add(heading);
+            lastSectionIndex = Math.max(lastSectionIndex, sectionIndex);
+
+            ast[key].push(...this[key]());
+        }
+
+        return ast;
     }
 
     /* Phonemes */
 
     phonemes() {
         if (this.test("PHONEMES")) {
-            this.tokens.next();
+            this.advance();
 
             this.match("COLON");
-            this.tokens.next();
 
             return [this.phoneme(), ...this.phonemeListTail()];
         } else if (this.test(...sets.phonemes.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.phonemes.first, sets.phonemes.follow));
+        else return this.recover("phonemes", concatArrays(sets.phonemes.first, sets.phonemes.follow), []);
     }
 
     phonemeListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.phoneme(), ...this.phonemeListTail()];
-        else if (this.test(...sets.phonemeListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.phonemeListTail.first, sets.phonemeListTail.follow));
+        return this.listTail("phonemeListTail", () => this.phoneme(), "COMMA");
     }
 
     phoneme() {
-        this.match("ID");
-        const character = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
+        const errorsBefore = this.errorCount;
+        const character = this.match("ID");
 
         const transcription = this.symbol() ?? character;
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
 
-        return { character, transcription, from, to };
+        return this.flagErrors({ character, transcription, ...this.span(character.from) }, errorsBefore);
     }
 
     /* Classes */
 
     classes() {
         if (this.test("CLASSES")) {
-            this.tokens.next();
+            this.advance();
 
             this.match("COLON");
-            this.tokens.next();
 
             return [this.class(), ...this.classListTail()];
         } else if (this.test(...sets.classes.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.classes.first, sets.classes.follow));
+        else return this.recover("classes", concatArrays(sets.classes.first, sets.classes.follow), []);
     }
 
     classListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.class(), ...this.classListTail()];
-        else if (this.test(...sets.classListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.classListTail.first, sets.classListTail.follow));
+        return this.listTail("classListTail", () => this.class());
     }
 
     class() {
-        this.match("ID");
-        const name = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
-
+        const errorsBefore = this.errorCount;
+        const name = this.match("ID");
         const identifier = this.symbol() ?? name;
-        this.tokens.next();
 
         this.match("EQUALS");
-        this.tokens.next();
-
         this.match("LEFT_BRACE");
-        this.tokens.next();
 
         const members = [this.member(), ...this.memberListTail()];
 
         this.match("RIGHT_BRACE");
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
 
-        return { name, identifier, members, from, to };
+        return this.flagErrors({ name, identifier, members, ...this.span(name.from) }, errorsBefore);
     }
 
     /* Members */
 
     memberListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.member(), ...this.memberListTail()];
-        else if (this.test(...sets.memberListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.memberListTail.first, sets.memberListTail.follow));
+        return this.listTail("memberListTail", () => this.member(), "COMMA");
     }
 
     member() {
-        this.match("ID");
-        const name = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
-
+        const name = this.match("ID");
         const weight = this.weight();
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
 
-        return { name, weight, from, to };
+        return { name, weight, ...this.span(name.from) };
     }
 
     /* Shared Syntax */
 
     symbol() {
         if (this.test("SLASH")) {
-            this.tokens.next();
+            this.advance();
 
-            this.match("ID", "NUMBER");
-            const symbol = this.getTokenValue();
+            const symbol = this.match("ID", "NUMBER");
 
             return symbol;
-        } else if (this.test(...sets.symbol.follow)) return null;
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.symbol.first, sets.symbol.follow));
+        }
+
+        /* Optional: an unexpected token is left for the parent production to report with a more specific message */
+        return null;
     }
 
     weight() {
         if (this.test("COLON")) {
-            this.tokens.next();
+            this.advance();
 
-            this.match("NUMBER");
-            const weight = Number(this.getTokenValue());
+            const weight = this.match("NUMBER");
 
-            return weight;
-        } else if (this.test(...sets.weight.follow)) return 1;
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.weight.first, sets.weight.follow));
+            return { ...weight, value: Number(weight.value) };
+        }
+
+        /*
+            Optional: an omitted weight is a zero-width node directly after the last consumed token
+            An unexpected token is left for the parent production to report with a more specific message
+        */
+        return { value: 1, ...this.emptySpan() };
     }
 
     /* Syllables */
 
     syllables() {
         if (this.test("SYLLABLES")) {
-            this.tokens.next();
+            this.advance();
 
             this.match("COLON");
-            this.tokens.next();
 
             return [this.syllable(), ...this.syllableListTail()];
         } else if (this.test(...sets.syllables.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.syllables.first, sets.syllables.follow));
+        else return this.recover("syllables", concatArrays(sets.syllables.first, sets.syllables.follow), []);
     }
 
     syllableListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.syllable(), ...this.syllableListTail()];
-        else if (this.test(...sets.syllableListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.syllableListTail.first, sets.syllableListTail.follow));
+        return this.listTail("syllableListTail", () => this.syllable());
     }
 
     syllable() {
-        this.match("ID");
-        const name = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
-
+        const errorsBefore = this.errorCount;
+        const name = this.match("ID");
         const identifier = this.symbol() ?? name;
-        this.tokens.next();
 
         this.match("EQUALS");
-        this.tokens.next();
-
         this.match("LEFT_BRACE");
-        this.tokens.next();
 
-        const elements = [this.element(), ...this.sequence()];
+        const elements = [this.element(), ...this.sequence(["RIGHT_BRACE"])];
 
         this.match("RIGHT_BRACE");
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
 
-        return { name, identifier, elements, from, to };
+        return this.flagErrors({ name, identifier, elements, ...this.span(name.from) }, errorsBefore);
     }
 
-    sequence() {
-        if (this.test(...sets.sequence.first)) return [this.element(), ...this.sequence()];
-        else if (this.test(...sets.sequence.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.sequence.first, sets.sequence.follow));
+    /*
+        `closers` are the tokens that can end the sequence in the current context (e.g. `}` in a syllable, `)` in a group)
+        Using them instead of the global follow set keeps error messages and recovery specific to where the sequence appears
+    */
+    sequence(closers) {
+        if (this.test(...sets.sequence.first)) return [this.element(), ...this.sequence(closers)];
+        else if (this.test(...closers)) return [];
+        else return this.recoverList(sets.sequence.first, closers, () => this.sequence(closers));
     }
 
     /* Structural Elements */
@@ -452,216 +669,191 @@ export class WordGeneratorParser extends Parser {
     element() {
         if (this.test(...sets.element.first)) {
             const { from } = this.getTokenPosition();
-            const element = { ...this.elementBase(), ...this.optional() };
-            const repetition = this.repetition();
-            const { to } = this.getTokenPosition(); /* This might capture an index past where it should */
 
-            if (repetition === null) return { ...element, from , to };
-            else return { type: "REPEAT", element, ...repetition, from, to };
-        } else this.addDiagnostic("UNEXPECTED_TOKEN", sets.element.first);
+            /* The base element's span covers the element and its optional marker, but not a following repetition */
+            const element = { ...this.elementBase(), ...this.optional() };
+            Object.assign(element, this.span(from));
+
+            const repetition = this.repetition();
+
+            if (repetition === null) return element;
+            else return { type: "REPEAT", element, ...repetition, ...this.span(from) };
+        } else return this.recover("element", sets.element.first, this.errorNode());
     }
 
     elementBase() {
         if (this.test("ID")) {
-            const value = this.getTokenValue();
-            this.tokens.next();
+            const value = this.match("ID");
 
-            return { type: "ENTRY", value };
+            return { type: "ENTRY", value, from: value.from, to: value.to };
         } else if (this.test("LEFT_PAREN")) return this.group();
         else if (this.test("LEFT_BRACKET")) return this.choice();
-        else this.addDiagnostic("UNEXPECTED_TOKEN", sets.elementBase.first);
+        else return this.recover("elementBase", sets.elementBase.first, this.errorNode());
     }
 
     group() {
-        this.match("LEFT_PAREN");
-        this.tokens.next();
+        const { from } = this.match("LEFT_PAREN");
 
-        const elements = [this.element(), ...this.sequence()];
+        const elements = [this.element(), ...this.sequence(["RIGHT_PAREN"])];
 
         this.match("RIGHT_PAREN");
-        this.tokens.next();
 
-        return { type: "GROUP", elements };
+        return { type: "GROUP", elements, ...this.span(from) };
     }
-    
+
     choice() {
-        this.match("LEFT_BRACKET")
-        this.tokens.next();
+        const { from } = this.match("LEFT_BRACKET");
 
         const alternatives = [this.alternative(), ...this.choiceListTail()];
 
         this.match("RIGHT_BRACKET");
-        this.tokens.next();
 
-        return { type: "CHOICE", alternatives };
+        return { type: "CHOICE", alternatives, ...this.span(from) };
     }
 
     repetition() {
         if (this.test("LEFT_BRACE")) {
-            this.tokens.next();
+            this.advance();
 
-            this.match("NUMBER");
-            const min = Number(this.getTokenValue());
-            this.tokens.next();
-
-            /* Consider separating the following into separate productions */
-            let max = min;
-
-            if (this.test("COMMA")) {
-                this.tokens.next();
-
-                max = null;
-
-                if (this.test("NUMBER")) {
-                    max = Number(this.getTokenValue());
-                    this.tokens.next();
-
-                }
-            }
+            const min = Number(this.match("NUMBER").value);
+            const max = this.repetitionRange(min);
 
             this.match("RIGHT_BRACE");
-            this.tokens.next();
 
             return { min, max, ...this.optional() };
-        } else if (this.test(...sets.repetition.follow)) return null;
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.repetition.first, sets.repetition.follow));
+        }
+
+        /* Optional: an unexpected token is left for the parent production to report with a more specific message */
+        return null;
+    }
+
+    repetitionRange(min) {
+        if (this.test(...sets.repetitionRange.first)) {
+            this.advance();
+
+            return this.repetitionMax();
+        } else if (this.test(...sets.repetitionRange.follow)) return min;
+        else return this.recover("repetitionRange", sets.repetitionRange.first, min);
+    }
+
+    repetitionMax() {
+        if (this.test(...sets.repetitionMax.first)) {
+            const max = Number(this.getTokenValue());
+            this.advance();
+
+            return max;
+        } else if (this.test(...sets.repetitionMax.follow)) return null;
+        else return this.recover("repetitionMax", sets.repetitionMax.first, null);
     }
 
     optional() {
         if (this.test("QMARK")) {
-            this.tokens.next();
+            this.advance();
 
             /* Consider separating this into a dedicated production */
             let probability = null;
             if (this.test("NUMBER")) {
                 probability = Number(this.getTokenValue());
-                this.tokens.next();
+                this.advance();
             }
 
             return { optional: true, probability };
-        } else if (this.test(...sets.optional.follow)) return { optional: false, probability: null };
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.optional.first, sets.optional.follow));
+        }
+
+        /* Optional: an unexpected token is left for the parent production to report with a more specific message */
+        return { optional: false, probability: null };
     }
 
     /* Choices */
 
     choiceListTail() {
-        if (this.test("SLASH")) {
-            this.tokens.next();
-
-            return [this.alternative(), ...this.choiceListTail()];
-        } else if (this.test(...sets.choiceListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.choiceListTail.first, sets.choiceListTail.follow));
+        return this.listTail("choiceListTail", () => this.alternative(), "SLASH", true);
     }
     
     alternative() {
         if (this.test(...sets.alternative.first)) {
             const { from } = this.getTokenPosition();
-            const elements = [this.element(), ...this.sequence()];
 
+            const elements = [this.element(), ...this.sequence(["COLON", "SLASH", "RIGHT_BRACKET"])];
             const weight = this.weight();
-            const { to } = this.getTokenPosition();
-            this.tokens.next();
 
-            return { type: "ALTERNATIVE", elements, weight, from, to };
-        } else this.addDiagnostic("UNEXPECTED_TOKEN", sets.alternative.first);
+            return { type: "ALTERNATIVE", elements, weight, ...this.span(from) };
+        } else return this.recover("alternative", sets.alternative.first, this.errorNode());
     }
 
     /* Words */
 
     words() {
         if (this.test("WORDS")) {
-            this.tokens.next();
+            this.advance();
 
             this.match("COLON");
-            this.tokens.next();
 
             return [this.word(), ...this.wordListTail()];
         } else if (this.test(...sets.words.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.words.first, sets.words.follow));
+        else return this.recover("words", concatArrays(sets.words.first, sets.words.follow), []);
     }
 
     wordListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.word(), ...this.wordListTail()];
-        else if (this.test(...sets.wordListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.wordListTail.first, sets.wordListTail.follow));
+        return this.listTail("wordListTail", () => this.word());
     }
 
     word() {
-        this.match("ID");
-        const name = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
-
+        const errorsBefore = this.errorCount;
+        const name = this.match("ID");
         const identifier = this.symbol() ?? name;
-        this.tokens.next();
 
         this.match("EQUALS");
-        this.tokens.next();
-
         this.match("LEFT_BRACE");
-        this.tokens.next();
 
-        const elements = [this.element(), ...this.sequence()];
+        const elements = [this.element(), ...this.sequence(["RIGHT_BRACE"])];
 
         this.match("RIGHT_BRACE");
-        this.tokens.next();
 
         const weight = this.weight();
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
 
-        return { name, identifier, elements, weight, from, to };
+        return this.flagErrors({ name, identifier, elements, weight, ...this.span(name.from) }, errorsBefore);
     }
 
     /* Rules */
 
     rules() {
         if (this.test("RULES")) {
-            this.tokens.next();
+            this.advance();
 
             this.match("COLON");
-            this.tokens.next();
 
             return [this.rule(), ...this.ruleListTail()];
         } else if (this.test(...sets.rules.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.rules.first, sets.rules.follow));
+        else return this.recover("rules", concatArrays(sets.rules.first, sets.rules.follow), []);
     }
 
     ruleListTail() {
-        if (this.test("COMMA")) this.tokens.next();
-
-        if (this.test("ID")) return [this.rule(), ...this.ruleListTail()];
-        else if (this.test(...sets.ruleListTail.follow)) return [];
-        else this.addDiagnostic("UNEXPECTED_TOKEN", concatArrays(sets.ruleListTail.first, sets.ruleListTail.follow));
+        return this.listTail("ruleListTail", () => this.rule(), "COMMA");
     }
 
     rule() {
-        this.match("ID")
-        const value = this.getTokenValue();
-        const { from } = this.getTokenPosition();
-        this.tokens.next();
-
+        const errorsBefore = this.errorCount;
+        const sequence = this.match("ID");
         const body = this.ruleBody();
-        const { to } = this.getTokenPosition();
-        this.tokens.next();
-        
-        if (body.type === "REPLACE") return { type: body.type, input: value, output: body.output, from, to };
-        else return { ...body, sequence: value, from, to };
+
+        if (body.type === "REPLACE") return this.flagErrors({ type: body.type, input: sequence, output: body.output, ...this.span(sequence.from) }, errorsBefore);
+        else return this.flagErrors({ ...body, sequence, ...this.span(sequence.from) }, errorsBefore);
     }
 
     ruleBody() {
         if (this.test("GREATER")) {
-            this.tokens.next();
+            this.advance();
 
-            this.test("ID");
-            const output = this.getTokenValue();
+            const output = this.match("ID");
 
-            return { type: "REPLACE", output};
-        } else if (this.test("BANG")) return { type: "REJECT" };
-        else this.addDiagnostic("UNEXPECTED_TOKEN", sets.ruleBody.first);
+            return { type: "REPLACE", output };
+        } else if (this.test("BANG")) {
+            this.advance();
+
+            return { type: "REJECT" };
+        }
+        else return this.recover("ruleBody", sets.ruleBody.first, { type: "ERROR" });
     }
 }
 
@@ -672,18 +864,16 @@ export class WordGeneratorParser extends Parser {
 
 // const input = `
 // Phonemes:
-//     p, t, k, q, a, e, i, o, u
-
+//     p, t, k, q, a, e, i, o,,
 // Classes:
 //     Consonants / C = { p, t, k, q },
 //     Vowels / V = { a, e, i, o, u }
 
 // Syllables:
-//     Open / O = { C }
-// Rules:
-//     mn > mm, qi! td !
+//     Open / O = { CV }
 // `;
 
-// const tokens = testLexer.run(input);
-// const ast = testParser.run(tokens);
-// console.log(JSON.stringify(ast, null, 2));
+// const lexerResult = testLexer.run(input);
+// const parserResult = testParser.run(lexerResult.tokens);
+// console.log(JSON.stringify(parserResult.ast, null, 2));
+// console.log(JSON.stringify(parserResult.diagnostics, null, 2));

@@ -103,7 +103,7 @@ export function PhonemeForm({ closeModal, phoneme = null }) {
             setTranscription(phoneme.transcription);
             setTranscriptionError(null);
 
-            setAssignedClassIds(classes.filter((_class) => _class.members.some((member) => member.type === "PHONEME" && member.id === phoneme.id)).map((_class) => _class.id));
+            setAssignedClassIds(classes.filter((_class) => _class.members.some((member) => member.type === "PHONEME" && member.reference === phoneme.id)).map((_class) => _class.id));
         }
     }, [phoneme]);
 

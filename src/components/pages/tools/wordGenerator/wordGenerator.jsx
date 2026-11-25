@@ -13,7 +13,7 @@ import { cn } from "../../../../functions/utils";
 
 export function WordGenerator() {
     /* Revised State Variables */
-    const [activeState, setActiveState] = useState({ phonemes: [], classes: [], syllableStructures: [], wordStructures: [], rules: [] });
+    const [activeState, setActiveState] = useState({ phonemes: [], classes: [], syllables: [], words: [], rules: [] });
     const [activeText, setActiveText] = useState("");
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [openDisplay, setOpenDisplay] = useState("VISUAL");

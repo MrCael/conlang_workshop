@@ -1,3 +1,13 @@
+export class IdentifierError extends Error {
+    constructor(message, options) {
+        super(message, options);
+
+        this.name = this.constructor.name;
+
+        if (Error.captureStackTrace) Error.captureStackTrace(this, this.constructor);
+    }
+}
+
 export class Trie {
     constructor() {
         this.root = this.createNode();
@@ -17,7 +27,7 @@ export class Trie {
             node = node.children.get(grapheme);
         }
 
-        if (node.identifier !== null) throw new Error(`Duplicate identifier: "${identifier}"`);
+        if (node.identifier !== null) throw new IdentifierError(`Duplicate identifier: "${identifier}"`);
 
         node.identifier = identifier;
     }

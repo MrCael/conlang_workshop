@@ -16,11 +16,12 @@ class Lexer {
 
     /* This function adds a diagnostic */
     addDiagnostic(from, to, tokenValue) {
-        this.diagnostics.push({ from, to, severity: "ERROR", code: "UNDEFINED_TOKEN", message: `Undefined token: ${tokenValue}`, source: "LEXER" });
+        this.diagnostics.push({ from, to, severity: "error", code: "UNDEFINED_TOKEN", message: `Undefined token: ${tokenValue}`, source: "LEXER" });
     }
 
     /* This function takes an input string and returns a list of tokens */
     run(inputString) {
+        this.diagnostics = [];
         const graphemes = this.graphemes(inputString);
         const tokens = [];
         let tokenStart = 0;

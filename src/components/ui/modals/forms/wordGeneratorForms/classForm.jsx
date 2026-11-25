@@ -113,8 +113,8 @@ export function ClassForm({ closeModal, _class = null }) {
             setIdentifier(_class.identifier);
             setIdentifierError(null);
 
-            setMemberClassIds(classes.filter((classItem) => _class.members.some((member) => member.type === "CLASS" && member.id === classItem.id)).map((classItem) => classItem.id));
-            setMemberPhonemeIds(phonemes.filter((phoneme) => _class.members.some((member) => member.type === "PHONEME" && member.id === phoneme.id)).map((phoneme) => phoneme.id));
+            setMemberClassIds(classes.filter((classItem) => _class.members.some((member) => member.type === "CLASS" && member.reference === classItem.id)).map((classItem) => classItem.id));
+            setMemberPhonemeIds(phonemes.filter((phoneme) => _class.members.some((member) => member.type === "PHONEME" && member.reference === phoneme.id)).map((phoneme) => phoneme.id));
         }
     }, [_class]);
 

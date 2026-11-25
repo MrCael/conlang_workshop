@@ -34,7 +34,7 @@ export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChan
     const onSave = useMemo(() => {
         return (text) => {
             setDraft(text);
-            setActiveState(wordGeneratorInterpreter(text));
+            setActiveState(wordGeneratorInterpreter(text).state);
             setActiveText(text);
             setHasUnsavedChanges(false);
         };
