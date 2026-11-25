@@ -5,6 +5,7 @@ class Analyzer {
         this.analyze = this[_analyze];
         this.segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
         this.diagnostics = [];
+        this.state = {};
     }
 
     graphemes(inputString) {
@@ -22,6 +23,7 @@ class Analyzer {
     /* Hook for subclasses to clear per-run state */
     reset() {
         this.diagnostics = [];
+        this.state = {};
     }
 
     run(ast) {
@@ -57,13 +59,6 @@ function unwrapNumbers(element) {
 export class WordGeneratorAnalyzer extends Analyzer {
     constructor() {
         super("analyzeWordGenerator");
-
-        this.state = {};
-    }
-
-    reset() {
-        super.reset();
-        this.state = {};
     }
 
     analyzeWordGenerator(ast) {
