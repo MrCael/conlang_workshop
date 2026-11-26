@@ -20,61 +20,100 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 - `?N` is a probability with **0 ≤ N ≤ 1** (`C?0.3` = 30%). The lexer already accepts decimals and can't produce negative numbers.
 - A weight may be 0 (that's a warning). If every option in one pick has weight 0, that's an error.
 - `*` and `+` are shorthand for `{0,}` and `{1,}`.
+- **Replace rule precedence.** When several replace rules match at the same position, the generator applies exactly one, chosen by:
+  1. **Longest input wins** (most segments). With `l > r` and `al > r`, `al` becomes `r`.
+  2. **Most specific wins** among inputs of the same length: the rule with more phoneme segments (fewer class segments). If `C` contains `p`, then with `C > x` and `p > y`, `p` becomes `y` and `t` becomes `x`.
+  3. **Still tied** means the result would be arbitrary, so it's a `CONFLICTING_RULE` error (step 10.9). For example, `l > r` with `l > n`.
+
+  The order rules are written in never affects precedence. Implementing this is the generator's job. The analyzer only reports conflicts (error) and overlaps (info).
 
 ---
 
 ## Steps
 
-### 1. Define the diagnostic contract and reset state per run
+Each sub-stage (1.1, 1.2, …) is **one commit**. Each one should leave the interpreter and editor working (no crash on valid or invalid input), so it can be tested on its own.
+
+### 1. Define the diagnostic contract and reset state per run *(done)*
+
+#### 1.1 Diagnostic shape, per-run reset, remove harness
 - Internal shape (all stages): `{ from, to, severity: "error" | "warning" | "info", code, message, source }`. Use lowercase severities to match CodeMirror, and always include a `message`.
 - Lexer, parser and analyzer are module-level singletons in [wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js), so `this.diagnostics` (and the analyzer's `finalAst`) **build up across runs**. Live linting makes this visible right away. Reset them at the start of each `run()`.
-- Delete the test harness at the bottom of [analyzers.js:421-452](src/interpreters/analyzers.js#L421-L452). It runs on import.
+- Delete the test harness at the bottom of [analyzers.js](src/interpreters/analyzers.js). It runs on import.
 
-### 2. Parser span infrastructure ([parsers.js](src/interpreters/parsers.js) `Parser` class)
+### 2. Parser span infrastructure ([parsers.js](src/interpreters/parsers.js) `Parser` class) *(done)*
+
+#### 2.1 `advance()`, `span()`, and `match()` that consumes
 - Add `this.previousToken` and an `advance()` method: `advance() { this.previousToken = this.tokens.current; this.tokens.next(); }`. Replace every `this.tokens.next()` with `advance()`.
 - Add `span(from)` → `{ from, to: this.previousToken.to }`. Here `previousToken` is the **last token the node consumed**, not the new current token. `from` is captured *before* consuming anything, and `span` is called *after* the node's last `advance()`. Example for `C / X`: `from = C.from`, and after consuming `C`, `/`, `X`, `previousToken` is `X`, so `to = X.to`. The range is zero-width only when the node consumed nothing (a lambda production), and that's the correct result for an empty node.
 - Every node then returns `{ ..., ...this.span(from) }`. Remove all "`to` = current token" captures, such as `element()`, `alternative()`, `word()`, `rule()`, and `weight()`'s lambda case.
 - Change `match()` so that on success it **returns the token and advances**, which removes the `match` → `getToken` → `next` triplets. On failure it reports the error and recovers (step 4).
+
+#### 2.2 Readable messages and `concatArrays`
 - Build a readable `message` in `addDiagnostic` from code, expected and actual, e.g. ``Expected `=` but found `{` ``.
-- **EOF placement:** for `UNEXPECTED_EOF`, use a zero-width range at `previousToken.to` (right after the last good token). Otherwise every EOF error lands at the very end of the document.
-- **Missing-token placement:** a failed `match()` mid-document is reported as `MISSING_TOKEN` with a zero-width range at `previousToken.to` (right after the last good token), and the message names what was found next, e.g. ``Missing `=` before `{` ``. Only `match()` does this. Failed production choices (`recover`/`recoverList`) are still `UNEXPECTED_TOKEN` and underline the offending token. At EOF, `UNEXPECTED_EOF` takes priority.
 - Fix `concatArrays`: it's called as `concatArrays(a, b)` but takes one array of arrays, so the expected lists currently come out as individual characters. Change it to `concatArrays(...arrays)`.
 
-### 3. Store identifiers as tokens and fix the productions
-- `name`, `identifier`/`symbol`, phoneme `character`, member `name`, ENTRY `value`, rule `input`/`output`/`sequence` should all hold **tokens** (`{ value, from, to }`), not strings. Phoneme, class and member already do this partly. Finish the job for syllable, word, elementBase, rule and ruleBody.
-- Give every element node (ENTRY, GROUP, CHOICE, REPEAT's inner element) a span through `span(from)`.
-- Bugs found along the way:
-  - `syllable()` and `word()` call an extra `tokens.next()` after `symbol()`, which skips `EQUALS`.
-  - `alternative()`, `word()` and `rule()` call an extra `next()` after capturing `to`.
-  - `ruleBody()` should consume its own tokens (`BANG`, or `GREATER ID`) and return the output as a token. Right now `rule()` advances past them after calling `ruleBody()`, which works, but `span()` requires each production to consume what it matches. Otherwise `previousToken` is stale when `rule()` computes its span.
+#### 2.3 EOF and missing-token placement
+- **EOF placement:** for `UNEXPECTED_EOF`, use a zero-width range at `previousToken.to` (right after the last good token). Otherwise every EOF error lands at the very end of the document.
+- **Missing-token placement:** a failed `match()` mid-document is reported as `MISSING_TOKEN` with a zero-width range at `previousToken.to` (right after the last good token), and the message names what was found next, e.g. ``Missing `=` before `{` ``. Only `match()` does this. Failed production choices (`recover`/`recoverList`) are still `UNEXPECTED_TOKEN` and underline the offending token. At EOF, `UNEXPECTED_EOF` takes priority.
 
-### 4. Panic-mode recovery
+### 3. Store identifiers as tokens and fix the productions *(done)*
+
+#### 3.1 Identifier tokens in syllables, words and entries
+- `name`, `identifier`/`symbol`, phoneme `character`, member `name` and ENTRY `value` should all hold **tokens** (`{ value, from, to }`), not strings. Phoneme, class and member already do this partly. Finish the job for syllable, word and elementBase.
+- Fix: `syllable()` and `word()` call an extra `tokens.next()` after `symbol()`, which skips `EQUALS`.
+
+#### 3.2 Element spans
+- Give every element node (ENTRY, GROUP, CHOICE, REPEAT's inner element) a span through `span(from)`.
+- Fix: `alternative()`, `word()` and `rule()` call an extra `next()` after capturing `to`.
+
+#### 3.3 Rule tokens and `ruleBody()`
+- Rule `input`/`output`/`sequence` hold tokens.
+- `ruleBody()` should consume its own tokens (`BANG`, or `GREATER ID`) and return the output as a token. Right now `rule()` advances past them after calling `ruleBody()`, which works, but `span()` requires each production to consume what it matches. Otherwise `previousToken` is stale when `rule()` computes its span.
+
+### 4. Panic-mode recovery *(done)*
+
+#### 4.1 `synchronize()` and safe defaults
 - Add `synchronize(productionName)`, which skips tokens until the current token is in `sets[productionName].follow` (or is `EOF`).
 - In every `else this.addDiagnostic(...)` branch, call `synchronize(...)`, then **return a safe default**: `[]` for list tails, `null` for optional pieces, and a placeholder node with `error: true` for required nodes. This stops parents from crashing on `...undefined`.
+
+#### 4.2 Missing tokens and cascade suppression
 - In `match()` failures, report the error but don't consume the token (treat it as missing), so the parent can continue.
 - Suppress cascades: skip a new parser diagnostic if one already starts at the same `from`. This resolves the TODO in `wordGeneratorInterpreter`.
 
-### 5. Analyzer uses token spans ([analyzers.js](src/interpreters/analyzers.js))
-- Replace every `x.from + x.name.length` with `x.name.from, x.name.to` (or `identifier`, etc.). Read the `.value` field wherever a string is needed (trie inserts, comparisons, segmentation).
-- For segmentation errors in an ENTRY or rule, highlight the entry/ID token, not the whole rule.
-- Crash fixes:
-  - `segmentStructure` keeps going with `ids` undefined after a failure (it should return `[]`).
-  - The "no valid / ambiguous segmentation" messages are dropped, and `invalidType` is undefined in those cases.
+### 5. Analyzer uses token spans ([analyzers.js](src/interpreters/analyzers.js)) *(done)*
 
-### 6. Interpreter orchestration ([wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js))
+#### 5.1 Token spans everywhere
+- Replace every `x.from + x.name.length` with `x.name.from, x.name.to` (or `identifier`, etc.). Read the `.value` field wherever a string is needed (trie inserts, comparisons, segmentation).
+
+#### 5.2 Segmentation diagnostics and crash fixes
+- For segmentation errors in an ENTRY or rule, highlight the entry/ID token, not the whole rule.
+- `segmentStructure` keeps going with `ids` undefined after a failure (it should return `[]`).
+- The "no valid / ambiguous segmentation" messages are dropped, and `invalidType` is undefined in those cases.
+
+### 6. Interpreter orchestration ([wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js)) *(done)*
+
+#### 6.1 Skip the analyzer on syntax errors and sort
 - Run the lexer, then the parser. If any diagnostic has severity `error`, **skip the analyzer** and return `{ state: null, diagnostics }`.
 - Sort the diagnostics by `from` before returning them.
 
-### 7. CodeMirror adapter (new small module, e.g. `src/interpreters/toCodeMirrorDiagnostics.js` or next to the editor)
+### 7. CodeMirror adapter (new small module, e.g. `src/interpreters/toCodeMirrorDiagnostics.js` or next to the editor) *(done)*
+
+#### 7.1 `toCodeMirrorDiagnostics`
 - `toCodeMirrorDiagnostics(diagnostics, docLength)` clamps `from`/`to` to `[0, docLength]`, makes sure `to >= from`, and passes along `severity`, `message` and `source`. You can append `code` to `message` or `source`.
 - This is the **only** place that knows about CodeMirror, so the interpreter stays UI-independent.
 
-### 8. Editor wiring ([grammarEditorExtensions.jsx](src/components/pages/tools/wordGenerator/views/text/grammarEditorExtensions.jsx), [grammarEditor.jsx](src/components/pages/tools/wordGenerator/views/text/grammarEditor.jsx))
+### 8. Editor wiring ([grammarEditorExtensions.jsx](src/components/pages/tools/wordGenerator/views/text/grammarEditorExtensions.jsx), [grammarEditor.jsx](src/components/pages/tools/wordGenerator/views/text/grammarEditor.jsx)) *(done)*
+
+#### 8.1 Live linter
 - Add `linter((view) => toCodeMirrorDiagnostics(wordGeneratorInterpreter(view.state.doc.toString()).diagnostics, view.state.doc.length), { delay: 300 })` next to the existing `lintGutter()`.
+
+#### 8.2 Save blocking and cleanup
 - On Mod-S: run the interpreter, call `forceLinting(view)` to refresh the underlines, and only call `setActiveState` if there are no errors (that's what blocks the save).
 - Remove the broken `useEffect` that dispatches `setDiagnostics`. It's never imported, and the name clashes with the `useState` setter. Remove the `diagnostics` state too.
 
-### 9. Parser: `*` / `+` shorthands and the spans the new checks need ([parsers.js](src/interpreters/parsers.js))
+### 9. Parser: `*` / `+` shorthands and the spans the new checks need ([parsers.js](src/interpreters/parsers.js)) *(done)*
+
+#### 9.1 `*` / `+` grammar
 - Grammar: `repetition -> LEFT_BRACE NUMBER repetitionRange RIGHT_BRACE optional | STAR optional | PLUS optional | lambda`.
   - `*` produces `{ min: 0, max: null }` and `+` produces `{ min: 1, max: null }`. These are the same node shapes as `{0,}` and `{1,}`, plus a `shorthand: true` flag so `SHORTHAND_AVAILABLE` skips them.
   - The lexer already has `Star` and `Plus` FSMs.
@@ -82,28 +121,83 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
   - Add `STAR` and `PLUS` to `repetition.first`.
   - Add them to every follow set that lists `LEFT_BRACE` as the start of a repetition (`elementBase`, `group`, `choice`, `optional`).
   - Update the grammar comment block too.
+
+#### 9.2 Number tokens and marker spans
 - `optional()` returns `probability` as a token `{ value: Number, from, to }`. It also adds `optionalSpan`, which runs from `?` through the number.
 - `repetition()` keeps `min`/`max` as tokens and adds `repetitionSpan`, which runs from `{` to `}` (or covers the `*`/`+` token).
+- In the analyzer, `stripSpan`/`assignElementIds` unwrap these tokens back to plain numbers, so the active state is unchanged.
+
+#### 9.3 Section headings and document end
 - `wordGeneratorParser()` records two new fields:
   - `ast.sections = [{ heading: token, key, count }]`. Capture the heading token *before* calling `this[key]()`.
   - `ast.end`: the EOF token's `from`.
-- In the analyzer, `stripSpan`/`assignElementIds` unwrap these tokens back to plain numbers, and `sections`/`end` stay out of the active state.
+- `sections`/`end` stay out of the active state.
 
 ### 10. Analyzer: error phase, then lint phase ([analyzers.js](src/interpreters/analyzers.js))
-- The **error phase** (the existing checks) also gets the number checks below (`INVALID_VALUE`, `INVALID_WEIGHT`, `INVALID_RANGE`).
-- After `segmentRules`, call `lintWordGenerator(ast)` **only if the analyzer has reported no errors**. Otherwise partial data (dropped entries, cycles) causes false "unused" or "single element" notes. The lint phase runs before `assignIds`, while tokens still have spans. Pass `"warning"`/`"info"` to the existing `addDiagnostic`.
-- Shared helpers, each built once per run:
-  - `elementKey(element)`: a canonical string with no spans, used to compare structures and alternatives.
-  - `referenceIndex(ast)`: maps each identifier to the tokens that reference it. Used by the `UNUSED_*` checks.
-  - `expandClass(id)`: the class's phoneme set, memoized. It's safe because the lint phase only runs once there are no cycles.
-  - `producibleSet(ast)`: the phonemes reachable from Words through syllables and classes, plus replace-rule outputs. Used by `UNREACHABLE_RULE`.
 
-**New errors** (number validation)
+Overview (applies to every sub-stage below):
+- The **error phase** (the existing checks) also gets number checks (10.1) and rule conflicts (10.9).
+- After `segmentRules`, call `lintWordGenerator(ast)` **only if the analyzer has reported no errors**. Otherwise partial data (dropped entries, cycles) causes false "unused" or "single element" notes. The lint phase runs before `assignIds`, while tokens still have spans. Pass `"warning"`/`"info"` to the existing `addDiagnostic`.
+- Shared helpers are added in the first sub-stage that needs them, and each is built once per run:
+  - `forEachElement(elements, visit)` and `allZeroWeights(items)` (10.1).
+  - `referenceIndex(ast)`: maps each identifier to the tokens that reference it. Used by the `UNUSED_*` checks (10.3).
+  - `phonemesOf(id)` / `expandClass(id)`: a class's phoneme set, memoized. It's safe because it only runs once there are no cycles (10.4).
+  - `elementShape(element)` / `elementsKey(elements)`: a canonical string with no spans, used to compare structures and alternatives (10.5).
+  - `idsKey(tokens)` and `containsRun(haystack, needle)` (10.7).
+  - `producibleSet(ast)`: the phonemes reachable from Words through syllables and classes, plus replace-rule outputs. Used by `UNREACHABLE_RULE` (10.8).
+  - `rulePrecedence(rule)` and `canMatchSameText(a, b, offset)` (10.9).
+
+#### 10.1 Number validation errors *(done)*
+- `validateNumbers(ast)` runs before segmentation, so entries that fail to segment are still checked.
+- Adds `INVALID_VALUE`, `INVALID_WEIGHT` and `INVALID_RANGE` (see the errors table).
+
+#### 10.2 Lint phase scaffolding and section checks *(done)*
+- The error gate after `segmentRules`, and `lintWordGenerator(ast)` calling the per-area lint methods.
+- `EMPTY_SECTION` and `NO_WORDS`.
+
+#### 10.3 Phoneme checks *(done)*
+- `referenceIndex(ast)`.
+- `SHARED_TRANSCRIPTION`, `REDUNDANT_SYMBOL` (phonemes, plus the shared `lintRedundantIdentifier` for `Vowels / Vowels`), and `UNUSED_PHONEME`.
+
+#### 10.4 Class checks *(done)*
+- `phonemesOf` / `expandClass`.
+- `ZERO_WEIGHT` on members, `OVERLAPPING_MEMBER`, `IDENTICAL_CLASS` and `UNUSED_CLASS`.
+
+#### 10.5 Structure checks *(done)*
+- `elementShape` / `elementsKey`, and `lintStructures` shared by `lintSyllables` and `lintWords`.
+- `IDENTICAL_STRUCTURE`, `UNUSED_SYLLABLE`, and `ZERO_WEIGHT` on word structures.
+
+#### 10.6 Element checks *(done)*
+- `lintElements`, `lintChoice` and `lintRepetition`.
+- `NEVER_GENERATED`, `REDUNDANT_OPTIONAL`, `SINGLE_ELEMENT_GROUP`, `SINGLE_ALTERNATIVE_CHOICE`, `ZERO_WEIGHT` on alternatives, `DUPLICATE_ALTERNATIVE`, `REDUNDANT_REPETITION` and `SHORTHAND_AVAILABLE`.
+
+#### 10.7 Rule redundancy checks *(done)*
+- `NO_OP_RULE`, `DUPLICATE_RULE` and `SHADOWED_REJECT`.
+
+#### 10.8 Unreachable rules *(done)*
+- `producibleSet(ast)` and `UNREACHABLE_RULE`.
+
+#### 10.9 Conflicting replace rules (error)
+- Move the setup of `classMap` / `classExpansions` out of `lintWordGenerator` into a shared step, so the error phase can use `phonemesOf`.
+- `rulePrecedence(rule)` → `[input length, number of phoneme segments]`, compared in that order (see **Replace rule precedence** in Context).
+- `canMatchSameText(a, b, offset)`: true if, for every segment `i` of `a`, `phonemesOf(a[i])` and `phonemesOf(b[offset + i])` share a phoneme. With `offset = 0` and equal lengths, this tests whether two inputs can match the same text.
+- After `segmentRules`, run `checkRuleConflicts(ast)` **only if no errors have been reported yet**. It needs fully segmented rules and cycle-free classes. It runs before the lint gate, so a conflict also skips the lint phase.
+- `CONFLICTING_RULE`: two replace rules with equal precedence that can match the same text and have different outputs. Rules with identical input and output are `DUPLICATE_RULE` (info) instead.
+
+#### 10.10 Overlapping replace rules (info)
+- `OVERLAPPING_RULE` in `lintRules`: for each replace rule `A`, find a replace rule `B` that outranks it on text `A` could match:
+  - `B` is longer, and `canMatchSameText(A.input, B.input, offset)` holds for some offset (contiguous containment, e.g. `l > r` inside `al > r`), or
+  - `B` is the same length but more specific, and `canMatchSameText(A.input, B.input, 0)` holds (e.g. `p > y` over `C > x`).
+- Flag `A` (the rule that loses in those contexts), once, naming the first `B` found.
+- Reject rules aren't included: they don't compete, they all apply. `SHADOWED_REJECT` already covers their redundancy.
+
+**New errors**
 | Code | Trigger | Span |
 |---|---|---|
 | `INVALID_VALUE` | `?N` with N > 1 | probability token |
 | `INVALID_WEIGHT` | Every member of a class, every alternative of a choice, or every word structure has weight 0. This error replaces that group's `ZERO_WEIGHT` warnings | class name / choice / `Words` heading |
 | `INVALID_RANGE` | A repetition with min > max, or a count that isn't an integer | repetition marker |
+| `CONFLICTING_RULE` | Two replace rules with the same precedence (same input length and same number of phoneme segments) can match the same text, but have different outputs. E.g. `l > r` + `l > n`, or `pC > x` + `Cp > y` (both match `pp`) | the later rule |
 
 **Warnings**
 | Code | Trigger | Span |
@@ -115,8 +209,6 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 | `OVERLAPPING_MEMBER` | A class reaches the same phoneme in two ways, e.g. `{ S p }` where `S` contains `p`, or two subclasses that overlap | the later member that causes the overlap |
 | `SHARED_TRANSCRIPTION` | Two phonemes have the same transcription, counting the default (a phoneme without a symbol is transcribed as its own character). Only an **explicit** transcription token is ever flagged, never a phoneme without a symbol. `ʃ/s` + `s` flags the `s` in `ʃ/s`. `ʃ/sh` + `s/sh` flags the later `sh` | an explicit transcription token |
 | `DUPLICATE_ALTERNATIVE` | Two alternatives in one choice have the same elements (weights are ignored) | the later alternative |
-| `NO_OP_RULE` | `a > a`: the input and output segment to the same IDs | rule |
-| `DUPLICATE_RULE` | The same rule (same type and segmented IDs) appears twice | the later rule |
 
 **Info**
 | Code | Trigger | Span |
@@ -129,18 +221,23 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
 | `SINGLE_ALTERNATIVE_CHOICE` | `[CV]` (only one alternative) | choice |
 | `SINGLE_ELEMENT_GROUP` | `(C)` or `(C)?`. Checked **after** segmentation, so `(CV)` isn't flagged | group |
 | `REDUNDANT_REPETITION` | `{1}` or `{1,1}` | repetition marker |
-| `REDUNDANT_OPTIONAL` | `?` together with a repetition whose min is 0 (`C?{0,2}`, `C?*`), or `?1` | `?` marker |
-| `UNREACHABLE_RULE` | A rule segment that no word can produce. A segment is a phoneme, or a class none of whose phonemes can be produced. Replace-rule outputs count as producible. Skipped when `NO_WORDS` applies | the offending segment token |
+| `REDUNDANT_OPTIONAL` | `?1`. A `?` on a repetition whose min is 0 (`C?{0,2}`, `C?*`) is **not** flagged: it changes how the element is generated, so it's allowed | `?…` marker |
+| `NO_OP_RULE` | `a > a`: the input and output segment to the same IDs | rule |
+| `DUPLICATE_RULE` | The same rule (same type and segmented IDs) appears twice | the later rule |
+| `UNREACHABLE_RULE` | A rule segment that no word can produce. A segment is a phoneme, or a class none of whose phonemes can be produced. Replace-rule outputs count as producible. Skipped when there are no word structures (no `Words` section, or an empty one), since every rule would be flagged | the offending segment token |
 | `SHADOWED_REJECT` | `ab !` when a reject rule for a contiguous sub-sequence, e.g. `a !`, already exists | the longer rule |
+| `OVERLAPPING_RULE` | A replace rule is outranked by another replace rule on some text it could match: a longer rule contains it contiguously (`l > r` with `al > r`), or a same-length rule is more specific (`C > x` with `p > y`). The message names the rule that takes precedence | the outranked (shorter / more general) rule |
 | `REDUNDANT_SYMBOL` | `p/p` (an explicit transcription equal to the character, which is already the default) or `Vowels / Vowels` | symbol token |
 | `SHORTHAND_AVAILABLE` | `{0,}` (suggest `*`) or `{1,}` (suggest `+`) | repetition marker |
 
 ### 11. Dedupe by severity ([wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js))
+
+#### 11.1 Highest severity wins
 - `filterAndSortDiagnostics` keeps one diagnostic per span. Make the highest severity win (error > warning > info), and use stage order only as a tiebreak. Example: in `p/p`, where another phoneme also transcribes to `p`, `REDUNDANT_SYMBOL` (info) and `SHARED_TRANSCRIPTION` (warning) land on the same token, so the warning should win.
-- Add the new codes to the diagnostic code list comment.
+- Add the new codes (including `CONFLICTING_RULE` and `OVERLAPPING_RULE`) to the diagnostic code list comment.
 
 ### 12. Editor
-- No changes. `toCodeMirrorDiagnostics` already passes `warning`/`info` through, and Mod-S only blocks on `error`.
+- No changes, so no commit. `toCodeMirrorDiagnostics` already passes `warning`/`info` through, and Mod-S only blocks on `error`.
 - Warnings and info only appear in documents with no errors, because the analyzer is skipped when the lexer or parser reports an error (step 6).
 
 ---
@@ -161,5 +258,13 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
   - `ʃ/s` together with a plain `s` flags only the `s` in `ʃ/s`.
   - A blank document gives no `NO_WORDS`.
   - A class whose members all have weight 0 gives one `INVALID_WEIGHT` and no `ZERO_WEIGHT`.
+  - Structures containing groups, choices and repetitions (`{ (C)V[a/i]C{1,2} }`) don't crash the lint phase.
   - Mod-S succeeds when only warnings and info are present.
   - Warnings disappear while there's a syntax error and come back once it's fixed.
+- Rule precedence (10.9–10.10):
+  - `l > r, al > r`: `OVERLAPPING_RULE` on `l > r` only.
+  - `C > x, p > y` (`C` contains `p`): `OVERLAPPING_RULE` on `C > x` only.
+  - `l > r, l > n`: `CONFLICTING_RULE` on `l > n`, Mod-S is blocked, and no warnings or info appear.
+  - `pC > x, Cp > y` (`C` contains `p`): `CONFLICTING_RULE` on `Cp > y`.
+  - `l > r, l > r`: `DUPLICATE_RULE` only, not `CONFLICTING_RULE`.
+  - `C > x, D > y` where `C` and `D` share no phonemes: no rule alerts.
