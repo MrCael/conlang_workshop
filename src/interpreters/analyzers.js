@@ -54,7 +54,8 @@ export class WordGeneratorAnalyzer extends Analyzer {
         CLASS: "class",
         SYLLABLE: "syllable structure",
         WORD: "word structure",
-        RULE: "rule"
+        REPLACE_RULE: "replace rule",
+        REJECT_RULE: "reject rule"
     };
 
     constructor() {
@@ -362,7 +363,13 @@ export class WordGeneratorAnalyzer extends Analyzer {
         switch(parentType) {
             case "CLASS":
             case "SYLLABLE":
-            case "RULE": {
+            case "REJECT_RULE": {
+                if (isSyllable) return { idValid: false, invalidType: "SYLLABLE" };
+                if (isWord) return { idValid: false, invalidType: "WORD" };
+                return { idValid: true };
+            } case "REPLACE_RULE": {
+                /* Replace rules are phonotactic cleanup, so they may only reference phonemes. Classes are only allowed in reject rules */
+                if (isClass) return { idValid: false, invalidType: "CLASS" };
                 if (isSyllable) return { idValid: false, invalidType: "SYLLABLE" };
                 if (isWord) return { idValid: false, invalidType: "WORD" };
                 return { idValid: true };
@@ -398,8 +405,8 @@ export class WordGeneratorAnalyzer extends Analyzer {
     }
 
     /* Segment a single rule field in place, highlighting only that field's ID token on failure */
-    segmentRuleField(rule, field, ast) {
-        const result = this.segmentIdentifiers(rule[field], "RULE", ast);
+    segmentRuleField(rule, field, parentType, ast) {
+        const result = this.segmentIdentifiers(rule[field], parentType, ast);
 
         if (result.status === "SUCCESS") rule[field] = result.references;
         else {
@@ -411,10 +418,10 @@ export class WordGeneratorAnalyzer extends Analyzer {
     segmentRules(ast) {
         for (const rule of ast.rules) {
             if (rule.type === "REPLACE") {
-                this.segmentRuleField(rule, "input", ast);
-                this.segmentRuleField(rule, "output", ast);
+                this.segmentRuleField(rule, "input", "REPLACE_RULE", ast);
+                this.segmentRuleField(rule, "output", "REPLACE_RULE", ast);
             } else if (rule.type === "REJECT") {
-                this.segmentRuleField(rule, "sequence", ast);
+                this.segmentRuleField(rule, "sequence", "REJECT_RULE", ast);
             } else throw new Error(`Invalid rule type: ${rule.type}`);
         }
     }

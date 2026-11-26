@@ -180,7 +180,7 @@ Overview (applies to every sub-stage below):
 #### 10.8 Unreachable rules *(done)*
 - `producibleSet(ast)` and `UNREACHABLE_RULE`.
 
-#### 10.9 Phoneme-only replace rules (error)
+#### 10.9 Phoneme-only replace rules (error) *(done)*
 - Split the `"RULE"` parent type into `"REPLACE_RULE"` and `"REJECT_RULE"`. In `TYPE_LABELS`, replace `RULE: "rule"` with both ("replace rule" / "reject rule"):
   - `segmentRules` passes `"REPLACE_RULE"` for `input`/`output` and `"REJECT_RULE"` for `sequence` (via `segmentRuleField`).
   - In `analyzeIdSemantics`, `"REJECT_RULE"` behaves like `"RULE"` does now. `"REPLACE_RULE"` also rejects classes (`invalidType: "CLASS"`).
