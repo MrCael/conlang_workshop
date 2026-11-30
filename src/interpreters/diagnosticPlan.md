@@ -139,7 +139,7 @@ Each sub-stage (1.1, 1.2, …) is **one commit**. Each one should leave the inte
 ### 10. Analyzer: error phase, then lint phase ([analyzers.js](src/interpreters/analyzers.js))
 
 Overview (applies to every sub-stage below):
-- The **error phase** (the existing checks) also gets number checks (10.1), phoneme-only replace rules (10.9) and rule conflicts (10.10).
+- The **error phase** (the existing checks) also gets number checks (10.1), phoneme-only replace rules (10.9) and rule conflicts (10.10, checked during `segmentRules`).
 - After `segmentRules`, call `lintWordGenerator(ast)` **only if the analyzer has reported no errors**. Otherwise partial data (dropped entries, cycles) causes false "unused" or "single element" notes. The lint phase runs before `assignIds`, while tokens still have spans. Pass `"warning"`/`"info"` to the existing `addDiagnostic`.
 - Shared helpers are added in the first sub-stage that needs them, and each is built once per run:
   - `forEachElement(elements, visit)` and `allZeroWeights(items)` (10.1).
@@ -148,7 +148,7 @@ Overview (applies to every sub-stage below):
   - `elementShape(element)` / `elementsKey(elements)`: a canonical string with no spans, used to compare structures and alternatives (10.5).
   - `idsKey(tokens)` and `containsRun(haystack, needle)` (10.7).
   - `producibleSet(ast)`: the phonemes reachable from Words through syllables and classes, plus replace-rule outputs. Used by `UNREACHABLE_RULE` (10.8).
-  - No new helpers for rule conflicts and overlaps (10.10–10.11). Replace inputs contain only phonemes, so the existing `idsKey` and `containsRun` are enough.
+  - No new shared helpers for rule conflicts and overlaps (10.10–10.11). Replace inputs contain only phonemes, so the existing `idsKey` and `containsRun` are enough. 10.10 adds only the per-rule `checkRuleConflicts`, called from `segmentRules`.
 
 #### 10.1 Number validation errors *(done)*
 - `validateNumbers(ast)` runs before segmentation, so entries that fail to segment are still checked.
@@ -187,9 +187,13 @@ Overview (applies to every sub-stage below):
 - This gives an `INVALID_REFERENCE` error on the offending field token through the existing failure path, e.g. "A replace rule can't reference the class 'C'". Nothing else needs to change.
 - Every later rule check can assume replace inputs and outputs contain only phonemes.
 
-#### 10.10 Conflicting replace rules (error)
-- After `segmentRules`, run `checkRuleConflicts(ast)` **only if no errors have been reported yet**, since it needs fully segmented rules. It runs before the lint gate, so a conflict also skips the lint phase.
-- `CONFLICTING_RULE`: two replace rules with the same input (`idsKey`) and different outputs. Rules with identical input and output are `DUPLICATE_RULE` (info) instead.
+#### 10.10 Conflicting replace rules (error) *(done)*
+- Checked inside the existing `segmentRules` loop, so the rules aren't looped over again. `segmentRuleField` returns whether the field segmented successfully.
+  - `segmentRules` keeps a `rulesByInput` map (`idsKey` of the input → the first replace rule with that input). After a replace rule's input and output **both** segment successfully, it calls `checkRuleConflict(rule, rulesByInput)`.
+  - A rule that fails to segment is never added to the map, so it can't cause a false conflict.
+- `CONFLICTING_RULE`: a replace rule with the same input as an earlier rule (`idsKey`) but a different output. It's reported on the later rule and names the earlier one. Rules with identical input and output are `DUPLICATE_RULE` (info) instead.
+- Unlike the other error-phase rule checks, this doesn't wait for an error-free AST. Only the two rules being compared need to be valid, so conflicts are reported alongside unrelated errors elsewhere.
+- The error is added before the lint gate, so a conflict also skips the lint phase. This is required: lint diagnostics such as `NO_OP_RULE` span the whole rule, just like `CONFLICTING_RULE`. The interpreter keeps only one diagnostic per span, so a lint diagnostic on the same rule could hide the error and let the grammar be saved (e.g. `l > n, l > l`).
 
 #### 10.11 Overlapping replace rules (info)
 - `OVERLAPPING_RULE` in `lintRules`: for each replace rule `A`, find a longer replace rule `B` whose input contains `A`'s input contiguously (`containsRun(B.input, A.input)`). For example, `l > r` is inside `al > r`.
@@ -281,4 +285,7 @@ Overview (applies to every sub-stage below):
   - `l > r, al > r`: `OVERLAPPING_RULE` on `l > r` only.
   - `l > r, l > n`: `CONFLICTING_RULE` on `l > n`, Mod-S is blocked, and no warnings or info appear.
   - `l > r, l > r`: `DUPLICATE_RULE` only, not `CONFLICTING_RULE`.
+  - `l > n, l > l`: `CONFLICTING_RULE` on `l > l` (not `NO_OP_RULE`), and Mod-S is blocked.
+  - `l > r, l > n, l > t`: `CONFLICTING_RULE` on both `l > n` and `l > t`, each naming `l > r`.
+  - A conflict is still reported when there's an unrelated error elsewhere (e.g. a duplicate class name).
   - `ab > x, bc > y`: no rule alerts (neither input contains the other).

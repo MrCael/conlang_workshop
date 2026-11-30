@@ -408,18 +408,41 @@ export class WordGeneratorAnalyzer extends Analyzer {
     segmentRuleField(rule, field, parentType, ast) {
         const result = this.segmentIdentifiers(rule[field], parentType, ast);
 
-        if (result.status === "SUCCESS") rule[field] = result.references;
-        else {
-            this.addDiagnostic(rule[field], result.code, result.message);
-            rule[field] = [];
+        if (result.status === "SUCCESS") {
+            rule[field] = result.references;
+            return true;
+        }
+
+        this.addDiagnostic(rule[field], result.code, result.message);
+        rule[field] = [];
+        return false;
+    }
+
+    /*
+        Check the current rule against all previously segmented rules.
+        If the current rule has the same input but different output than a previous rule, add an error diagnostic.
+    */
+    checkRuleConflict(rule, rulesByInput) {
+        const inputKey = this.idsKey(rule.input);
+        const earlier = rulesByInput.get(inputKey);
+
+        if (!earlier) rulesByInput.set(inputKey, rule);
+        else if (this.idsKey(earlier.output) !== this.idsKey(rule.output)) {
+            const ruleText = `${earlier.input.map((t) => t.value).join("")} > ${earlier.output.map((t) => t.value).join("")}`;
+            this.addDiagnostic(rule, "CONFLICTING_RULE", `This rule conflicts with the earlier rule '${ruleText}'`);
         }
     }
 
+    /* Segment each rule field and check for conflicting replace rules after segmentation */
     segmentRules(ast) {
+        const rulesByInput = new Map();
+
         for (const rule of ast.rules) {
             if (rule.type === "REPLACE") {
-                this.segmentRuleField(rule, "input", "REPLACE_RULE", ast);
-                this.segmentRuleField(rule, "output", "REPLACE_RULE", ast);
+                const inputSegmented = this.segmentRuleField(rule, "input", "REPLACE_RULE", ast);
+                const outputSegmented = this.segmentRuleField(rule, "output", "REPLACE_RULE", ast);
+
+                if (inputSegmented && outputSegmented) this.checkRuleConflicts(rule, rulesByInput);
             } else if (rule.type === "REJECT") {
                 this.segmentRuleField(rule, "sequence", "REJECT_RULE", ast);
             } else throw new Error(`Invalid rule type: ${rule.type}`);

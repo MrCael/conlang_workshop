@@ -14,6 +14,7 @@ import "./grammarEditor.css";
 export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChanges }) {
     /* I think I want a better way to store drafts */
     const [draft, setDraft] = useState(() => localStorage.getItem("wordGeneratorDraft") ?? "Phonemes:\n\nClasses:\n\nSyllables:\n\nWords:\n\nRules:\n");
+    const [saved, setSaved] = useState(false);
 
     const editorRef = useRef(null);
     const timeoutRef = useRef(null);
@@ -41,6 +42,11 @@ export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChan
             setActiveState(state);
             setActiveText(text);
             setHasUnsavedChanges(false);
+            setSaved(true);
+
+            setTimeout(() => {
+                setSaved(false);
+            }, 1000);
         };
     }, [setActiveState, setActiveText, setHasUnsavedChanges]);
 
@@ -79,8 +85,11 @@ export function GrammarEditor({ setActiveState, setActiveText, setHasUnsavedChan
     }, []);
 
     return (
-        <div className="flex-1 min-h-0 min-w-0 relative rounded-4xl bg-slate-50 overflow-hidden">
-            <div ref={editorRef} className="w-full h-full" />
-        </div>
+        <>
+            {saved && <p>SAVING</p>}
+            <div className="flex-1 min-h-0 min-w-0 relative rounded-4xl bg-slate-50 overflow-hidden">
+                <div ref={editorRef} className="w-full h-full" />
+            </div>
+        </>
     );
 }
