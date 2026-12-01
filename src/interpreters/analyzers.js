@@ -442,7 +442,7 @@ export class WordGeneratorAnalyzer extends Analyzer {
                 const inputSegmented = this.segmentRuleField(rule, "input", "REPLACE_RULE", ast);
                 const outputSegmented = this.segmentRuleField(rule, "output", "REPLACE_RULE", ast);
 
-                if (inputSegmented && outputSegmented) this.checkRuleConflicts(rule, rulesByInput);
+                if (inputSegmented && outputSegmented) this.checkRuleConflict(rule, rulesByInput);
             } else if (rule.type === "REJECT") {
                 this.segmentRuleField(rule, "sequence", "REJECT_RULE", ast);
             } else throw new Error(`Invalid rule type: ${rule.type}`);
@@ -833,7 +833,11 @@ export class WordGeneratorAnalyzer extends Analyzer {
 
     /* A canonical string for a list of segmented ID tokens */
     idsKey(tokens) {
-        return JSON.stringify(tokens.map((token) => token.value));
+        return JSON.stringify(this.idsList(tokens));
+    }
+
+    idsList(tokens) {
+        return tokens.map((token) => token.value);
     }
 
     /* Returns true if `needle` appears as a contiguous sequence inside `haystack` (both arrays of strings) */
@@ -845,32 +849,37 @@ export class WordGeneratorAnalyzer extends Analyzer {
         return false;
     }
 
-    /* NO_OP_RULE, DUPLICATE_RULE, SHADOWED_REJECT, and UNREACHABLE_RULE */
+    /* NO_OP_RULE, DUPLICATE_RULE, SHADOWED_RULE, and UNREACHABLE_RULE */
     lintRules(ast) {
         const seenRules = new Set();
 
         for (const rule of ast.rules) {
-            if (rule.type === "REPLACE" && this.idsKey(rule.input) === this.idsKey(rule.output)) {
-                this.addDiagnostic(rule, "NO_OP_RULE", "This rule replaces its input with itself, so it does nothing", "info");
+            let key;
+
+            if (rule.type === "REPLACE") {
+                const input = this.idsKey(rule.input);
+                const output = this.idsKey(rule.output);
+
+                if (input === output) {
+                    this.addDiagnostic(rule, "NO_OP_RULE", "This rule replaces its input with itself, so it does nothing", "info");
+                }
+
+                key = JSON.stringify([rule.type, input, output]);
+
+                const overlapping = ast.rules.find((other) => other.type === "REPLACE" && other.input.length > rule.input.length && this.containsRun(this.idsList(other.input), JSON.parse(input)));
+                if (overlapping) this.addDiagnostic(rule, "SHADOWED_RULE", `This rule input is already covered by the rule '${this.idsList(overlapping.input).join("")} > ${this.idsList(overlapping.output).join("")}'`, "warning");
             }
 
-            const key = rule.type === "REPLACE"
-                ? JSON.stringify([rule.type, this.idsKey(rule.input), this.idsKey(rule.output)])
-                : JSON.stringify([rule.type, this.idsKey(rule.sequence)]);
+            if (rule.type === "REJECT") {
+                const sequence = this.idsKey(rule.sequence);
+                key = JSON.stringify([rule.type, sequence]);
+
+                const shadowed = ast.rules.find((other) => other.type === "REJECT" && other.sequence.length < rule.sequence.length && this.containsRun(JSON.parse(sequence), this.idsList(other.sequence)));
+                if (shadowed) this.addDiagnostic(rule, "SHADOWED_RULE", `This rule is already covered by the reject rule '${this.idsList(shadowed.sequence).join("")} !'`, "info");
+            }
 
             if (seenRules.has(key)) this.addDiagnostic(rule, "DUPLICATE_RULE", "This rule is the same as an earlier rule", "info");
             else seenRules.add(key);
-        }
-
-        /* A reject rule is shadowed when a shorter reject rule already rejects a contiguous part of its sequence */
-        const rejectSequences = ast.rules
-            .filter((rule) => rule.type === "REJECT")
-            .map((rule) => ({ rule, values: rule.sequence.map((token) => token.value) }));
-
-        for (const { rule, values } of rejectSequences) {
-            const shadowing = rejectSequences.find((other) => other.values.length < values.length && this.containsRun(values, other.values));
-
-            if (shadowing) this.addDiagnostic(rule, "SHADOWED_REJECT", `This rule is already covered by the reject rule '${shadowing.values.join("")} !'`, "info");
         }
 
         /* Without any word structures nothing is producible, so every rule would be flagged. That case is covered by NO_WORDS / EMPTY_SECTION */

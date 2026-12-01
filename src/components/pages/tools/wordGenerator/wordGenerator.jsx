@@ -16,7 +16,7 @@ export function WordGenerator() {
     const [activeState, setActiveState] = useState({ phonemes: [], classes: [], syllables: [], words: [], rules: [] });
     const [activeText, setActiveText] = useState("");
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-    const [openDisplay, setOpenDisplay] = useState("VISUAL");
+    const [openDisplay, setOpenDisplay] = useState("TEXT");
 
     return (
         <div className="flex-1 grid grid-cols-3 gap-2 min-h-0 min-w-0">

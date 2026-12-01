@@ -28,7 +28,7 @@ Lexer offsets use `value.length` (UTF-16 units). CodeMirror positions are also U
   1. **Longest input wins** (most segments). With `l > r` and `al > r`, `al` becomes `r`.
   2. **Still tied** means the inputs are identical (they contain only phonemes). If the outputs differ, the result would be arbitrary, so it's a `CONFLICTING_RULE` error (step 10.10). For example, `l > r` with `l > n`.
 
-  The order rules are written in never affects precedence. Implementing this is the generator's job. The analyzer only reports conflicts (error) and overlaps (info).
+  The order rules are written in never affects precedence. Implementing this is the generator's job. The analyzer only reports conflicts (error) and shadowed rules (warning).
 
 ---
 
@@ -148,7 +148,7 @@ Overview (applies to every sub-stage below):
   - `elementShape(element)` / `elementsKey(elements)`: a canonical string with no spans, used to compare structures and alternatives (10.5).
   - `idsKey(tokens)` and `containsRun(haystack, needle)` (10.7).
   - `producibleSet(ast)`: the phonemes reachable from Words through syllables and classes, plus replace-rule outputs. Used by `UNREACHABLE_RULE` (10.8).
-  - No new shared helpers for rule conflicts and overlaps (10.10–10.11). Replace inputs contain only phonemes, so the existing `idsKey` and `containsRun` are enough. 10.10 adds only the per-rule `checkRuleConflicts`, called from `segmentRules`.
+  - Rule conflicts and shadowing (10.10–10.11) need little new: replace inputs contain only phonemes, so `idsKey` and `containsRun` do most of the work. 10.10 adds the per-rule `checkRuleConflict`, called from `segmentRules`. 10.11 adds `idsList(tokens)` (the token values as an array, the un-stringified form of `idsKey`), which feeds `containsRun` and the rule text in messages.
 
 #### 10.1 Number validation errors *(done)*
 - `validateNumbers(ast)` runs before segmentation, so entries that fail to segment are still checked.
@@ -175,7 +175,7 @@ Overview (applies to every sub-stage below):
 - `NEVER_GENERATED`, `REDUNDANT_OPTIONAL`, `SINGLE_ELEMENT_GROUP`, `SINGLE_ALTERNATIVE_CHOICE`, `ZERO_WEIGHT` on alternatives, `DUPLICATE_ALTERNATIVE`, `REDUNDANT_REPETITION` and `SHORTHAND_AVAILABLE`.
 
 #### 10.7 Rule redundancy checks *(done)*
-- `NO_OP_RULE`, `DUPLICATE_RULE` and `SHADOWED_REJECT`.
+- `NO_OP_RULE`, `DUPLICATE_RULE` and `SHADOWED_REJECT` (renamed to `SHADOWED_RULE` in 10.11).
 
 #### 10.8 Unreachable rules *(done)*
 - `producibleSet(ast)` and `UNREACHABLE_RULE`.
@@ -195,15 +195,18 @@ Overview (applies to every sub-stage below):
 - Unlike the other error-phase rule checks, this doesn't wait for an error-free AST. Only the two rules being compared need to be valid, so conflicts are reported alongside unrelated errors elsewhere.
 - The error is added before the lint gate, so a conflict also skips the lint phase. This is required: lint diagnostics such as `NO_OP_RULE` span the whole rule, just like `CONFLICTING_RULE`. The interpreter keeps only one diagnostic per span, so a lint diagnostic on the same rule could hide the error and let the grammar be saved (e.g. `l > n, l > l`).
 
-#### 10.11 Overlapping replace rules (info)
-- `OVERLAPPING_RULE` in `lintRules`: for each replace rule `A`, find a longer replace rule `B` whose input contains `A`'s input contiguously (`containsRun(B.input, A.input)`). For example, `l > r` is inside `al > r`.
-- Flag `A` (the rule that loses in those contexts), once, naming the first `B` found.
-- Reject rules aren't included: they don't compete, they all apply. `SHADOWED_REJECT` already covers their redundancy.
+#### 10.11 Shadowed rules (warning / info) *(done)*
+- `SHADOWED_REJECT` is renamed to `SHADOWED_RULE` and now covers replace rules too. There's no separate `OVERLAPPING_RULE` code.
+- `lintRules` checks every rule in **one loop** (`NO_OP_RULE`, the `DUPLICATE_RULE` key, and `SHADOWED_RULE`), instead of a second pass over the reject rules. Each rule searches `ast.rules` for a rule that shadows it, so the result doesn't depend on rule order.
+- Replace rules (**warning**): for each replace rule `A`, find a longer replace rule `B` whose input contains `A`'s input contiguously (`containsRun(B.input, A.input)`). For example, `l > r` is inside `al > r`, so `al > r` wins wherever both match. Flag `A` once, naming the first `B` found: "This rule input is already covered by the rule 'al > r'".
+- Reject rules (**info**, same as the old `SHADOWED_REJECT`): flag a reject rule when a shorter reject rule's sequence appears contiguously in its own, e.g. `pa !` with `p !`. The message names the shorter rule: "This rule is already covered by the reject rule 'p !'".
+- Replace and reject rules are never compared with each other. Reject rules don't compete, they all apply.
+- A chain is flagged at every level: with `l > r, al > r, kal > n`, both `l > r` and `al > r` get `SHADOWED_RULE`.
 
 #### 10.12 Whole-class reject rules (warning)
 - `REJECTED_CLASS` in `lintRules`: a reject rule whose segmented sequence is a single class, e.g. `S !`. It rejects every word containing any member of `S`, so none of those phonemes can ever be produced. The user probably meant to remove them from the inventory or to ban a sequence.
 - Message, e.g.: "`S !` rejects every word containing a member of 'S', so 'S' can never be produced".
-- `SS !` and single-phoneme rules like `p !` don't trigger it. If `S !` and `SS !` both exist, `SHADOWED_REJECT` already flags `SS !`.
+- `SS !` and single-phoneme rules like `p !` don't trigger it. If `S !` and `SS !` both exist, `SHADOWED_RULE` already flags `SS !`.
 
 **New errors**
 | Code | Trigger | Span |
@@ -225,6 +228,7 @@ Overview (applies to every sub-stage below):
 | `SHARED_TRANSCRIPTION` | Two phonemes have the same transcription, counting the default (a phoneme without a symbol is transcribed as its own character). Only an **explicit** transcription token is ever flagged, never a phoneme without a symbol. `ʃ/s` + `s` flags the `s` in `ʃ/s`. `ʃ/sh` + `s/sh` flags the later `sh` | an explicit transcription token |
 | `DUPLICATE_ALTERNATIVE` | Two alternatives in one choice have the same elements (weights are ignored) | the later alternative |
 | `REJECTED_CLASS` | A reject rule on a single class, e.g. `S !`, so no member of `S` can ever be produced | rule |
+| `SHADOWED_RULE` (replace) | A longer replace rule contains this rule's input contiguously, so it wins wherever both match (`l > r` with `al > r`). The message names the rule that takes precedence | the outranked (shorter) rule |
 
 **Info**
 | Code | Trigger | Span |
@@ -241,16 +245,15 @@ Overview (applies to every sub-stage below):
 | `NO_OP_RULE` | `a > a`: the input and output segment to the same IDs | rule |
 | `DUPLICATE_RULE` | The same rule (same type and segmented IDs) appears twice | the later rule |
 | `UNREACHABLE_RULE` | A rule segment that no word can produce. A segment is a phoneme, or a class none of whose phonemes can be produced. Replace-rule outputs count as producible. Skipped when there are no word structures (no `Words` section, or an empty one), since every rule would be flagged | the offending segment token |
-| `SHADOWED_REJECT` | `ab !` when a reject rule for a contiguous sub-sequence, e.g. `a !`, already exists | the longer rule |
-| `OVERLAPPING_RULE` | A longer replace rule contains this rule's input contiguously, so it wins wherever both match (`l > r` with `al > r`). The message names the rule that takes precedence | the outranked (shorter) rule |
+| `SHADOWED_RULE` (reject) | `ab !` when a reject rule for a contiguous sub-sequence, e.g. `a !`, already exists | the longer rule |
 | `REDUNDANT_SYMBOL` | `p/p` (an explicit transcription equal to the character, which is already the default) or `Vowels / Vowels` | symbol token |
 | `SHORTHAND_AVAILABLE` | `{0,}` (suggest `*`) or `{1,}` (suggest `+`) | repetition marker |
 
 ### 11. Dedupe by severity ([wordGeneratorInterpreter.js](src/interpreters/wordGeneratorInterpreter.js))
 
 #### 11.1 Highest severity wins
-- `filterAndSortDiagnostics` keeps one diagnostic per span. Make the highest severity win (error > warning > info), and use stage order only as a tiebreak. Example: in `p/p`, where another phoneme also transcribes to `p`, `REDUNDANT_SYMBOL` (info) and `SHARED_TRANSCRIPTION` (warning) land on the same token, so the warning should win.
-- Add the new codes (including `CONFLICTING_RULE`, `OVERLAPPING_RULE` and `REJECTED_CLASS`) to the diagnostic code list comment.
+- `filterAndSortDiagnostics` keeps one diagnostic per span. Make the highest severity win (error > warning > info), and use stage order only as a tiebreak. Example: in `p/p`, where another phoneme also transcribes to `p`, `REDUNDANT_SYMBOL` (info) and `SHARED_TRANSCRIPTION` (warning) land on the same token, so the warning should win. Likewise `l > l, al > r` puts `NO_OP_RULE` (info) and `SHADOWED_RULE` (warning) on the same rule, and today `NO_OP_RULE` wins because it's added first.
+- Add the new codes (including `CONFLICTING_RULE`, `SHADOWED_RULE` and `REJECTED_CLASS`) to the diagnostic code list comment.
 
 ### 12. Editor
 - No changes, so no commit. `toCodeMirrorDiagnostics` already passes `warning`/`info` through, and Mod-S only blocks on `error`.
@@ -279,10 +282,11 @@ Overview (applies to every sub-stage below):
   - Warnings disappear while there's a syntax error and come back once it's fixed.
 - Classes in rules (10.9, 10.12):
   - `C > x` and `p > S`: `INVALID_REFERENCE` on the class field, and Mod-S is blocked.
-  - `SS !` is accepted, and `SHADOWED_REJECT` still works with classes (`S !` + `SS !` flags `SS !`).
+  - `SS !` is accepted, and `SHADOWED_RULE` still works with classes (`S !` + `SS !` flags `SS !`).
   - `S !`: `REJECTED_CLASS` warning, and Mod-S still succeeds. `SS !` and `p !` alone don't trigger it.
 - Rule precedence (10.10–10.11):
-  - `l > r, al > r`: `OVERLAPPING_RULE` on `l > r` only.
+  - `l > r, al > r` (in either order): a `SHADOWED_RULE` warning on `l > r` only.
+  - `p !, pa !` (in either order): a `SHADOWED_RULE` info on `pa !` only.
   - `l > r, l > n`: `CONFLICTING_RULE` on `l > n`, Mod-S is blocked, and no warnings or info appear.
   - `l > r, l > r`: `DUPLICATE_RULE` only, not `CONFLICTING_RULE`.
   - `l > n, l > l`: `CONFLICTING_RULE` on `l > l` (not `NO_OP_RULE`), and Mod-S is blocked.
