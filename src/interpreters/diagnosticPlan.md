@@ -203,7 +203,7 @@ Overview (applies to every sub-stage below):
 - Replace and reject rules are never compared with each other. Reject rules don't compete, they all apply.
 - A chain is flagged at every level: with `l > r, al > r, kal > n`, both `l > r` and `al > r` get `SHADOWED_RULE`.
 
-#### 10.12 Whole-class reject rules (warning)
+#### 10.12 Whole-class reject rules (warning) *(done)*
 - `REJECTED_CLASS` in `lintRules`: a reject rule whose segmented sequence is a single class, e.g. `S !`. It rejects every word containing any member of `S`, so none of those phonemes can ever be produced. The user probably meant to remove them from the inventory or to ban a sequence.
 - Message, e.g.: "`S !` rejects every word containing a member of 'S', so 'S' can never be produced".
 - `SS !` and single-phoneme rules like `p !` don't trigger it. If `S !` and `SS !` both exist, `SHADOWED_RULE` already flags `SS !`.

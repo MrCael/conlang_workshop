@@ -875,7 +875,14 @@ export class WordGeneratorAnalyzer extends Analyzer {
                 key = JSON.stringify([rule.type, sequence]);
 
                 const shadowed = ast.rules.find((other) => other.type === "REJECT" && other.sequence.length < rule.sequence.length && this.containsRun(JSON.parse(sequence), this.idsList(other.sequence)));
-                if (shadowed) this.addDiagnostic(rule, "SHADOWED_RULE", `This rule is already covered by the reject rule '${this.idsList(shadowed.sequence).join("")} !'`, "info");
+                if (shadowed) this.addDiagnostic(rule, "SHADOWED_RULE", `This rule is already covered by the reject rule '${this.idsList(shadowed.sequence).join("")}!'`, "info");
+
+                if (rule.sequence.length == 1) {
+                    const rejectIdentifier = rule.sequence[0].value;
+                    const isClass = ast.classes.some((c) => c.identifier.value === rejectIdentifier);
+
+                    if (isClass) this.addDiagnostic(rule, "REJECTED_CLASS", `The rule ${rejectIdentifier}! rejects every member of the class ${rejectIdentifier} so none will ever be generated`, "warning");
+                }
             }
 
             if (seenRules.has(key)) this.addDiagnostic(rule, "DUPLICATE_RULE", "This rule is the same as an earlier rule", "info");
